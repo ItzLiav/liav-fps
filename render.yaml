@@ -1,0 +1,10 @@
+# Tells render.com how to run the game. New + Blueprint, choose this repository.
+services:
+  - type: web
+    name: liav-fps
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /rooms
