@@ -3822,21 +3822,30 @@ var settings = {
 				rain: 1
 			}
 		},
-		floorSharpness: 4
+		floorSharpness: 16,
+		textureDetail: -1.2
 	},
 	light: {
 		pixel: .0625,
 		glowFrom: 1.6,
 		wantedFps: 60,
 		lowestScale: .5,
+		muzzle: {
+			color: "#ffc585",
+			strength: 3.8,
+			range: 15,
+			time: .09,
+			onHands: .5
+		},
+		workbenchBlur: 20,
 		bloom: {
 			from: 1.15,
 			strength: .55
 		},
 		shadows: {
-			sunSize: 1024,
-			sunReach: 34,
-			peopleReach: 17,
+			sunSize: 2048,
+			sunReach: 62,
+			peopleReach: 40,
 			lampSize: 384
 		},
 		lamps: {
@@ -4229,10 +4238,10 @@ var settings = {
 		},
 		impact: {
 			...thrown,
-			label: "Impact grenade",
+			label: "Grenade",
 			count: 2,
-			fuse: 6,
-			bounce: 0
+			fuse: 2,
+			bounce: .42
 		},
 		molotov: {
 			...thrown,
@@ -4241,6 +4250,16 @@ var settings = {
 			fuse: 4,
 			bounce: .15
 		}
+	},
+	ownLegs: {
+		behind: .14,
+		behindLookingDown: .34,
+		behindLying: .6,
+		bendBack: 11
+	},
+	turning: {
+		most: 42,
+		speed: 9
 	},
 	sway: {
 		perTurn: .03,
@@ -4262,6 +4281,20 @@ var settings = {
 		reach: 2.4,
 		comesBack: 60,
 		size: .55
+	},
+	piercing: {
+		woodKeeps: .4,
+		thickest: 1.6,
+		most: 2
+	},
+	dropping: {
+		speed: 3.4,
+		time: 60,
+		most: 16,
+		gravity: 13,
+		friction: .55,
+		bounce: .28,
+		longest: 7
 	},
 	throwing: {
 		speed: 17.5,
@@ -4509,10 +4542,10 @@ var settings = {
 			bulletPass: .85,
 			emptyClick: .4,
 			casing: .13,
-			magazineOut: .5,
-			magazineIn: .6,
-			boltBack: .5,
-			boltForward: .6,
+			magazineOut: .55,
+			magazineIn: .75,
+			boltBack: .6,
+			boltForward: .75,
 			draw: .35,
 			attach: .5,
 			knifeSwing: .35,
@@ -4620,8 +4653,8 @@ var settings = {
 		kickLeft: .35
 	},
 	characterDetail: {
-		full: 5.5,
-		half: 22
+		full: 10,
+		half: 45
 	},
 	wounds: {
 		size: {
@@ -4691,7 +4724,7 @@ var settings = {
 			.082,
 			.095
 		],
-		color: "#cc9a7a",
+		color: "#cf9f80",
 		armWidth: .07,
 		armLength: .6,
 		sleeveStart: .055,
@@ -4738,6 +4771,8 @@ var settings = {
 		freeLook: ["AltLeft", "AltRight"],
 		inventory: ["Tab"],
 		use: ["KeyF"],
+		drop: ["KeyG"],
+		customize: ["KeyN"],
 		reload: ["KeyR"],
 		inspect: ["KeyC"],
 		slot1: ["Digit1"],
@@ -4762,6 +4797,7 @@ var settings = {
 		aim: "hold",
 		freeLook: "hold",
 		inventory: "hold",
+		customize: "hold",
 		scoreboard: "hold"
 	},
 	window: { fullscreenOnClick: true },
@@ -17572,6 +17608,11 @@ function distanceToBox(x, y, z, dx, dy, dz, width, height, length) {
 	hitSide = side;
 	return enter;
 }
+/** How far along a line a box ends, for a line that goes through it. */
+function endOfBox(x, y, z, dx, dy, dz, width, height, length) {
+	const end = (start, speed, size) => speed === 0 ? 1e400 : ((speed > 0 ? size : 0) - start) / speed;
+	return Math.min(end(x, dx, width), end(y, dy, height), end(z, dz, length));
+}
 /** Does a ball stick into a box? Then "found" gets the way out and how deep. */
 function ballInBox(x, y, z, radius, x0, y0, z0, x1, y1, z1, found) {
 	if (x <= x0 - radius || x >= x1 + radius || y <= y0 - radius || y >= y1 + radius || z <= z0 - radius || z >= z1 + radius) return;
@@ -17936,6 +17977,24 @@ function createArena(file) {
 		}
 		return nearest;
 	}
+	function woodEnd(from, { x: dx, y: dy, z: dz }, distance) {
+		for (const { surface, minX, maxX, minZ, maxZ, bottom, top } of boxes) {
+			if (surface !== "wood") continue;
+			const place = [
+				from.x - minX,
+				from.y - bottom,
+				from.z - minZ,
+				dx,
+				dy,
+				dz,
+				maxX - minX,
+				top - bottom,
+				maxZ - minZ
+			];
+			if (Math.abs(distanceToBox(...place) - distance) < 1e-4) return endOfBox(...place);
+		}
+		return null;
+	}
 	const line = new Vector3();
 	/** True if nothing is in between. */
 	function canSee(from, to) {
@@ -18018,6 +18077,7 @@ function createArena(file) {
 		isOnMap,
 		pushOut,
 		findHit,
+		woodEnd,
 		canSee,
 		standableAt,
 		surroundings,
@@ -19334,27 +19394,27 @@ function createHumanHit() {
 		facing: new Vector3()
 	};
 }
-var start = new Vector3();
+var start$1 = new Vector3();
 var line = new Vector3();
-var UP = new Vector3(0, 1, 0);
+var UP$1 = new Vector3(0, 1, 0);
 /**
 * Checks a bullet against a person. "tallness" 1 = standing, lower = crouching.
 * "headShift" moves head and shoulders sideways, for leaning.
 */
 function hitHuman(parts, from, direction, feet, yaw, out, tallness = 1, headShift = 0) {
-	start.copy(from).sub(feet).applyAxisAngle(UP, -yaw);
-	line.copy(direction).applyAxisAngle(UP, -yaw);
+	start$1.copy(from).sub(feet).applyAxisAngle(UP$1, -yaw);
+	line.copy(direction).applyAxisAngle(UP$1, -yaw);
 	out.distance = 1e400;
 	for (const { zone, at, size } of parts) {
 		const shift = zone === "head" ? headShift : zone === "body" ? headShift / 2 : 0;
-		const distance = distanceToBox(start.x - (at[0] + shift - size[0] / 2), start.y - (at[1] - size[1] / 2) * tallness, start.z - (at[2] - size[2] / 2), line.x, line.y, line.z, size[0], size[1] * tallness, size[2]);
+		const distance = distanceToBox(start$1.x - (at[0] + shift - size[0] / 2), start$1.y - (at[1] - size[1] / 2) * tallness, start$1.z - (at[2] - size[2] / 2), line.x, line.y, line.z, size[0], size[1] * tallness, size[2]);
 		if (distance >= out.distance) continue;
 		out.distance = distance;
 		out.zone = zone;
 		out.facing.set(0, 0, 0).setComponent(hitSide, -Math.sign(line.getComponent(hitSide)));
 	}
 	if (out.distance === 1e400) return false;
-	out.spot.copy(start).addScaledVector(line, out.distance);
+	out.spot.copy(start$1).addScaledVector(line, out.distance);
 	return true;
 }
 // src/knife.ts
@@ -19522,6 +19582,33 @@ function isRealGun(id) {
 	const parts = partsOn(id);
 	return Object.hasOwn(settings.weapons, gunOf(id)) && parts.length <= 2 && parts.every((part) => isGunPart(part) && fitsOn(part, id)) && new Set(parts.map((part) => all[part].kind)).size === parts.length;
 }
+// src/piercing.ts
+var start = new Vector3();
+/** "facing" gets the way the last thing it hits is facing. */
+function bulletPath(map, from, line, facing) {
+	const { thickest, most } = settings.piercing;
+	const holes = [];
+	let gone = 0;
+	for (;;) {
+		const enter = gone + map.findHit(start.copy(from).addScaledVector(line, gone), line, facing);
+		if (enter === 1e400 || holes.length === most) return {
+			limit: enter,
+			holes
+		};
+		const leave = map.woodEnd(from, line, enter);
+		if (leave === null || leave - enter > thickest) return {
+			limit: enter,
+			holes
+		};
+		holes.push({
+			enter,
+			leave
+		});
+		gone = leave + .002;
+	}
+}
+/** The part of the damage that is left at a distance: 1, then 0.4, then 0.16. */
+var powerLeft = ({ holes }, distance) => settings.piercing.woodKeeps ** holes.filter(({ enter }) => enter < distance).length;
 // src/throwables/flight.ts
 var kinds = [
 	"smoke",
@@ -19546,28 +19633,27 @@ function startFlight(kind, from, speed) {
 var way = new Vector3();
 var facing = new Vector3();
 /** Moves it. Returns true at the moment it goes off. "bounced" is told how hard
-*  it hit something. "hitsSomeone" = did it fly into a person? */
-function fly(flight, seconds, map, bounced, hitsSomeone) {
+*  it hit something. */
+function fly(flight, seconds, map, bounced) {
 	flight.waiting += seconds;
 	while (flight.waiting >= FLIGHT_STEP) {
 		flight.waiting -= FLIGHT_STEP;
-		if (step(flight, map, bounced, hitsSomeone)) return true;
+		if (step$1(flight, map, bounced)) return true;
 	}
 	return false;
 }
-function step(flight, map, bounced, hitsSomeone) {
+function step$1(flight, map, bounced) {
 	const { gravity, size } = settings.throwing;
 	const { fuse, bounce } = settings.weapons[flight.kind];
-	const breaks = flight.kind === "impact" || flight.kind === "molotov";
+	const onTime = flight.kind === "impact" || flight.kind === "flash" || flight.kind === "molotov";
 	flight.age += FLIGHT_STEP;
-	if (flight.age >= fuse && (breaks || flight.resting || flight.age >= fuse + 2.5 || flight.kind === "flash")) return true;
+	if (flight.age >= fuse && (onTime || flight.resting || flight.age >= fuse + 2.5)) return true;
 	if (flight.resting) return false;
 	flight.speed.y -= gravity * FLIGHT_STEP;
 	let left = flight.speed.length() * FLIGHT_STEP;
 	for (let tries = 0; tries < 3 && left > 1e-5; tries++) {
 		way.copy(flight.speed).normalize();
 		const free = map.findHit(flight.at, way, facing);
-		if (hitsSomeone?.(flight.at, way, Math.min(left + size, free))) return true;
 		if (free > left + size) {
 			flight.at.addScaledVector(way, left);
 			return false;
@@ -19575,7 +19661,6 @@ function step(flight, map, bounced, hitsSomeone) {
 		flight.at.addScaledVector(way, Math.max(free - size, 0));
 		left -= Math.max(free - size, 0);
 		const into = -flight.speed.dot(facing);
-		if (flight.kind === "impact") return true;
 		if (flight.kind === "molotov" && (facing.y > .6 || flight.bounces >= 3)) return true;
 		flight.bounces++;
 		bounced?.(into);
@@ -19594,6 +19679,288 @@ function step(flight, map, bounced, hitsSomeone) {
 function blastLeft(distance, reach) {
 	return Math.max(1 - distance / reach, 0) ** 1.2;
 }
+var itemSizes_default = {
+	ak: [
+		.057,
+		.27,
+		.901
+	],
+	glock: [
+		.03,
+		.162,
+		.212
+	],
+	bayonet: [
+		.031,
+		.097,
+		.315
+	],
+	smoke: [
+		.062,
+		.135,
+		.062
+	],
+	flash: [
+		.058,
+		.129,
+		.058
+	],
+	impact: [
+		.058,
+		.105,
+		.058
+	],
+	molotov: [
+		.065,
+		.216,
+		.065
+	],
+	"red-dot": [
+		.039,
+		.054,
+		.047
+	],
+	holo: [
+		.045,
+		.069,
+		.092
+	],
+	"scope-4x": [
+		.074,
+		.075,
+		.161
+	],
+	"scope-8x": [
+		.092,
+		.092,
+		.213
+	],
+	"ak-mag-45": [
+		.033,
+		.261,
+		.137
+	],
+	"ak-drum-75": [
+		.067,
+		.203,
+		.119
+	],
+	"glock-mag-33": [
+		.027,
+		.183,
+		.095
+	],
+	"glock-drum-50": [
+		.056,
+		.191,
+		.106
+	],
+	"olive-jacket": [
+		.634,
+		.635,
+		.257
+	],
+	"black-hoodie": [
+		.636,
+		.643,
+		.302
+	],
+	"white-tshirt": [
+		.63,
+		.585,
+		.245
+	],
+	"tactical-vest": [
+		.464,
+		.523,
+		.345
+	],
+	"blue-jeans": [
+		.394,
+		.853,
+		.224
+	],
+	"cargo-pants": [
+		.446,
+		.854,
+		.225
+	],
+	"brown-boots": [
+		.404,
+		.219,
+		.284
+	],
+	"white-sneakers": [
+		.396,
+		.114,
+		.276
+	],
+	"black-gloves": [
+		.302,
+		.109,
+		.141
+	],
+	"red-cap": [
+		.301,
+		.139,
+		.39
+	],
+	"blue-beanie": [
+		.307,
+		.221,
+		.282
+	],
+	"army-helmet": [
+		.335,
+		.208,
+		.31
+	],
+	sunglasses: [
+		.278,
+		.05,
+		.165
+	],
+	bandana: [
+		.249,
+		.138,
+		.249
+	],
+	"backpack-1": [
+		.272,
+		.425,
+		.442
+	],
+	"backpack-2": [
+		.4,
+		.505,
+		.492
+	],
+	"backpack-3": [
+		.465,
+		.787,
+		.552
+	]
+};
+// src/tossed.ts
+var STEP = 1 / 120;
+var BALL = .008;
+var UP = new Vector3(0, 1, 0);
+/** Small things are drawn bigger on the ground, or nobody would find them. */
+var sizeOnGround = (item) => isThrowable(item) || isGunPart(item) ? 1.5 : 1;
+function toss(item, from, speed) {
+	const size = new Vector3(...itemSizes_default[gunOf(item)] ?? [
+		.2,
+		.2,
+		.2
+	]).multiplyScalar(sizeOnGround(item));
+	const half = size.clone().multiplyScalar(.5).subScalar(BALL).clampScalar(.004, 5);
+	const along = (long) => long > .18 ? [
+		-1,
+		0,
+		1
+	] : [-1, 1];
+	const corners = [];
+	for (const x of along(half.x)) for (const y of along(half.y)) for (const z of along(half.z)) if (x && y && z || Number(!x) + Number(!y) + Number(!z) === 1) corners.push(new Vector3(x * half.x, y * half.y, z * half.z));
+	const [w, h, l] = size.toArray().map((side) => Math.max(side, .12) ** 2);
+	const turn = new Quaternion().setFromAxisAngle(UP, Math.atan2(-speed.x, -speed.z) + .5);
+	return {
+		at: from.clone(),
+		turn,
+		speed: speed.clone(),
+		corners,
+		reach: size.length() / 2 + .15,
+		spin: new Vector3(speed.z * .9, 2.2, -speed.x * .9 + 1.4),
+		turnLightness: new Vector3(12 / (h + l), 12 / (w + l), 12 / (w + h)),
+		waiting: 0,
+		age: 0,
+		calmFor: 0,
+		calmAt: from.clone(),
+		calmTurn: turn.clone(),
+		resting: false,
+		wasAt: from.clone(),
+		wasTurn: turn.clone()
+	};
+}
+var [arm, out, slide, twist, push, before, own] = Array.from({ length: 7 }, () => new Vector3());
+var [spun, back] = [new Quaternion(), new Quaternion()];
+/** The turn that a push in "twist" causes. */
+function turnFrom(thing, by) {
+	return by.applyQuaternion(back.copy(thing.turn).conjugate()).multiply(thing.turnLightness).applyQuaternion(thing.turn);
+}
+/** How easily this corner moves in a direction. */
+function lightnessAt(thing, corner, way) {
+	own.copy(corner).cross(way);
+	const { x, y, z } = own.applyQuaternion(back.copy(thing.turn).conjugate());
+	return 1 + x * x * thing.turnLightness.x + y * y * thing.turnLightness.y + z * z * thing.turnLightness.z;
+}
+function hit(thing, corner, way, strength) {
+	thing.speed.addScaledVector(way, strength);
+	thing.spin.add(turnFrom(thing, twist.copy(corner).cross(way).multiplyScalar(strength)));
+}
+var speedAt = (thing, corner, into) => into.copy(thing.spin).cross(corner).add(thing.speed);
+/** Moves it. Returns how hard it hit something, 0 = nothing. */
+function tumble(thing, seconds, map) {
+	if (thing.resting) return 0;
+	let hardest = 0;
+	thing.waiting += seconds;
+	if (thing.waiting < STEP) return 0;
+	const around = map.surroundings(thing.at.x, thing.at.y, thing.at.z, thing.reach + .6);
+	while (thing.waiting >= STEP && !thing.resting) {
+		thing.waiting -= STEP;
+		hardest = Math.max(hardest, step(thing, around));
+	}
+	return hardest;
+}
+function step(thing, around) {
+	const { gravity, friction, bounce, longest } = settings.dropping;
+	const { at, turn, speed, spin } = thing;
+	thing.age += STEP;
+	thing.wasAt.copy(at);
+	thing.wasTurn.copy(turn);
+	speed.y -= gravity * STEP;
+	speed.multiplyScalar(1 - .25 * STEP).clampLength(0, 14);
+	spin.multiplyScalar(1 - 1.2 * STEP).clampLength(0, 22);
+	at.addScaledVector(speed, STEP);
+	spun.set(spin.x * STEP * .5, spin.y * STEP * .5, spin.z * STEP * .5, 0).multiply(turn);
+	turn.set(turn.x + spun.x, turn.y + spun.y, turn.z + spun.z, turn.w + spun.w).normalize();
+	let hardest = 0;
+	let touches = 0;
+	push.set(0, 0, 0);
+	for (const corner of thing.corners) {
+		arm.copy(corner).applyQuaternion(turn);
+		around.touch(at.x + arm.x, at.y + arm.y, at.z + arm.z, BALL, (x, y, z, depth) => {
+			touches++;
+			out.set(x, y, z);
+			const already = push.dot(out);
+			if (depth > already) push.addScaledVector(out, depth - already);
+			const into = -speedAt(thing, arm, before).dot(out);
+			if (into <= 0) return;
+			hardest = Math.max(hardest, into);
+			const strength = into * (into > .7 ? 1 + bounce : 1) / lightnessAt(thing, arm, out);
+			hit(thing, arm, out, strength);
+			speedAt(thing, arm, slide).addScaledVector(out, -slide.dot(out));
+			const sliding = slide.length();
+			if (sliding < 1e-5) return;
+			slide.divideScalar(-sliding);
+			hit(thing, arm, slide, Math.min(sliding / lightnessAt(thing, arm, slide), strength * friction));
+		});
+	}
+	const deep = push.length();
+	if (deep > 5e-4) at.addScaledVector(push, deep > .02 ? 1 : .35);
+	if (touches > 0) {
+		const isSlow = speed.length() < .35 && spin.length() < 1.6;
+		const kept = touches > 2 && thing.age > 1.2 && speed.length() < .9 ? .72 : isSlow ? .88 : 1 - .012 * (1 + thing.age);
+		speed.multiplyScalar(kept);
+		spin.multiplyScalar(kept);
+	}
+	if (at.distanceToSquared(thing.calmAt) > 6e-5 || Math.abs(turn.dot(thing.calmTurn)) < .9999 || touches === 0) {
+		thing.calmAt.copy(at);
+		thing.calmTurn.copy(turn);
+		thing.calmFor = 0;
+	} else thing.calmFor += STEP;
+	if (thing.calmFor > .3 || thing.age > longest) thing.resting = true;
+	return hardest;
+}
 // src/server/grenades.ts
 function createGrenades({ map, everyone, wentOff, hurt }) {
 	const { throwing } = settings;
@@ -19611,21 +19978,13 @@ function createGrenades({ map, everyone, wentOff, hurt }) {
 		return next++;
 	}
 	const chest = new Vector3();
-	const toChest = new Vector3();
 	const above = new Vector3();
 	const down = new Vector3(0, -1, 0);
 	const chestOf = ({ x, y, z, eyeHeight }) => chest.set(x, y + eyeHeight * .7, z);
 	function update(seconds) {
 		for (let i = flying.length - 1; i >= 0; i--) {
 			const { thing, by, flight } = flying[i];
-			const touches = (from, way, distance) => flight.age > .05 && everyone().some((person) => {
-				if (person.id === by) return false;
-				toChest.copy(chestOf(person)).sub(from);
-				const along = Math.max(0, Math.min(distance, toChest.dot(way)));
-				toChest.addScaledVector(way, -along);
-				return Math.hypot(toChest.x, toChest.z) < .4 && Math.abs(toChest.y) < person.eyeHeight * .6;
-			});
-			if (!fly(flight, seconds, map, void 0, flight.kind === "impact" ? touches : void 0)) continue;
+			if (!fly(flight, seconds, map)) continue;
 			flying.splice(i, 1);
 			wentOff(thing, flight.kind, flight.at);
 			if (flight.kind === "impact") explode(by, flight.at);
@@ -19741,6 +20100,13 @@ function createRoom(plan, now) {
 				facing: last.yaw * 180 / Math.PI
 			});
 		}
+		for (const [thing, { item, at, speed }] of dropped) send({
+			t: "drop",
+			thing,
+			item,
+			at,
+			speed
+		});
 		if (members.size === 2) startRound();
 		else spawn(member);
 		return null;
@@ -19762,6 +20128,7 @@ function createRoom(plan, now) {
 	}
 	const realClothes = (worn) => Array.isArray(worn) ? [...new Set(worn.filter((name) => garmentNames.includes(name)))].slice(0, 8) : [];
 	const realWeapon = (name) => typeof name === "string" && name.length < 80 && isRealGun(name) ? name : "hands";
+	const isItem = (name) => isGunPart(name) || garmentNames.includes(name) || isRealGun(name) && name !== "hands";
 	function setStage(stage, seconds, winner = null) {
 		match = {
 			stage,
@@ -19826,6 +20193,7 @@ function createRoom(plan, now) {
 	function update() {
 		const time = now();
 		grenades.update(Math.min(time - updatedAt, .5));
+		updateThings(Math.min(time - updatedAt, .5));
 		updatedAt = time;
 		for (const member of members.values()) if (!member.info.alive && match.stage !== "over" && time >= member.backAt) spawn(member);
 		if (match.stage === "playing" && time >= match.endsAt) endRound();
@@ -19849,7 +20217,9 @@ function createRoom(plan, now) {
 		if (match.stage === "over") return;
 		if (message.t === "shot") shot(member, message);
 		else if (message.t === "swing") swing(member, message);
-		else if (message.t === "throw") toss(member, message);
+		else if (message.t === "throw") throwIt(member, message);
+		else if (message.t === "drop") drop(member, message);
+		else if (message.t === "take") take(member, message.thing);
 	}
 	function act(member, name, value) {
 		if (!acts.includes(name)) return;
@@ -19938,7 +20308,8 @@ function createRoom(plan, now) {
 		line.set(...way);
 		if (Math.abs(line.length() - 1) > .01) return;
 		line.normalize();
-		const victim = findVictim(member, seen, map.findHit(from, line));
+		const path = bulletPath(map, from, line);
+		const victim = findVictim(member, seen, path.limit);
 		tellAll({
 			t: "shot",
 			id: member.info.id,
@@ -19949,7 +20320,7 @@ function createRoom(plan, now) {
 			now: now()
 		}, member.info.id);
 		if (!victim) return;
-		hurt(member, victim, bulletDamage(gun, best.zone, best.distance), weapon, gun.push, "hole");
+		hurt(member, victim, Math.round(bulletDamage(gun, best.zone, best.distance) * powerLeft(path, best.distance)), weapon, gun.push, "hole");
 	}
 	function swing(member, { weapon, move: kind, clip, from: eyes, aim: angles, seen }) {
 		const knife = Object.hasOwn(weaponList, weapon) ? weaponList[weapon] : null;
@@ -19989,7 +20360,7 @@ function createRoom(plan, now) {
 		const damage = own.rules.strike(kind, victim !== null, victim !== null && isFromBehind(from, victimWas, victimWas.yaw));
 		if (victim) hurt(member, victim, damage, weapon, knife.push, knife.wound);
 	}
-	function toss(member, { kind, from: start, speed }) {
+	function throwIt(member, { kind, from: start, speed }) {
 		if (typeof kind !== "string" || !isThrowable(kind) || !isNumbers(start, 3) || !isNumbers(speed, 3)) return;
 		const used = member.thrown.get(kind) ?? 0;
 		if (used >= settings.weapons[kind].count + 2 || !isAtOwnEyes(member, start)) return;
@@ -20005,6 +20376,49 @@ function createRoom(plan, now) {
 			from: start,
 			speed
 		});
+	}
+	const dropped = /* @__PURE__ */ new Map();
+	let nextThing = 0;
+	function drop(member, { item, at, speed }) {
+		if (typeof item !== "string" || item.length > 80 || !isItem(item) || !isNumbers(at, 3) || !isNumbers(speed, 3)) return;
+		if (!isAtOwnEyes(member, at) || Math.hypot(...speed) > 25) return;
+		if (dropped.size >= settings.dropping.most) removeThing(dropped.keys().next().value, -1);
+		const where = toss(item, new Vector3(...at), new Vector3(...speed));
+		dropped.set(nextThing, {
+			item,
+			at,
+			speed,
+			where,
+			until: now() + settings.dropping.time
+		});
+		tellAll({
+			t: "drop",
+			thing: nextThing++,
+			item,
+			at,
+			speed
+		});
+	}
+	function take(member, thing) {
+		const found = dropped.get(thing);
+		if (!found) return;
+		const { x, y, z } = member.history.last();
+		if (Math.hypot(found.where.at.x - x, found.where.at.y - y, found.where.at.z - z) > settings.loot.reach + 2) return;
+		removeThing(thing, member.info.id);
+	}
+	function removeThing(thing, id) {
+		dropped.delete(thing);
+		tellAll({
+			t: "taken",
+			thing,
+			id
+		});
+	}
+	function updateThings(seconds) {
+		for (const [thing, { where, until }] of dropped) {
+			tumble(where, seconds, map);
+			if (now() > until) removeThing(thing, -1);
+		}
 	}
 	const grenades = createGrenades({
 		map,
