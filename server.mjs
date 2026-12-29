@@ -4110,7 +4110,7 @@ var settings = {
 		spawnProtection: 1.5
 	},
 	online: {
-		server: "",
+		server: "https://liav-fps.onrender.com",
 		playersPerRoom: 4,
 		rooms: [
 			{
@@ -18718,6 +18718,11 @@ sockets.on("connection", (socket) => {
 			at: Number(message.at) || 0,
 			now: now()
 		});
+		if (message.t === "leave") {
+			room?.leave(id);
+			room = null;
+			return;
+		}
 		if (message.t !== "join") return room?.receive(id, message);
 		if (room) return;
 		const wanted = rooms.get(String(message.room));
