@@ -3774,11 +3774,153 @@ require_subprotocol();
 require_websocket();
 var import_websocket_server = /* @__PURE__ */ __toESM(require_websocket_server(), 1);
 // src/settings.ts
+/** What all throwables have in common. */
+var thrown = {
+	kind: "throwable",
+	slot: 4,
+	screenPosition: [
+		.15,
+		-.105,
+		-.36
+	],
+	screenTurn: [
+		6,
+		14,
+		-6
+	],
+	drawTime: .6,
+	speed: .98,
+	push: 1
+};
 var settings = {
 	graphics: {
 		maxPixelRatio: 1,
 		smoothEdges: false,
+		levels: {
+			low: {
+				shadows: false,
+				bloom: false,
+				lamps: 4,
+				scale: .75,
+				grass: .5,
+				rain: .4
+			},
+			medium: {
+				shadows: true,
+				bloom: true,
+				lamps: 6,
+				scale: 1,
+				grass: .8,
+				rain: .7
+			},
+			high: {
+				shadows: true,
+				bloom: true,
+				lamps: 8,
+				scale: 1,
+				grass: 1,
+				rain: 1
+			}
+		},
 		floorSharpness: 4
+	},
+	light: {
+		pixel: .0625,
+		glowFrom: 1.6,
+		wantedFps: 60,
+		lowestScale: .5,
+		bloom: {
+			from: 1.15,
+			strength: .55
+		},
+		shadows: {
+			sunSize: 1024,
+			sunReach: 34,
+			peopleReach: 17,
+			lampSize: 384
+		},
+		lamps: {
+			street: {
+				color: "#ffc37a",
+				strength: 3.4,
+				range: 15,
+				glow: 7
+			},
+			lantern: {
+				color: "#ffb05c",
+				strength: 1.7,
+				range: 9,
+				glow: 6
+			},
+			garden: {
+				color: "#ffb868",
+				strength: 1.5,
+				range: 8,
+				glow: 6
+			},
+			ceiling: {
+				color: "#ffd9a0",
+				strength: 1.7,
+				range: 9,
+				glow: 6
+			}
+		},
+		looks: {
+			dock: {
+				ambient: "#59627d",
+				around: .8,
+				sun: "#8796c4",
+				sunStrength: .3,
+				from: [
+					.25,
+					1,
+					.18
+				]
+			},
+			valley: {
+				ambient: "#46598c",
+				around: .62,
+				sun: "#7f9fe0",
+				sunStrength: .42,
+				from: [
+					.45,
+					.74,
+					.5
+				]
+			},
+			duel: {
+				ambient: "#8f8fa8",
+				around: .85,
+				sun: "#ffb877",
+				sunStrength: .75,
+				from: [
+					.55,
+					.6,
+					.42
+				]
+			},
+			range: {
+				ambient: "#b4b2b0",
+				around: 1.05,
+				sun: "#000000",
+				sunStrength: 0,
+				from: [
+					0,
+					1,
+					0
+				]
+			}
+		}
+	},
+	rain: {
+		drops: 1500,
+		splashes: 260,
+		reach: 13,
+		height: 8,
+		speed: 13,
+		slant: .14,
+		color: "#aebbd6",
+		lightningEvery: 26
 	},
 	camera: {
 		fieldOfView: 74,
@@ -3787,7 +3929,7 @@ var settings = {
 	},
 	player: {
 		health: 100,
-		respawnTime: 2.5,
+		respawnTime: 3.6,
 		stepGlideTime: .08,
 		bodyRadius: .4,
 		cameraWallGap: .15
@@ -3845,18 +3987,30 @@ var settings = {
 	loadout: [
 		"ak",
 		"glock",
-		"bayonet"
+		"bayonet",
+		"smoke",
+		"flash",
+		"impact",
+		"molotov"
 	],
 	wearing: [
 		"olive-jacket",
 		"cargo-pants",
-		"brown-boots"
+		"brown-boots",
+		"backpack-1"
 	],
 	wardrobe: [
+		"red-dot",
+		"holo",
+		"scope-4x",
+		"scope-8x",
+		"ak-mag-45",
+		"ak-drum-75",
+		"glock-mag-33",
+		"glock-drum-50",
 		"black-hoodie",
 		"white-tshirt",
 		"tactical-vest",
-		"backpack",
 		"blue-jeans",
 		"white-sneakers",
 		"black-gloves",
@@ -4058,6 +4212,137 @@ var settings = {
 			},
 			freshAfter: .4,
 			width: .3
+		},
+		smoke: {
+			...thrown,
+			label: "Smoke grenade",
+			count: 1,
+			fuse: 1.6,
+			bounce: .42
+		},
+		flash: {
+			...thrown,
+			label: "Flashbang",
+			count: 2,
+			fuse: 1.6,
+			bounce: .48
+		},
+		impact: {
+			...thrown,
+			label: "Impact grenade",
+			count: 2,
+			fuse: 6,
+			bounce: 0
+		},
+		molotov: {
+			...thrown,
+			label: "Molotov",
+			count: 1,
+			fuse: 4,
+			bounce: .15
+		}
+	},
+	sway: {
+		perTurn: .03,
+		most: 7,
+		stepLean: 4.2,
+		stepShift: .014,
+		turnShift: .0016,
+		stiffness: 130,
+		damping: 15,
+		whileAiming: .12
+	},
+	killCam: {
+		watchTime: .9,
+		flyTime: .5,
+		distance: 2.7,
+		fieldOfView: 42
+	},
+	loot: {
+		reach: 2.4,
+		comesBack: 60,
+		size: .55
+	},
+	throwing: {
+		speed: 17.5,
+		lobSpeed: 7.5,
+		gravity: 11,
+		size: .05,
+		smoke: {
+			radius: 3.7,
+			time: 17,
+			growTime: 1.1
+		},
+		flash: {
+			reach: 34,
+			time: 3.6
+		},
+		impact: {
+			damage: 98,
+			reach: 6.5,
+			push: 2.4
+		},
+		molotov: {
+			radius: 2.7,
+			time: 7,
+			damage: 9,
+			every: .22
+		}
+	},
+	attachments: {
+		"red-dot": {
+			kind: "sight",
+			label: "Red dot sight",
+			fits: ["ak", "glock"],
+			zoom: 1.25
+		},
+		holo: {
+			kind: "sight",
+			label: "Holographic sight",
+			fits: ["ak"],
+			zoom: 1.45
+		},
+		"scope-4x": {
+			kind: "sight",
+			label: "4x scope",
+			fits: ["ak"],
+			zoom: 4,
+			scope: true
+		},
+		"scope-8x": {
+			kind: "sight",
+			label: "8x scope",
+			fits: ["ak"],
+			zoom: 8,
+			scope: true,
+			speed: .97
+		},
+		"ak-mag-45": {
+			kind: "magazine",
+			label: "AK long magazine (45)",
+			fits: ["ak"],
+			rounds: 45,
+			speed: .98
+		},
+		"ak-drum-75": {
+			kind: "magazine",
+			label: "AK drum (75)",
+			fits: ["ak"],
+			rounds: 75,
+			speed: .93
+		},
+		"glock-mag-33": {
+			kind: "magazine",
+			label: "Glock long magazine (33)",
+			fits: ["glock"],
+			rounds: 33
+		},
+		"glock-drum-50": {
+			kind: "magazine",
+			label: "Glock drum (50)",
+			fits: ["glock"],
+			rounds: 50,
+			speed: .97
 		}
 	},
 	effects: {
@@ -4081,8 +4366,9 @@ var settings = {
 			.5
 		],
 		shadowSide: .46,
-		skyTop: "#4f93d8",
-		hazeColor: "#c9dcea",
+		skyTop: "#070b1c",
+		clouds: "#2b3658",
+		hazeColor: "#1f2c4e",
 		hazeFrom: 70,
 		hazeTo: 380,
 		waterHeight: -.35,
@@ -4090,20 +4376,20 @@ var settings = {
 		insideDistance: 42,
 		pixelNoise: .075,
 		grass: {
-			reach: 21,
-			spacing: .68
+			reach: 22,
+			spacing: .6
 		}
 	},
 	match: {
 		bots: {
 			duel: 1,
 			valley: 3,
-			drydock: 3
+			dock: 3
 		},
 		map: "duel"
 	},
 	deathmatch: {
-		maps: ["drydock"],
+		maps: ["dock"],
 		kills: 50,
 		minutes: 10,
 		resultTime: 12,
@@ -4114,14 +4400,14 @@ var settings = {
 		playersPerRoom: 4,
 		rooms: [
 			{
-				id: "drydock-1",
-				name: "Drydock 1",
-				map: "drydock"
+				id: "dock-1",
+				name: "Dock 1",
+				map: "dock"
 			},
 			{
-				id: "drydock-2",
-				name: "Drydock 2",
-				map: "drydock"
+				id: "dock-2",
+				name: "Dock 2",
+				map: "dock"
 			},
 			{
 				id: "duel-1",
@@ -4135,6 +4421,7 @@ var settings = {
 		idleTime: 90
 	},
 	bot: {
+		throws: .3,
 		health: 100,
 		respawnTime: 3,
 		weapon: "ak",
@@ -4175,10 +4462,10 @@ var settings = {
 		endlessMagazines: true,
 		marksPerTarget: 12,
 		gunWall: {
-			at: [-4.2, 3.2],
-			width: 3.4,
-			height: 2.3,
-			reach: 2.6
+			at: [-5.9, 3.2],
+			width: 6.5,
+			height: 2.75,
+			reach: 2.9
 		},
 		fallTime: .3,
 		downTime: 1.2,
@@ -4202,26 +4489,109 @@ var settings = {
 		}
 	},
 	sound: {
-		halfLoudAt: 14,
-		master: .5,
+		halfLoudAt: 11,
+		carries: {
+			shot: 3,
+			pistolShot: 2.4,
+			farShot: 9,
+			explosion: 5,
+			flashBang: 4,
+			thunder: 20,
+			bulletPass: 1,
+			glassBreak: 1.6
+		},
+		master: .6,
+		stepLength: 2.05,
 		volumes: {
-			shot: .6,
-			enemyShot: .8,
-			hurt: .7,
-			hit: .55,
-			headshot: .8,
+			shot: .95,
+			pistolShot: .8,
+			farShot: .9,
+			bulletPass: .85,
 			emptyClick: .4,
-			pistolShot: .55,
-			knifeSwing: .35,
-			knifeHit: .6,
-			knifeWall: .45,
+			casing: .13,
+			magazineOut: .5,
+			magazineIn: .6,
+			boltBack: .5,
+			boltForward: .6,
 			draw: .35,
+			attach: .5,
+			knifeSwing: .35,
+			knifeHit: .65,
+			knifeWall: .45,
 			knifeDraw: .4,
-			punch: .5,
-			magazineOut: .45,
-			magazineIn: .55,
-			boltBack: .45,
-			boltForward: .55
+			punch: .6,
+			hurt: .8,
+			hit: .5,
+			headshot: .55,
+			headshotVoice: 1.25,
+			impactStone: .55,
+			impactMetal: .5,
+			impactWood: .55,
+			impactDirt: .55,
+			stepStone: .32,
+			stepMetal: .36,
+			stepWood: .32,
+			stepGrass: .3,
+			stepDirt: .32,
+			stepWet: .4,
+			jump: .25,
+			land: .5,
+			pin: .45,
+			throw: .4,
+			bounce: .5,
+			explosion: 1.3,
+			flashBang: 1.1,
+			ringing: .3,
+			smokePop: .6,
+			glassBreak: .7,
+			fire: .6,
+			rain: .34,
+			night: .3,
+			thunder: .8,
+			pickUp: .45
+		},
+		places: {
+			dock: {
+				seconds: 1.5,
+				dull: 3800,
+				slaps: [
+					.05,
+					.09,
+					.15
+				],
+				level: .55
+			},
+			duel: {
+				seconds: 1.3,
+				dull: 4600,
+				slaps: [
+					.04,
+					.08,
+					.13
+				],
+				level: .5
+			},
+			range: {
+				seconds: 1.1,
+				dull: 5600,
+				slaps: [
+					.02,
+					.034,
+					.05,
+					.07
+				],
+				level: .75
+			},
+			valley: {
+				seconds: 2.8,
+				dull: 2400,
+				slaps: [
+					.28,
+					.46,
+					.75
+				],
+				level: .5
+			}
 		}
 	},
 	hud: {
@@ -4257,7 +4627,8 @@ var settings = {
 		size: {
 			hole: .05,
 			cut: .045,
-			bruise: .085
+			bruise: .085,
+			burn: .13
 		},
 		most: 24,
 		drops: 9,
@@ -4320,12 +4691,12 @@ var settings = {
 			.082,
 			.095
 		],
-		color: "#c68e6a",
+		color: "#cc9a7a",
 		armWidth: .07,
 		armLength: .6,
 		sleeveStart: .055,
 		sleeveColor: "#4c5a45",
-		armColor: "#c08a66",
+		armColor: "#c69573",
 		leftRest: [
 			-.2,
 			-.215,
@@ -14787,13 +15158,13 @@ if (typeof window !== "undefined") {
 	if (window.__THREE__) warn("WARNING: Multiple instances of Three.js being imported.");
 	else window.__THREE__ = "188";
 }
-var drydock_default = {
-	about: "Drydock: a harbour at sunset for deathmatch, 4 players. Turned by 180 degrees both halves are the same. Metres, x = left/right, second number = north(-)/south(+).",
+var dock_default = {
+	about: "Dock: a harbour in the rain at nightfall for deathmatch, 4 players. Turned by 180 degrees both halves are the same. Metres, x = left/right, second number = north(-)/south(+).",
 	wallTop: 5.2,
 	look: {
-		"sky": "#f0b37c",
-		"skyTop": "#54598f",
-		"tint": "#fff0dc",
+		"sky": "#2b3044",
+		"skyTop": "#12141f",
+		"tint": "#ffffff",
 		"floor": {
 			"color": "#8d8a86",
 			"surface": "concrete"
@@ -14805,7 +15176,9 @@ var drydock_default = {
 		"step": {
 			"color": "#7d7a78",
 			"surface": "concrete"
-		}
+		},
+		"clouds": "#3a4056",
+		"rain": true
 	},
 	floors: [
 		{
@@ -16310,6 +16683,64 @@ var drydock_default = {
 		}
 	],
 	sites: {},
+	loot: [
+		{
+			"item": "backpack-2",
+			"at": [
+				0,
+				2.6,
+				-11
+			]
+		},
+		{
+			"item": "backpack-2",
+			"at": [
+				0,
+				2.6,
+				11
+			]
+		},
+		{
+			"item": "backpack-3",
+			"at": [
+				-5.6,
+				.2,
+				-1.77
+			]
+		},
+		{
+			"item": "smoke",
+			"at": [
+				-1.6,
+				0,
+				-11
+			]
+		},
+		{
+			"item": "flash",
+			"at": [
+				1.6,
+				0,
+				11
+			]
+		},
+		{
+			"item": "impact",
+			"at": [
+				11,
+				-2.4,
+				0
+			]
+		},
+		{
+			"item": "molotov",
+			"at": [
+				-11,
+				-2.4,
+				0
+			]
+		}
+	],
 	spawns: [
 		{
 			"name": "spawn 1",
@@ -16436,6 +16867,170 @@ var drydock_default = {
 		{
 			"name": "spot 21",
 			"at": [-19, 7.5]
+		}
+	],
+	lamps: [
+		{
+			"kind": "street",
+			"at": [
+				-15.9,
+				0,
+				-4.5
+			],
+			"turn": 0
+		},
+		{
+			"kind": "street",
+			"at": [
+				15.9,
+				0,
+				4.5
+			],
+			"turn": 180
+		},
+		{
+			"kind": "street",
+			"at": [
+				9.3,
+				0,
+				-9.3
+			],
+			"turn": 180
+		},
+		{
+			"kind": "street",
+			"at": [
+				-9.3,
+				0,
+				9.3
+			],
+			"turn": 0
+		},
+		{
+			"kind": "street",
+			"at": [
+				21.75,
+				0,
+				-2.6
+			],
+			"turn": 180
+		},
+		{
+			"kind": "street",
+			"at": [
+				-21.75,
+				0,
+				2.6
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				-11,
+				1.9,
+				-7.25
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				11,
+				1.9,
+				7.25
+			],
+			"turn": 180
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				-17.35,
+				1.9,
+				-11.5
+			],
+			"turn": 90
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				17.35,
+				1.9,
+				11.5
+			],
+			"turn": 270
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				0,
+				2.45,
+				-11
+			],
+			"turn": 0
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				0,
+				2.45,
+				11
+			],
+			"turn": 180
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				15.2,
+				4.35,
+				-14.2
+			],
+			"turn": 0
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				-15.2,
+				4.35,
+				14.2
+			],
+			"turn": 180
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				5.4,
+				-.75,
+				-2.98
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				-5.4,
+				-.75,
+				2.98
+			],
+			"turn": 180
+		},
+		{
+			"kind": "garden",
+			"at": [
+				-1.9,
+				0,
+				-3.6
+			],
+			"turn": 0
+		},
+		{
+			"kind": "garden",
+			"at": [
+				1.9,
+				0,
+				3.6
+			],
+			"turn": 180
 		}
 	]
 };
@@ -16771,6 +17366,102 @@ var duel_default = {
 			"name": "east stairs down",
 			"at": [16, 11.5]
 		}
+	],
+	look: {
+		"sky": "#8d7f8f",
+		"skyTop": "#3d4668"
+	},
+	lamps: [
+		{
+			"kind": "street",
+			"at": [
+				-21.2,
+				0,
+				-7.6
+			],
+			"turn": 90
+		},
+		{
+			"kind": "street",
+			"at": [
+				21.2,
+				0,
+				7.6
+			],
+			"turn": 270
+		},
+		{
+			"kind": "street",
+			"at": [
+				-21.2,
+				0,
+				7.6
+			],
+			"turn": 90
+		},
+		{
+			"kind": "street",
+			"at": [
+				21.2,
+				0,
+				-7.6
+			],
+			"turn": 270
+		},
+		{
+			"kind": "street",
+			"at": [
+				0,
+				0,
+				8.4
+			],
+			"turn": 180
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				-4.6,
+				2.2,
+				-5.75
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				4.6,
+				2.2,
+				-5.75
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				-13.2,
+				2.2,
+				1.75
+			],
+			"turn": 0
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				13.2,
+				2.2,
+				-1.75
+			],
+			"turn": 180
+		},
+		{
+			"kind": "lantern",
+			"at": [
+				0,
+				2.2,
+				-10.35
+			],
+			"turn": 0
+		}
 	]
 };
 var range_default = {
@@ -16789,9 +17480,9 @@ var range_default = {
 	}],
 	cover: [{
 		"kind": "tall",
-		"at": [-4.2, 3.2],
-		"size": [3.52, .3],
-		"height": 2.36,
+		"at": [-5.9, 3.2],
+		"size": [6.62, .3],
+		"height": 2.81,
 		"hidden": true
 	}],
 	sites: {},
@@ -16800,7 +17491,57 @@ var range_default = {
 		"at": [0, 8],
 		"facing": 0
 	}],
-	botSpots: []
+	botSpots: [],
+	lamps: [
+		{
+			"kind": "ceiling",
+			"at": [
+				-5,
+				5,
+				-6
+			]
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				-5,
+				5,
+				1
+			]
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				-5,
+				5,
+				7
+			]
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				5,
+				5,
+				-6
+			]
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				5,
+				5,
+				1
+			]
+		},
+		{
+			"kind": "ceiling",
+			"at": [
+				5,
+				5,
+				7
+			]
+		}
+	]
 };
 // src/boxes.ts
 /** The side of the last box that was hit: 0 = x, 1 = y, 2 = z. */
@@ -16887,27 +17628,44 @@ function isInside({ shape }, x, z) {
 }
 function buildShape(file) {
 	const floors = file.floors.flatMap(makeFloors);
+	const walls = floors.flatMap((floor) => makeWalls(floor, floors, file.wallTop));
+	const boxes = file.cover.map(({ kind, at, size, height, base, walk = false, hidden = false, color, surface }) => {
+		const under = floors.find((floor) => isInside(floor, at[0], at[1]));
+		if (!under) throw new Error(`The cover at ${at} is not on any floor.`);
+		const ground = floorHeight(under, at[0], at[1]);
+		return {
+			kind,
+			hidden,
+			walk,
+			color,
+			surface,
+			minX: at[0] - size[0] / 2,
+			maxX: at[0] + size[0] / 2,
+			minZ: at[1] - size[1] / 2,
+			maxZ: at[1] + size[1] / 2,
+			bottom: ground + (base ?? -.5),
+			top: ground + height
+		};
+	});
+	for (const { kind, at: [x, y, z] } of file.lamps ?? []) {
+		if (kind !== "street" && kind !== "garden") continue;
+		const [half, high] = kind === "street" ? [.1, 4.8] : [.14, 1.2];
+		boxes.push({
+			kind: "tall",
+			hidden: true,
+			walk: false,
+			minX: x - half,
+			maxX: x + half,
+			minZ: z - half,
+			maxZ: z + half,
+			bottom: y - .5,
+			top: y + high
+		});
+	}
 	return {
 		floors,
-		walls: floors.flatMap((floor) => makeWalls(floor, floors, file.wallTop)),
-		boxes: file.cover.map(({ kind, at, size, height, base, walk = false, hidden = false, color, surface }) => {
-			const under = floors.find((floor) => isInside(floor, at[0], at[1]));
-			if (!under) throw new Error(`The cover at ${at} is not on any floor.`);
-			const ground = floorHeight(under, at[0], at[1]);
-			return {
-				kind,
-				hidden,
-				walk,
-				color,
-				surface,
-				minX: at[0] - size[0] / 2,
-				maxX: at[0] + size[0] / 2,
-				minZ: at[1] - size[1] / 2,
-				maxZ: at[1] + size[1] / 2,
-				bottom: ground + (base ?? -.5),
-				top: ground + height
-			};
-		})
+		walls,
+		boxes
 	};
 }
 /** One floor from the file. Stairs become one flat piece per step. */
@@ -17045,7 +17803,7 @@ function crossings(start, alongX, alongZ, length, a, b) {
 }
 // src/arena.ts
 var files = /* #__PURE__ */ Object.assign({
-	"./maps/drydock.json": drydock_default,
+	"./maps/dock.json": dock_default,
 	"./maps/duel.json": duel_default,
 	"./maps/range.json": range_default
 });
@@ -17090,6 +17848,18 @@ function createArena(file) {
 	/** True where there is a floor. movement.ts uses it as a last safety net. */
 	function isOnMap(x, z) {
 		return floorPieceAt(x, z) !== null;
+	}
+	/** The box at this spot, or else the ground. Outside in the rain it is wet. */
+	function materialAt(x, y, z) {
+		const reach = .36;
+		for (const { minX, maxX, minZ, maxZ, bottom, top, surface, kind } of boxes) {
+			if (x < minX - reach || x > maxX + reach || z < minZ - reach || z > maxZ + reach || y < bottom - .05 || y > top + .05) continue;
+			if (Math.abs(y - top) > .06 && (x < minX - .05 || x > maxX + .05 || z < minZ - .05 || z > maxZ + .05)) continue;
+			if (y < top - .06 && x > minX + .05 && x < maxX - .05 && z > minZ + .05 && z < maxZ - .05) continue;
+			if (kind === "container" || surface === "metal") return "metal";
+			return surface === "wood" ? "wood" : "stone";
+		}
+		return file.look?.rain && y < .1 && ceilingAt(x, z, y) === 1e400 ? "wet" : "stone";
 	}
 	function pushOutOfWalls(body) {
 		const radius = settings.player.bodyRadius;
@@ -17237,6 +18007,7 @@ function createArena(file) {
 	});
 	return {
 		shape,
+		materialAt,
 		spawns: file.spawns.map(({ at, facing }) => ({
 			at: toPlace(at),
 			facing
@@ -17525,111 +18296,6 @@ var { about: _, ...rest } = {
 					.29
 				],
 				"color": "#3d4237"
-			}
-		]
-	},
-	backpack: {
-		"label": "Backpack",
-		"slot": "back",
-		"color": "#6b5a3f",
-		"blocks": [
-			{
-				"on": "Torso",
-				"at": [
-					0,
-					.33,
-					.195
-				],
-				"size": [
-					.275,
-					.4,
-					.15
-				],
-				"color": "#6b5a3f"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					0,
-					.24,
-					.29
-				],
-				"size": [
-					.2,
-					.175,
-					.05
-				],
-				"color": "#57492f"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					0,
-					.515,
-					.2
-				],
-				"size": [
-					.29,
-					.05,
-					.17
-				],
-				"color": "#57492f"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					-.12,
-					.42,
-					-.165
-				],
-				"size": [
-					.04,
-					.35,
-					.025
-				],
-				"color": "#4a3e28"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					.12,
-					.42,
-					-.165
-				],
-				"size": [
-					.04,
-					.35,
-					.025
-				],
-				"color": "#4a3e28"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					-.12,
-					.62,
-					-.02
-				],
-				"size": [
-					.04,
-					.03,
-					.31
-				],
-				"color": "#4a3e28"
-			},
-			{
-				"on": "Torso",
-				"at": [
-					.12,
-					.62,
-					-.02
-				],
-				"size": [
-					.04,
-					.03,
-					.31
-				],
-				"color": "#4a3e28"
 			}
 		]
 	},
@@ -17965,6 +18631,590 @@ var { about: _, ...rest } = {
 			"y": [.06, .08],
 			"color": "#e4e7e2"
 		}]
+	},
+	"backpack-1": {
+		"label": "Small backpack (level 1)",
+		"slot": "back",
+		"rows": 1,
+		"color": "#4d6a86",
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.36,
+					.18
+				],
+				"size": [
+					.24,
+					.3,
+					.11
+				],
+				"color": "#4d6a86"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.29,
+					.245
+				],
+				"size": [
+					.18,
+					.13,
+					.03
+				],
+				"color": "#3f5870"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.5,
+					.18
+				],
+				"size": [
+					.245,
+					.03,
+					.12
+				],
+				"color": "#3f5870"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.29,
+					.262
+				],
+				"size": [
+					.1,
+					.012,
+					.006
+				],
+				"color": "#c9b23a"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.032,
+					.35,
+					.025
+				],
+				"color": "#34485c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.032,
+					.35,
+					.025
+				],
+				"color": "#34485c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.032,
+					.03,
+					.31
+				],
+				"color": "#34485c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.032,
+					.03,
+					.31
+				],
+				"color": "#34485c"
+			}
+		]
+	},
+	"backpack-2": {
+		"label": "Hiking backpack (level 2)",
+		"slot": "back",
+		"rows": 2,
+		"color": "#6b5a3f",
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.33,
+					.195
+				],
+				"size": [
+					.275,
+					.4,
+					.15
+				],
+				"color": "#6b5a3f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.24,
+					.29
+				],
+				"size": [
+					.2,
+					.175,
+					.05
+				],
+				"color": "#57492f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.515,
+					.2
+				],
+				"size": [
+					.29,
+					.05,
+					.17
+				],
+				"color": "#57492f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.17,
+					.24,
+					.2
+				],
+				"size": [
+					.06,
+					.17,
+					.1
+				],
+				"color": "#57492f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.17,
+					.24,
+					.2
+				],
+				"size": [
+					.06,
+					.17,
+					.1
+				],
+				"color": "#57492f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.575,
+					.2
+				],
+				"size": [
+					.3,
+					.075,
+					.085
+				],
+				"color": "#7a4a3a"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.09,
+					.575,
+					.2
+				],
+				"size": [
+					.02,
+					.085,
+					.095
+				],
+				"color": "#2f271a"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.09,
+					.575,
+					.2
+				],
+				"size": [
+					.02,
+					.085,
+					.095
+				],
+				"color": "#2f271a"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.04,
+					.35,
+					.025
+				],
+				"color": "#4a3e28"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.04,
+					.35,
+					.025
+				],
+				"color": "#4a3e28"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.04,
+					.03,
+					.31
+				],
+				"color": "#4a3e28"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.04,
+					.03,
+					.31
+				],
+				"color": "#4a3e28"
+			}
+		]
+	},
+	"backpack-3": {
+		"label": "Military backpack (level 3)",
+		"slot": "back",
+		"rows": 3,
+		"color": "#4c5438",
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.34,
+					.225
+				],
+				"size": [
+					.32,
+					.5,
+					.2
+				],
+				"color": "#4c5438"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.21,
+					.345
+				],
+				"size": [
+					.25,
+					.2,
+					.06
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.42,
+					.34
+				],
+				"size": [
+					.24,
+					.13,
+					.05
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.6,
+					.225
+				],
+				"size": [
+					.335,
+					.05,
+					.22
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.195,
+					.23,
+					.225
+				],
+				"size": [
+					.075,
+					.24,
+					.15
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.195,
+					.23,
+					.225
+				],
+				"size": [
+					.075,
+					.24,
+					.15
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.195,
+					.44,
+					.225
+				],
+				"size": [
+					.06,
+					.12,
+					.12
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.195,
+					.44,
+					.225
+				],
+				"size": [
+					.06,
+					.12,
+					.12
+				],
+				"color": "#3b4230"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.05,
+					.22
+				],
+				"size": [
+					.31,
+					.085,
+					.13
+				],
+				"color": "#6b6146"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.1,
+					.05,
+					.22
+				],
+				"size": [
+					.022,
+					.095,
+					.14
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.1,
+					.05,
+					.22
+				],
+				"size": [
+					.022,
+					.095,
+					.14
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.665,
+					.215
+				],
+				"size": [
+					.28,
+					.075,
+					.12
+				],
+				"color": "#5c6347"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.07,
+					.34,
+					.33
+				],
+				"size": [
+					.02,
+					.48,
+					.012
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.07,
+					.34,
+					.33
+				],
+				"size": [
+					.02,
+					.48,
+					.012
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.1,
+					.46,
+					.368
+				],
+				"size": [
+					.05,
+					.035,
+					.004
+				],
+				"color": "#8d3b34"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.2,
+					.62,
+					.16
+				],
+				"size": [
+					.012,
+					.34,
+					.012
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.05,
+					.35,
+					.025
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.42,
+					-.165
+				],
+				"size": [
+					.05,
+					.35,
+					.025
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.05,
+					.03,
+					.31
+				],
+				"color": "#23271c"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.12,
+					.62,
+					-.02
+				],
+				"size": [
+					.05,
+					.03,
+					.31
+				],
+				"color": "#23271c"
+			}
+		]
 	}
 };
 var garmentNames = Object.keys(rest);
@@ -18168,6 +19418,7 @@ function createKnife(knife) {
 var acts = [
 	"hold",
 	"swap",
+	"strike",
 	"startReload",
 	"stopReload",
 	"inspect",
@@ -18258,6 +19509,172 @@ function chooseSpawn(spawns, others) {
 	const good = spawns.filter((_, i) => distances[i] >= enough);
 	return good[Math.floor(Math.random() * good.length)];
 }
+// src/gunParts.ts
+var all = settings.attachments;
+Object.keys(all);
+var isGunPart = (name) => Object.hasOwn(all, name);
+/** "ak+red-dot" -> "ak" */
+var gunOf = (id) => id.split("+")[0];
+var partsOn = (id) => id.split("+").slice(1);
+var fitsOn = (part, id) => all[part].fits.includes(gunOf(id));
+/** For the server: is this a gun that can really exist? */
+function isRealGun(id) {
+	const parts = partsOn(id);
+	return Object.hasOwn(settings.weapons, gunOf(id)) && parts.length <= 2 && parts.every((part) => isGunPart(part) && fitsOn(part, id)) && new Set(parts.map((part) => all[part].kind)).size === parts.length;
+}
+// src/throwables/flight.ts
+var kinds = [
+	"smoke",
+	"flash",
+	"impact",
+	"molotov"
+];
+var isThrowable = (name) => kinds.includes(name);
+var FLIGHT_STEP = 1 / 64;
+/** Where it starts and how fast, from the eyes and the way you look. */
+function startFlight(kind, from, speed) {
+	return {
+		kind,
+		at: from.clone(),
+		speed: speed.clone(),
+		age: 0,
+		waiting: 0,
+		bounces: 0,
+		resting: false
+	};
+}
+var way = new Vector3();
+var facing = new Vector3();
+/** Moves it. Returns true at the moment it goes off. "bounced" is told how hard
+*  it hit something. "hitsSomeone" = did it fly into a person? */
+function fly(flight, seconds, map, bounced, hitsSomeone) {
+	flight.waiting += seconds;
+	while (flight.waiting >= FLIGHT_STEP) {
+		flight.waiting -= FLIGHT_STEP;
+		if (step(flight, map, bounced, hitsSomeone)) return true;
+	}
+	return false;
+}
+function step(flight, map, bounced, hitsSomeone) {
+	const { gravity, size } = settings.throwing;
+	const { fuse, bounce } = settings.weapons[flight.kind];
+	const breaks = flight.kind === "impact" || flight.kind === "molotov";
+	flight.age += FLIGHT_STEP;
+	if (flight.age >= fuse && (breaks || flight.resting || flight.age >= fuse + 2.5 || flight.kind === "flash")) return true;
+	if (flight.resting) return false;
+	flight.speed.y -= gravity * FLIGHT_STEP;
+	let left = flight.speed.length() * FLIGHT_STEP;
+	for (let tries = 0; tries < 3 && left > 1e-5; tries++) {
+		way.copy(flight.speed).normalize();
+		const free = map.findHit(flight.at, way, facing);
+		if (hitsSomeone?.(flight.at, way, Math.min(left + size, free))) return true;
+		if (free > left + size) {
+			flight.at.addScaledVector(way, left);
+			return false;
+		}
+		flight.at.addScaledVector(way, Math.max(free - size, 0));
+		left -= Math.max(free - size, 0);
+		const into = -flight.speed.dot(facing);
+		if (flight.kind === "impact") return true;
+		if (flight.kind === "molotov" && (facing.y > .6 || flight.bounces >= 3)) return true;
+		flight.bounces++;
+		bounced?.(into);
+		flight.speed.addScaledVector(facing, into * (1 + bounce));
+		const along = flight.speed.dot(facing);
+		flight.speed.addScaledVector(facing, -along).multiplyScalar(.78).addScaledVector(facing, along);
+		flight.at.addScaledVector(facing, .002);
+		if (facing.y > .6 && flight.speed.length() < .55) {
+			flight.resting = true;
+			return false;
+		}
+	}
+	return false;
+}
+/** How much of an explosion is left at a distance: 1 in the middle, 0 at the edge. */
+function blastLeft(distance, reach) {
+	return Math.max(1 - distance / reach, 0) ** 1.2;
+}
+// src/server/grenades.ts
+function createGrenades({ map, everyone, wentOff, hurt }) {
+	const { throwing } = settings;
+	const flying = [];
+	const fires = [];
+	const clouds = [];
+	let next = 0;
+	/** Returns its number. */
+	function launch(by, kind, from, speed) {
+		flying.push({
+			thing: next,
+			by,
+			flight: startFlight(kind, from, speed)
+		});
+		return next++;
+	}
+	const chest = new Vector3();
+	const toChest = new Vector3();
+	const above = new Vector3();
+	const down = new Vector3(0, -1, 0);
+	const chestOf = ({ x, y, z, eyeHeight }) => chest.set(x, y + eyeHeight * .7, z);
+	function update(seconds) {
+		for (let i = flying.length - 1; i >= 0; i--) {
+			const { thing, by, flight } = flying[i];
+			const touches = (from, way, distance) => flight.age > .05 && everyone().some((person) => {
+				if (person.id === by) return false;
+				toChest.copy(chestOf(person)).sub(from);
+				const along = Math.max(0, Math.min(distance, toChest.dot(way)));
+				toChest.addScaledVector(way, -along);
+				return Math.hypot(toChest.x, toChest.z) < .4 && Math.abs(toChest.y) < person.eyeHeight * .6;
+			});
+			if (!fly(flight, seconds, map, void 0, flight.kind === "impact" ? touches : void 0)) continue;
+			flying.splice(i, 1);
+			wentOff(thing, flight.kind, flight.at);
+			if (flight.kind === "impact") explode(by, flight.at);
+			else if (flight.kind === "molotov") ignite(by, flight.at);
+			else if (flight.kind === "smoke") {
+				clouds.push({
+					at: flight.at.clone(),
+					left: throwing.smoke.time
+				});
+				for (let k = fires.length - 1; k >= 0; k--) if (isInSmoke(fires[k].at, throwing.molotov.radius)) fires.splice(k, 1);
+			}
+		}
+		for (let i = clouds.length - 1; i >= 0; i--) if ((clouds[i].left -= seconds) <= 0) clouds.splice(i, 1);
+		for (let i = fires.length - 1; i >= 0; i--) burn(i, seconds);
+	}
+	const isInSmoke = (spot, reach) => clouds.some(({ at }) => at.distanceTo(spot) < throwing.smoke.radius + reach * .3);
+	function explode(by, at) {
+		const { damage, reach } = throwing.impact;
+		above.set(at.x, at.y + .15, at.z);
+		for (const person of everyone()) {
+			const away = chestOf(person).distanceTo(at);
+			const amount = Math.round(damage * blastLeft(Math.max(away - (person.id === by ? .6 : 0), 0), reach));
+			if (amount > 0 && map.canSee(above, chest)) hurt(by, person.id, amount, "impact", at, chest);
+		}
+	}
+	function ignite(by, at) {
+		const ground = new Vector3(at.x, at.y + .45, at.z);
+		ground.y -= Math.min(map.findHit(ground, down), 6) - .05;
+		if (!isInSmoke(ground, 0)) fires.push({
+			by,
+			at: ground,
+			left: throwing.molotov.time,
+			untilHurt: .15
+		});
+	}
+	function burn(i, seconds) {
+		const { radius, time, damage, every } = throwing.molotov;
+		const fire = fires[i];
+		if ((fire.left -= seconds) <= 0) return void fires.splice(i, 1);
+		if ((fire.untilHurt -= seconds) > 0) return;
+		fire.untilHurt += every;
+		const grown = Math.min((time - fire.left) / .5, 1, fire.left / 1.2);
+		for (const person of everyone()) if (Math.hypot(person.x - fire.at.x, person.z - fire.at.z) < radius * grown + .3 && person.y > fire.at.y - 1 && person.y < fire.at.y + 1.3) hurt(fire.by, person.id, damage, "molotov", fire.at, chestOf(person));
+	}
+	return {
+		launch,
+		update
+	};
+}
 // src/server/room.ts
 var { online, deathmatch } = settings;
 var weaponList = settings.weapons;
@@ -18295,6 +19712,7 @@ function createRoom(plan, now) {
 			backAt: 0,
 			heardAt: now(),
 			budget: /* @__PURE__ */ new Map(),
+			thrown: /* @__PURE__ */ new Map(),
 			knives: /* @__PURE__ */ new Map()
 		};
 		tellAll({
@@ -18343,7 +19761,7 @@ function createRoom(plan, now) {
 		return name;
 	}
 	const realClothes = (worn) => Array.isArray(worn) ? [...new Set(worn.filter((name) => garmentNames.includes(name)))].slice(0, 8) : [];
-	const realWeapon = (name) => typeof name === "string" && Object.hasOwn(weaponList, name) ? name : "hands";
+	const realWeapon = (name) => typeof name === "string" && name.length < 80 && isRealGun(name) ? name : "hands";
 	function setStage(stage, seconds, winner = null) {
 		match = {
 			stage,
@@ -18382,6 +19800,7 @@ function createRoom(plan, now) {
 		member.info.alive = true;
 		member.protectedUntil = now() + deathmatch.spawnProtection;
 		member.budget.clear();
+		member.thrown.clear();
 		member.history.clear();
 		member.history.add({
 			...createMotion(),
@@ -18402,9 +19821,12 @@ function createRoom(plan, now) {
 			facing
 		});
 	}
+	let updatedAt = now();
 	/** Call about 20 times per second. */
 	function update() {
 		const time = now();
+		grenades.update(Math.min(time - updatedAt, .5));
+		updatedAt = time;
 		for (const member of members.values()) if (!member.info.alive && match.stage !== "over" && time >= member.backAt) spawn(member);
 		if (match.stage === "playing" && time >= match.endsAt) endRound();
 		else if (match.stage === "over" && time >= match.endsAt) startRound();
@@ -18427,6 +19849,7 @@ function createRoom(plan, now) {
 		if (match.stage === "over") return;
 		if (message.t === "shot") shot(member, message);
 		else if (message.t === "swing") swing(member, message);
+		else if (message.t === "throw") toss(member, message);
 	}
 	function act(member, name, value) {
 		if (!acts.includes(name)) return;
@@ -18441,6 +19864,13 @@ function createRoom(plan, now) {
 				now: now()
 			}, id);
 		}
+		if (name === "strike") return tellAll({
+			t: "act",
+			id,
+			act: name,
+			value: value === "lob" || value === "ready" ? value : "throw",
+			now: now()
+		}, id);
 		tellAll({
 			t: "act",
 			id,
@@ -18559,6 +19989,65 @@ function createRoom(plan, now) {
 		const damage = own.rules.strike(kind, victim !== null, victim !== null && isFromBehind(from, victimWas, victimWas.yaw));
 		if (victim) hurt(member, victim, damage, weapon, knife.push, knife.wound);
 	}
+	function toss(member, { kind, from: start, speed }) {
+		if (typeof kind !== "string" || !isThrowable(kind) || !isNumbers(start, 3) || !isNumbers(speed, 3)) return;
+		const used = member.thrown.get(kind) ?? 0;
+		if (used >= settings.weapons[kind].count + 2 || !isAtOwnEyes(member, start)) return;
+		if (Math.hypot(...speed) > settings.throwing.speed + settings.movement.runSpeed) return;
+		member.thrown.set(kind, used + 1);
+		member.protectedUntil = 0;
+		const thing = grenades.launch(member.info.id, kind, new Vector3(...start), new Vector3(...speed));
+		tellAll({
+			t: "throw",
+			id: member.info.id,
+			thing,
+			kind,
+			from: start,
+			speed
+		});
+	}
+	const grenades = createGrenades({
+		map,
+		everyone: () => [...members.values()].flatMap(({ info, history, protectedUntil }) => info.alive && now() >= protectedUntil && history.last() ? [{
+			...history.last(),
+			id: info.id
+		}] : []),
+		wentOff: (thing, kind, at) => tellAll({
+			t: "burst",
+			thing,
+			kind,
+			at: [
+				at.x,
+				at.y,
+				at.z
+			]
+		}),
+		hurt(by, id, damage, kind, middle, chest) {
+			const victim = members.get(id);
+			if (!victim?.info.alive || match.stage === "over") return;
+			const was = victim.history.last();
+			const way = chest.clone().sub(middle);
+			way.y += .35;
+			way.normalize();
+			takeHealth(members.get(by) ?? null, victim, {
+				damage,
+				weapon: kind,
+				zone: "body",
+				at: [
+					chest.x - was.x,
+					chest.y - was.y,
+					chest.z - was.z
+				],
+				line: [
+					way.x,
+					way.y,
+					way.z
+				],
+				push: kind === "impact" ? settings.throwing.impact.push * .7 : .1,
+				wound: "burn"
+			});
+		}
+	});
 	function mayFire(member, weapon, gun) {
 		const time = now();
 		const budget = member.budget.get(weapon) ?? {
@@ -18596,42 +20085,48 @@ function createRoom(plan, now) {
 		return victim;
 	}
 	function hurt(by, victim, damage, weapon, push, wound) {
-		victim.health = Math.max(victim.health - damage, 0);
 		spot.copy(from).addScaledVector(line, best.distance);
-		const { id } = victim.info;
-		tellAll({
-			t: "hurt",
-			id,
-			by: by.info.id,
+		takeHealth(by, victim, {
 			damage,
-			health: victim.health,
-			zone: best.zone,
 			weapon,
-			at: [
-				spot.x - victimWas.x,
-				spot.y - victimWas.y,
-				spot.z - victimWas.z
-			],
+			zone: best.zone,
+			push,
+			wound,
 			line: [
 				line.x,
 				line.y,
 				line.z
 			],
-			push,
-			wound
+			at: [
+				spot.x - victimWas.x,
+				spot.y - victimWas.y,
+				spot.z - victimWas.z
+			]
+		});
+	}
+	/** Every loss of health ends here. "by" = null: the one who threw it left. */
+	function takeHealth(by, victim, what) {
+		victim.health = Math.max(victim.health - what.damage, 0);
+		const { id } = victim.info;
+		tellAll({
+			t: "hurt",
+			id,
+			by: by?.info.id ?? -1,
+			health: victim.health,
+			...what
 		});
 		if (victim.health > 0) return;
 		victim.info.alive = false;
 		victim.backAt = now() + settings.player.respawnTime;
 		victim.info.deaths++;
-		if (match.stage === "playing") by.info.kills++;
-		for (const { info } of [by, victim]) tellAll({
+		if (by && by !== victim && match.stage === "playing") by.info.kills++;
+		for (const member of /* @__PURE__ */ new Set([by, victim])) if (member) tellAll({
 			t: "score",
-			id: info.id,
-			kills: info.kills,
-			deaths: info.deaths
+			id: member.info.id,
+			kills: member.info.kills,
+			deaths: member.info.deaths
 		});
-		if (match.stage === "playing" && by.info.kills >= deathmatch.kills) endRound();
+		if (by && match.stage === "playing" && by.info.kills >= deathmatch.kills) endRound();
 	}
 	const info = () => ({
 		...plan,
