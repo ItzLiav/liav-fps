@@ -3800,8 +3800,8 @@ var settings = {
 			low: {
 				shadows: false,
 				soft: false,
-				fogSteps: 7,
-				mirrors: false,
+				fogSteps: 6,
+				mirrors: 0,
 				bloom: false,
 				lamps: 4,
 				scale: .75,
@@ -3811,8 +3811,8 @@ var settings = {
 			medium: {
 				shadows: true,
 				soft: true,
-				fogSteps: 12,
-				mirrors: true,
+				fogSteps: 9,
+				mirrors: 9,
 				bloom: true,
 				lamps: 6,
 				scale: 1,
@@ -3822,8 +3822,8 @@ var settings = {
 			high: {
 				shadows: true,
 				soft: true,
-				fogSteps: 20,
-				mirrors: true,
+				fogSteps: 13,
+				mirrors: 14,
 				bloom: true,
 				lamps: 8,
 				scale: 1,
@@ -3853,11 +3853,6 @@ var settings = {
 			range: 42,
 			inner: 11,
 			outer: 21
-		},
-		laser: {
-			reach: 120,
-			dot: .022,
-			beam: .4
 		},
 		bloom: {
 			from: 1.15,
@@ -3895,6 +3890,24 @@ var settings = {
 				strength: 1.7,
 				range: 9,
 				glow: 6
+			},
+			room: {
+				color: "#ffd9a0",
+				strength: 2.1,
+				range: 10,
+				glow: 6
+			},
+			hall: {
+				color: "#ffe2b8",
+				strength: 4.2,
+				range: 15,
+				glow: 6
+			},
+			flood: {
+				color: "#dfe9ff",
+				strength: 5.2,
+				range: 24,
+				glow: 8
 			}
 		},
 		looks: {
@@ -4023,13 +4036,36 @@ var settings = {
 			reach: 45
 		} }
 	},
+	breath: {
+		cold: {
+			dock: { warmInside: false },
+			valley: { warmInside: true }
+		},
+		rest: 3.7,
+		running: 1.35,
+		count: 160,
+		lasts: 1.1,
+		size: .05,
+		seen: .17,
+		far: 22
+	},
+	windows: {
+		weather: {
+			dock: "rain",
+			valley: "frost",
+			duel: "dust"
+		},
+		seen: .22
+	},
 	rain: {
-		drops: 6500,
-		splashes: 900,
-		reach: 9,
-		height: 7,
-		fall: 9.5,
-		far: .85,
+		drops: 9e3,
+		splashes: 420,
+		reach: 13,
+		height: 9,
+		fall: 11,
+		crooked: .05,
+		size: [.02, .27],
+		seen: .5,
 		lightningEvery: 26
 	},
 	camera: {
@@ -4066,6 +4102,18 @@ var settings = {
 		landingSpeedKept: .85,
 		stepHeight: .35,
 		crouchJumpLift: .23
+	},
+	swimming: {
+		from: 1.15,
+		floats: 1.44,
+		speed: 2.7,
+		calmly: .55,
+		starts: 2.6,
+		rises: 16,
+		brakes: 4.2,
+		fastestDive: 3.2,
+		eyeTime: .4,
+		wading: .5
 	},
 	stance: {
 		standingEyeHeight: 1.63,
@@ -4142,13 +4190,6 @@ var settings = {
 		}
 	},
 	fightTime: 4,
-	slots: [
-		"Primary",
-		"Pistol",
-		"Knife",
-		"Throwables",
-		"Bomb"
-	],
 	loadout: [
 		"ak",
 		"glock",
@@ -4173,9 +4214,6 @@ var settings = {
 		"scope-8x",
 		"scope-12x",
 		"flashlight",
-		"laser",
-		"laser-green",
-		"light-laser",
 		"ak-mag-45",
 		"ak-drum-75",
 		"glock-mag-33",
@@ -4496,11 +4534,23 @@ var settings = {
 			bounce: .15
 		}
 	},
+	itemInHand: {
+		kind: "item",
+		slot: 0,
+		label: "",
+		screenPosition: thrown.screenPosition,
+		screenTurn: thrown.screenTurn,
+		drawTime: .4,
+		speed: 1,
+		push: .5,
+		size: .2
+	},
 	ownLegs: {
-		behind: .14,
-		behindLookingDown: .34,
+		behind: .02,
+		behindLookingDown: .17,
 		behindLying: .6,
-		bendBack: 11
+		legsForward: .15,
+		bendBack: 38
 	},
 	turning: {
 		most: 42,
@@ -4524,6 +4574,7 @@ var settings = {
 		fieldOfView: 42
 	},
 	loot: {
+		seenFrom: 60,
 		reach: 2.4,
 		comesBack: 60
 	},
@@ -4696,44 +4747,6 @@ var settings = {
 			],
 			torch: true
 		},
-		laser: {
-			kind: "light",
-			label: "Red laser",
-			fits: [
-				"ak",
-				"glock",
-				"deagle",
-				"awp"
-			],
-			laser: "#ff2a1c",
-			steadier: .7
-		},
-		"laser-green": {
-			kind: "light",
-			label: "Green laser",
-			fits: [
-				"ak",
-				"glock",
-				"deagle",
-				"awp"
-			],
-			laser: "#2cff4a",
-			steadier: .7
-		},
-		"light-laser": {
-			kind: "light",
-			label: "Flashlight + laser",
-			fits: [
-				"ak",
-				"glock",
-				"deagle",
-				"awp"
-			],
-			torch: true,
-			laser: "#ff2a1c",
-			steadier: .7,
-			speed: .99
-		},
 		"deagle-mag-12": {
 			kind: "magazine",
 			label: "Deagle long magazine (12)",
@@ -4765,8 +4778,11 @@ var settings = {
 		skyTop: "#070b1c",
 		clouds: "#2b3658",
 		hazeColor: "#1f2c4e",
-		hazeFrom: 70,
-		hazeTo: 380,
+		hazeFrom: 90,
+		hazeTo: 430,
+		insideFrom: 85,
+		treesFrom: 85,
+		streetLightsApart: 34,
 		waterHeight: -.35,
 		glassOpacity: .28,
 		grass: {
@@ -4774,12 +4790,50 @@ var settings = {
 			spacing: .6
 		}
 	},
+	menu: {
+		title: ["Cold", "Block"],
+		stand: {
+			dock: [
+				-2.2,
+				.4,
+				-7.5,
+				90
+			],
+			duel: [
+				2.1,
+				2.2,
+				-12.3,
+				120
+			],
+			valley: [
+				-213.4,
+				20,
+				-95,
+				180
+			],
+			range: [
+				2.4,
+				.5,
+				6,
+				200
+			]
+		},
+		light: {
+			color: "#ffd9a8",
+			strength: .9,
+			range: 6
+		},
+		away: 2.7,
+		height: 1.42
+	},
 	match: {
+		mostBots: 12,
 		bots: {
 			duel: 1,
-			valley: 3,
+			valley: 8,
 			dock: 3
 		},
+		comesBack: { valley: [55, 150] },
 		map: "duel"
 	},
 	deathmatch: {
@@ -4807,6 +4861,13 @@ var settings = {
 				id: "duel-1",
 				name: "Duel arena",
 				map: "duel"
+			},
+			{
+				id: "valley-1",
+				name: "Valley 1",
+				map: "valley",
+				players: 8,
+				minutes: 20
 			}
 		],
 		sendsPerSecond: 30,
@@ -4820,9 +4881,9 @@ var settings = {
 		respawnTime: 3,
 		weapons: [
 			"ak",
-			"ak+red-dot+laser",
+			"ak+red-dot",
 			"ak+flashlight",
-			"ak+holo+light-laser",
+			"ak+holo+flashlight",
 			"awp+awp-scope"
 		],
 		sidearms: [
@@ -4843,7 +4904,59 @@ var settings = {
 		viewDistance: 95,
 		hearingDistance: 50,
 		memory: 5,
+		wanders: 110,
+		mostSearch: 14e3,
 		walksSlowly: false
+	},
+	airdrop: {
+		maps: ["valley"],
+		first: 75,
+		every: [170, 290],
+		planeSpeed: 44,
+		planeFar: 430,
+		planeHigh: 64,
+		falls: 4.4,
+		stays: 150,
+		nearest: 45,
+		furthest: 190,
+		count: 5,
+		items: [
+			"awp+scope-12x+awp-mag-10",
+			"ak+scope-4x+ak-drum-75",
+			"deagle+holo+deagle-mag-12",
+			"heavy-vest",
+			"heavy-helmet",
+			"ghillie-suit",
+			"ghillie-hood",
+			"backpack-3",
+			"ak+holo+ak-mag-45+flashlight",
+			"combat-jacket",
+			"combat-pants",
+			"impact",
+			"impact",
+			"molotov",
+			"smoke"
+		]
+	},
+	searchlights: {
+		strength: 6,
+		range: 95,
+		turns: .21,
+		swings: 1.15,
+		seenFrom: 260
+	},
+	walkers: {
+		pace: [1.15, 1.95],
+		wanders: 70,
+		stays: [2.5, 8],
+		turnSpeed: 170,
+		seesYou: 9,
+		greetsAgain: 25,
+		chats: 14,
+		scaredBy: 26,
+		scaredFor: [5, 11],
+		health: 100,
+		comesBack: 6
 	},
 	doors: {
 		open: 96,
@@ -4851,7 +4964,8 @@ var settings = {
 		speed: 5.2,
 		thickness: .06,
 		reach: 2.1,
-		marks: 14
+		marks: 14,
+		seenFrom: 130
 	},
 	range: {
 		health: 100,
@@ -4943,6 +5057,7 @@ var settings = {
 			explosion: 5,
 			flashBang: 4,
 			thunder: 20,
+			plane: 14,
 			bulletPass: 1,
 			glassBreak: 1.6
 		},
@@ -4984,6 +5099,8 @@ var settings = {
 			stepWet: .4,
 			jump: .25,
 			land: .5,
+			splash: .7,
+			swim: .34,
 			pin: .45,
 			throw: .4,
 			bounce: .5,
@@ -4998,7 +5115,8 @@ var settings = {
 			rain: .34,
 			night: .3,
 			thunder: .8,
-			pickUp: .45
+			pickUp: .45,
+			plane: .8
 		},
 		places: {
 			dock: {
@@ -5064,7 +5182,7 @@ var settings = {
 			thickness: 2
 		},
 		lowAmmo: 5,
-		itemNameTime: 1.6,
+		itemNameTime: 2.6,
 		lowHealth: 30,
 		hurtTime: .45
 	},
@@ -5196,7 +5314,8 @@ var settings = {
 		use: ["KeyF"],
 		drop: ["KeyG"],
 		customize: ["KeyN"],
-		light: ["KeyL"],
+		map: ["KeyM"],
+		light: ["KeyX"],
 		reload: ["KeyR"],
 		inspect: ["KeyC"],
 		slot1: ["Digit1"],
@@ -5208,7 +5327,7 @@ var settings = {
 		slot7: ["Digit7"],
 		slot8: ["Digit8"],
 		slot9: ["Digit9"],
-		lastWeapon: ["KeyX"],
+		lastWeapon: ["KeyL"],
 		nextWeapon: ["WheelDown"],
 		previousWeapon: ["WheelUp"],
 		scoreboard: ["Backquote"]
@@ -5222,7 +5341,8 @@ var settings = {
 		freeLook: "hold",
 		inventory: "hold",
 		customize: "hold",
-		scoreboard: "hold"
+		scoreboard: "hold",
+		map: "toggle"
 	},
 	window: { fullscreenOnClick: true },
 	simulation: {
@@ -5251,10 +5371,7 @@ var settings = {
 			west: .74
 		}
 	},
-	fpsCounter: {
-		show: true,
-		updateEvery: .5
-	}
+	fpsCounter: { updateEvery: .5 }
 };
 /**
 * @license
@@ -5307,6 +5424,13 @@ var LinearMipmapLinearFilter = 1008;
 * @constant
 */
 var UnsignedByteType = 1009;
+/**
+* A float data type for textures.
+*
+* @type {number}
+* @constant
+*/
+var FloatType = 1015;
 /**
 * Reads the red, green, blue and alpha components.
 *
@@ -5395,12 +5519,96 @@ var LinearTransfer = "linear";
 */
 var SRGBTransfer = "srgb";
 /**
+* Keeps the current value.
+*
+* @type {number}
+* @constant
+*/
+var KeepStencilOp = 7680;
+/**
+* The contents are intended to be specified once by the application, and used many
+* times as the source for drawing and image specification commands.
+*
+* @type {number}
+* @constant
+*/
+var StaticDrawUsage = 35044;
+/**
 * WebGL coordinate system.
 *
 * @type {number}
 * @constant
 */
 var WebGLCoordinateSystem = 2e3;
+/**
+* This type represents mouse buttons and interaction types in context of controls.
+*
+* @typedef {Object} ConstantsMouse
+* @property {number} LEFT - The left mouse button.
+* @property {number} MIDDLE - The middle mouse button.
+* @property {number} RIGHT - The right mouse button.
+* @property {number} ROTATE - A rotate interaction.
+* @property {number} DOLLY - A dolly interaction.
+* @property {number} PAN - A pan interaction.
+**/
+/**
+* This type represents touch interaction types in context of controls.
+*
+* @typedef {Object} ConstantsTouch
+* @property {number} ROTATE - A rotate interaction.
+* @property {number} PAN - A pan interaction.
+* @property {number} DOLLY_PAN - The dolly-pan interaction.
+* @property {number} DOLLY_ROTATE - A dolly-rotate interaction.
+**/
+/**
+* This type represents the different timestamp query types.
+*
+* @typedef {Object} ConstantsTimestampQuery
+* @property {string} COMPUTE - A `compute` timestamp query.
+* @property {string} RENDER - A `render` timestamp query.
+**/
+/**
+* Represents the different interpolation sampling types.
+*
+* @typedef {Object} ConstantsInterpolationSamplingType
+* @property {string} PERSPECTIVE - Perspective-correct interpolation.
+* @property {string} LINEAR - Linear interpolation.
+* @property {string} FLAT - Flat interpolation.
+*/
+/**
+* Represents the different interpolation sampling modes.
+*
+* @typedef {Object} ConstantsInterpolationSamplingMode
+* @property {string} NORMAL - Normal sampling mode.
+* @property {string} CENTROID - Centroid sampling mode.
+* @property {string} SAMPLE - Sample-specific sampling mode.
+* @property {string} FIRST - Flat interpolation using the first vertex.
+* @property {string} EITHER - Flat interpolation using either vertex.
+*/
+/**
+* Represents the refresh types of render objects.
+*
+* @typedef {Object} ConstantsRenderObjectRefreshType
+* @property {number} NONE - No refresh required.
+* @property {number} SHARED - Only shared uniform buffers require an update.
+* @property {number} FULL - The render object requires a full refresh.
+*/
+/**
+* Checks if an array contains values that require Uint32 representation.
+*
+* This function determines whether the array contains any values >= 65535,
+* which would require a Uint32Array rather than a Uint16Array for proper storage.
+* The function iterates from the end of the array, assuming larger values are
+* typically located at the end.
+*
+* @private
+* @param {Array<number>} array - The array to check.
+* @return {boolean} True if the array contains values >= 65535, false otherwise.
+*/
+function arrayNeedsUint32(array) {
+	for (let i = array.length - 1; i >= 0; --i) if (array[i] >= 65535) return true;
+	return false;
+}
 /**
 * Map of typed array constructor names to their constructors.
 * This mapping enables dynamic creation of typed arrays based on string type names.
@@ -5910,6 +6118,51 @@ function euclideanModulo(n, m) {
 */
 function lerp(x, y, t) {
 	return (1 - t) * x + t * y;
+}
+/**
+* Returns the factor used by {@link normalize} and {@link denormalize} for the given typed array,
+* or `undefined` if the values are not scaled (float arrays) or the array type is not supported.
+*
+* @param {TypedArray} array - The typed array that defines the data type of the value.
+* @return {number|undefined} The normalization factor.
+*/
+function getNormalizationScale(array) {
+	switch (array.constructor) {
+		case Uint32Array: return 0xffffffff;
+		case Uint16Array: return 65535;
+		case Uint8Array:
+		case Uint8ClampedArray: return 255;
+		case Int32Array: return 0x7fffffff;
+		case Int16Array: return 32767;
+		case Int8Array: return 127;
+		default: return;
+	}
+}
+/**
+* Denormalizes the given value according to the given typed array.
+*
+* @param {number} value - The value to denormalize.
+* @param {TypedArray} array - The typed array that defines the data type of the value.
+* @return {number} The denormalized (float) value in the range `[0,1]` or `[-1,1]`
+*/
+function denormalize(value, array) {
+	if (array.constructor === Float32Array || typeof Float16Array !== "undefined" && array.constructor === Float16Array) return value;
+	const scale = getNormalizationScale(array);
+	if (scale === void 0) throw new Error("THREE.MathUtils: Invalid component type.");
+	return Math.max(value / scale, -1);
+}
+/**
+* Normalizes the given value according to the given typed array.
+*
+* @param {number} value - The float value in the range `[0,1]` or `[-1,1]` to normalize.
+* @param {TypedArray} array - The typed array that defines the data type of the value.
+* @return {number} The normalized value.
+*/
+function normalize(value, array) {
+	if (array.constructor === Float32Array || typeof Float16Array !== "undefined" && array.constructor === Float16Array) return value;
+	const scale = getNormalizationScale(array);
+	if (scale === void 0) throw new Error("THREE.MathUtils: Invalid component type.");
+	return Math.round(value * scale);
 }
 /**
 * Class representing a 2D vector. A 2D vector is an ordered pair of numbers
@@ -13658,6 +13911,4880 @@ var _color = /*@__PURE__*/ new Color();
 * @type {Object}
 */
 Color.NAMES = _colorKeywords;
+var _v0$2 = /*@__PURE__*/ new Vector3();
+var _v1$5 = /*@__PURE__*/ new Vector3();
+var _v2$4 = /*@__PURE__*/ new Vector3();
+var _v3$2 = /*@__PURE__*/ new Vector3();
+var _vab = /*@__PURE__*/ new Vector3();
+var _vac = /*@__PURE__*/ new Vector3();
+var _vbc = /*@__PURE__*/ new Vector3();
+var _vap = /*@__PURE__*/ new Vector3();
+var _vbp = /*@__PURE__*/ new Vector3();
+var _vcp = /*@__PURE__*/ new Vector3();
+var _v40 = /*@__PURE__*/ new Vector4();
+var _v41 = /*@__PURE__*/ new Vector4();
+var _v42 = /*@__PURE__*/ new Vector4();
+/**
+* A geometric triangle as defined by three vectors representing its three corners.
+*/
+var Triangle = class Triangle {
+	/**
+	* Constructs a new triangle.
+	*
+	* @param {Vector3} [a=(0,0,0)] - The first corner of the triangle.
+	* @param {Vector3} [b=(0,0,0)] - The second corner of the triangle.
+	* @param {Vector3} [c=(0,0,0)] - The third corner of the triangle.
+	*/
+	constructor(a = new Vector3(), b = new Vector3(), c = new Vector3()) {
+		/**
+		* The first corner of the triangle.
+		*
+		* @type {Vector3}
+		*/
+		this.a = a;
+		/**
+		* The second corner of the triangle.
+		*
+		* @type {Vector3}
+		*/
+		this.b = b;
+		/**
+		* The third corner of the triangle.
+		*
+		* @type {Vector3}
+		*/
+		this.c = c;
+	}
+	/**
+	* Computes the normal vector of a triangle.
+	*
+	* @param {Vector3} a - The first corner of the triangle.
+	* @param {Vector3} b - The second corner of the triangle.
+	* @param {Vector3} c - The third corner of the triangle.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The triangle's normal.
+	*/
+	static getNormal(a, b, c, target) {
+		target.subVectors(c, b);
+		_v0$2.subVectors(a, b);
+		target.cross(_v0$2);
+		const targetLengthSq = target.lengthSq();
+		if (targetLengthSq > 0) return target.multiplyScalar(1 / Math.sqrt(targetLengthSq));
+		return target.set(0, 0, 0);
+	}
+	/**
+	* Computes a barycentric coordinates from the given vector.
+	* Returns `null` if the triangle is degenerate.
+	*
+	* @param {Vector3} point - A point in 3D space.
+	* @param {Vector3} a - The first corner of the triangle.
+	* @param {Vector3} b - The second corner of the triangle.
+	* @param {Vector3} c - The third corner of the triangle.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The barycentric coordinates for the given point
+	*/
+	static getBarycoord(point, a, b, c, target) {
+		_v0$2.subVectors(c, a);
+		_v1$5.subVectors(b, a);
+		_v2$4.subVectors(point, a);
+		const dot00 = _v0$2.dot(_v0$2);
+		const dot01 = _v0$2.dot(_v1$5);
+		const dot02 = _v0$2.dot(_v2$4);
+		const dot11 = _v1$5.dot(_v1$5);
+		const dot12 = _v1$5.dot(_v2$4);
+		const denom = dot00 * dot11 - dot01 * dot01;
+		if (denom === 0) {
+			target.set(0, 0, 0);
+			return null;
+		}
+		const invDenom = 1 / denom;
+		const u = (dot11 * dot02 - dot01 * dot12) * invDenom;
+		const v = (dot00 * dot12 - dot01 * dot02) * invDenom;
+		return target.set(1 - u - v, v, u);
+	}
+	/**
+	* Returns `true` if the given point, when projected onto the plane of the
+	* triangle, lies within the triangle.
+	*
+	* @param {Vector3} point - The point in 3D space to test.
+	* @param {Vector3} a - The first corner of the triangle.
+	* @param {Vector3} b - The second corner of the triangle.
+	* @param {Vector3} c - The third corner of the triangle.
+	* @return {boolean} Whether the given point, when projected onto the plane of the
+	* triangle, lies within the triangle or not.
+	*/
+	static containsPoint(point, a, b, c) {
+		if (this.getBarycoord(point, a, b, c, _v3$2) === null) return false;
+		return _v3$2.x >= 0 && _v3$2.y >= 0 && _v3$2.x + _v3$2.y <= 1;
+	}
+	/**
+	* Computes the value barycentrically interpolated for the given point on the
+	* triangle. Returns `null` if the triangle is degenerate.
+	*
+	* @param {Vector3} point - Position of interpolated point.
+	* @param {Vector3} p1 - The first corner of the triangle.
+	* @param {Vector3} p2 - The second corner of the triangle.
+	* @param {Vector3} p3 - The third corner of the triangle.
+	* @param {(Vector2|Vector3|Vector4)} v1 - Value to interpolate of first vertex.
+	* @param {(Vector2|Vector3|Vector4)} v2 - Value to interpolate of second vertex.
+	* @param {(Vector2|Vector3|Vector4)} v3 - Value to interpolate of third vertex.
+	* @param {(Vector2|Vector3|Vector4)} target - The target vector that is used to store the method's result.
+	* @return {?(Vector2|Vector3|Vector4)} The interpolated value.
+	*/
+	static getInterpolation(point, p1, p2, p3, v1, v2, v3, target) {
+		if (this.getBarycoord(point, p1, p2, p3, _v3$2) === null) {
+			target.x = 0;
+			target.y = 0;
+			if ("z" in target) target.z = 0;
+			if ("w" in target) target.w = 0;
+			return null;
+		}
+		target.setScalar(0);
+		target.addScaledVector(v1, _v3$2.x);
+		target.addScaledVector(v2, _v3$2.y);
+		target.addScaledVector(v3, _v3$2.z);
+		return target;
+	}
+	/**
+	* Computes the value barycentrically interpolated for the given attribute and indices.
+	*
+	* @param {BufferAttribute} attr - The attribute to interpolate.
+	* @param {number} i1 - Index of first vertex.
+	* @param {number} i2 - Index of second vertex.
+	* @param {number} i3 - Index of third vertex.
+	* @param {Vector3} barycoord - The barycoordinate value to use to interpolate.
+	* @param {(Vector2|Vector3|Vector4)} target - The target vector that is used to store the method's result.
+	* @return {(Vector2|Vector3|Vector4)} The interpolated attribute value.
+	*/
+	static getInterpolatedAttribute(attr, i1, i2, i3, barycoord, target) {
+		_v40.setScalar(0);
+		_v41.setScalar(0);
+		_v42.setScalar(0);
+		_v40.fromBufferAttribute(attr, i1);
+		_v41.fromBufferAttribute(attr, i2);
+		_v42.fromBufferAttribute(attr, i3);
+		target.setScalar(0);
+		target.addScaledVector(_v40, barycoord.x);
+		target.addScaledVector(_v41, barycoord.y);
+		target.addScaledVector(_v42, barycoord.z);
+		return target;
+	}
+	/**
+	* Returns `true` if the triangle is front facing when viewed along the given
+	* direction, that is, its normal points against `direction`.
+	*
+	* @param {Vector3} a - The first corner of the triangle.
+	* @param {Vector3} b - The second corner of the triangle.
+	* @param {Vector3} c - The third corner of the triangle.
+	* @param {Vector3} direction - The (normalized) direction vector.
+	* @return {boolean} Whether the triangle is front facing when viewed along the given direction or not.
+	*/
+	static isFrontFacing(a, b, c, direction) {
+		_v0$2.subVectors(c, b);
+		_v1$5.subVectors(a, b);
+		return _v0$2.cross(_v1$5).dot(direction) < 0;
+	}
+	/**
+	* Sets the triangle's vertices by copying the given values.
+	*
+	* @param {Vector3} a - The first corner of the triangle.
+	* @param {Vector3} b - The second corner of the triangle.
+	* @param {Vector3} c - The third corner of the triangle.
+	* @return {Triangle} A reference to this triangle.
+	*/
+	set(a, b, c) {
+		this.a.copy(a);
+		this.b.copy(b);
+		this.c.copy(c);
+		return this;
+	}
+	/**
+	* Sets the triangle's vertices by copying the given array values.
+	*
+	* @param {Array<Vector3>} points - An array with 3D points.
+	* @param {number} i0 - The array index representing the first corner of the triangle.
+	* @param {number} i1 - The array index representing the second corner of the triangle.
+	* @param {number} i2 - The array index representing the third corner of the triangle.
+	* @return {Triangle} A reference to this triangle.
+	*/
+	setFromPointsAndIndices(points, i0, i1, i2) {
+		this.a.copy(points[i0]);
+		this.b.copy(points[i1]);
+		this.c.copy(points[i2]);
+		return this;
+	}
+	/**
+	* Sets the triangle's vertices by copying the given attribute values.
+	*
+	* @param {BufferAttribute} attribute - A buffer attribute with 3D points data.
+	* @param {number} i0 - The attribute index representing the first corner of the triangle.
+	* @param {number} i1 - The attribute index representing the second corner of the triangle.
+	* @param {number} i2 - The attribute index representing the third corner of the triangle.
+	* @return {Triangle} A reference to this triangle.
+	*/
+	setFromAttributeAndIndices(attribute, i0, i1, i2) {
+		this.a.fromBufferAttribute(attribute, i0);
+		this.b.fromBufferAttribute(attribute, i1);
+		this.c.fromBufferAttribute(attribute, i2);
+		return this;
+	}
+	/**
+	* Returns a new triangle with copied values from this instance.
+	*
+	* @return {Triangle} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Copies the values of the given triangle to this instance.
+	*
+	* @param {Triangle} triangle - The triangle to copy.
+	* @return {Triangle} A reference to this triangle.
+	*/
+	copy(triangle) {
+		this.a.copy(triangle.a);
+		this.b.copy(triangle.b);
+		this.c.copy(triangle.c);
+		return this;
+	}
+	/**
+	* Computes the area of the triangle.
+	*
+	* @return {number} The triangle's area.
+	*/
+	getArea() {
+		_v0$2.subVectors(this.c, this.b);
+		_v1$5.subVectors(this.a, this.b);
+		return _v0$2.cross(_v1$5).length() * .5;
+	}
+	/**
+	* Computes the midpoint of the triangle.
+	*
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The triangle's midpoint.
+	*/
+	getMidpoint(target) {
+		return target.addVectors(this.a, this.b).add(this.c).multiplyScalar(1 / 3);
+	}
+	/**
+	* Computes the normal of the triangle.
+	*
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The triangle's normal.
+	*/
+	getNormal(target) {
+		return Triangle.getNormal(this.a, this.b, this.c, target);
+	}
+	/**
+	* Computes a plane the triangle lies within.
+	*
+	* @param {Plane} target - The target vector that is used to store the method's result.
+	* @return {Plane} The plane the triangle lies within.
+	*/
+	getPlane(target) {
+		return target.setFromCoplanarPoints(this.a, this.b, this.c);
+	}
+	/**
+	* Computes a barycentric coordinates from the given vector.
+	* Returns `null` if the triangle is degenerate.
+	*
+	* @param {Vector3} point - A point in 3D space.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The barycentric coordinates for the given point
+	*/
+	getBarycoord(point, target) {
+		return Triangle.getBarycoord(point, this.a, this.b, this.c, target);
+	}
+	/**
+	* Computes the value barycentrically interpolated for the given point on the
+	* triangle. Returns `null` if the triangle is degenerate.
+	*
+	* @param {Vector3} point - Position of interpolated point.
+	* @param {(Vector2|Vector3|Vector4)} v1 - Value to interpolate of first vertex.
+	* @param {(Vector2|Vector3|Vector4)} v2 - Value to interpolate of second vertex.
+	* @param {(Vector2|Vector3|Vector4)} v3 - Value to interpolate of third vertex.
+	* @param {(Vector2|Vector3|Vector4)} target - The target vector that is used to store the method's result.
+	* @return {?(Vector2|Vector3|Vector4)} The interpolated value.
+	*/
+	getInterpolation(point, v1, v2, v3, target) {
+		return Triangle.getInterpolation(point, this.a, this.b, this.c, v1, v2, v3, target);
+	}
+	/**
+	* Returns `true` if the given point, when projected onto the plane of the
+	* triangle, lies within the triangle.
+	*
+	* @param {Vector3} point - The point in 3D space to test.
+	* @return {boolean} Whether the given point, when projected onto the plane of the
+	* triangle, lies within the triangle or not.
+	*/
+	containsPoint(point) {
+		return Triangle.containsPoint(point, this.a, this.b, this.c);
+	}
+	/**
+	* Returns `true` if the triangle is front facing when viewed along the given
+	* direction, that is, its normal points against `direction`.
+	*
+	* @param {Vector3} direction - The (normalized) direction vector.
+	* @return {boolean} Whether the triangle is front facing when viewed along the given direction or not.
+	*/
+	isFrontFacing(direction) {
+		return Triangle.isFrontFacing(this.a, this.b, this.c, direction);
+	}
+	/**
+	* Returns `true` if this triangle intersects with the given box.
+	*
+	* @param {Box3} box - The box to intersect.
+	* @return {boolean} Whether this triangle intersects with the given box or not.
+	*/
+	intersectsBox(box) {
+		return box.intersectsTriangle(this);
+	}
+	/**
+	* Returns the closest point on the triangle to the given point.
+	*
+	* @param {Vector3} p - The point to compute the closest point for.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The closest point on the triangle.
+	*/
+	closestPointToPoint(p, target) {
+		const a = this.a, b = this.b, c = this.c;
+		let v, w;
+		_vab.subVectors(b, a);
+		_vac.subVectors(c, a);
+		_vap.subVectors(p, a);
+		const d1 = _vab.dot(_vap);
+		const d2 = _vac.dot(_vap);
+		if (d1 <= 0 && d2 <= 0) return target.copy(a);
+		_vbp.subVectors(p, b);
+		const d3 = _vab.dot(_vbp);
+		const d4 = _vac.dot(_vbp);
+		if (d3 >= 0 && d4 <= d3) return target.copy(b);
+		const vc = d1 * d4 - d3 * d2;
+		if (vc <= 0 && d1 >= 0 && d3 <= 0 && d1 - d3 > 0) {
+			v = d1 / (d1 - d3);
+			return target.copy(a).addScaledVector(_vab, v);
+		}
+		_vcp.subVectors(p, c);
+		const d5 = _vab.dot(_vcp);
+		const d6 = _vac.dot(_vcp);
+		if (d6 >= 0 && d5 <= d6) return target.copy(c);
+		const vb = d5 * d2 - d1 * d6;
+		if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+			w = d2 / (d2 - d6);
+			return target.copy(a).addScaledVector(_vac, w);
+		}
+		const va = d3 * d6 - d5 * d4;
+		if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+			_vbc.subVectors(c, b);
+			w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+			return target.copy(b).addScaledVector(_vbc, w);
+		}
+		const denom = 1 / (va + vb + vc);
+		v = vb * denom;
+		w = vc * denom;
+		return target.copy(a).addScaledVector(_vab, v).addScaledVector(_vac, w);
+	}
+	/**
+	* Returns `true` if this triangle is equal with the given one.
+	*
+	* @param {Triangle} triangle - The triangle to test for equality.
+	* @return {boolean} Whether this triangle is equal with the given one.
+	*/
+	equals(triangle) {
+		return triangle.a.equals(this.a) && triangle.b.equals(this.b) && triangle.c.equals(this.c);
+	}
+};
+/**
+* Represents an axis-aligned bounding box (AABB) in 3D space.
+*/
+var Box3 = class {
+	/**
+	* Constructs a new bounding box.
+	*
+	* @param {Vector3} [min=(Infinity,Infinity,Infinity)] - A vector representing the lower boundary of the box.
+	* @param {Vector3} [max=(-Infinity,-Infinity,-Infinity)] - A vector representing the upper boundary of the box.
+	*/
+	constructor(min = new Vector3(1e400, 1e400, 1e400), max = new Vector3(-1e400, -1e400, -1e400)) {
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isBox3 = true;
+		/**
+		* The lower boundary of the box.
+		*
+		* @type {Vector3}
+		*/
+		this.min = min;
+		/**
+		* The upper boundary of the box.
+		*
+		* @type {Vector3}
+		*/
+		this.max = max;
+	}
+	/**
+	* Sets the lower and upper boundaries of this box.
+	* Please note that this method only copies the values from the given objects.
+	*
+	* @param {Vector3} min - The lower boundary of the box.
+	* @param {Vector3} max - The upper boundary of the box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	set(min, max) {
+		this.min.copy(min);
+		this.max.copy(max);
+		return this;
+	}
+	/**
+	* Sets the upper and lower bounds of this box so it encloses the position data
+	* in the given array.
+	*
+	* @param {Array<number>} array - An array holding 3D position data.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	setFromArray(array) {
+		this.makeEmpty();
+		for (let i = 0, il = array.length; i < il; i += 3) this.expandByPoint(_vector$b.fromArray(array, i));
+		return this;
+	}
+	/**
+	* Sets the upper and lower bounds of this box so it encloses the position data
+	* in the given buffer attribute.
+	*
+	* @param {BufferAttribute} attribute - A buffer attribute holding 3D position data.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	setFromBufferAttribute(attribute) {
+		this.makeEmpty();
+		for (let i = 0, il = attribute.count; i < il; i++) this.expandByPoint(_vector$b.fromBufferAttribute(attribute, i));
+		return this;
+	}
+	/**
+	* Sets the upper and lower bounds of this box so it encloses the position data
+	* in the given array.
+	*
+	* @param {Array<Vector3>} points - An array holding 3D position data as instances of {@link Vector3}.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	setFromPoints(points) {
+		this.makeEmpty();
+		for (let i = 0, il = points.length; i < il; i++) this.expandByPoint(points[i]);
+		return this;
+	}
+	/**
+	* Centers this box on the given center vector and sets this box's width, height and
+	* depth to the given size values.
+	*
+	* @param {Vector3} center - The center of the box.
+	* @param {Vector3} size - The x, y and z dimensions of the box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	setFromCenterAndSize(center, size) {
+		const halfSize = _vector$b.copy(size).multiplyScalar(.5);
+		this.min.copy(center).sub(halfSize);
+		this.max.copy(center).add(halfSize);
+		return this;
+	}
+	/**
+	* Computes the world-axis-aligned bounding box for the given 3D object
+	* (including its children), accounting for the object's, and children's,
+	* world transforms. The function may result in a larger box than strictly necessary.
+	*
+	* Note: To compute the correct bounding box, make sure the given 3D object
+	* has an up-to-date world matrix that reflects the current transformation of its
+	* ancestor nodes. Call `object.updateWorldMatrix( true, false )` beforehand if
+	* you're unsure.
+	*
+	* @param {Object3D} object - The 3D object to compute the bounding box for.
+	* @param {boolean} [precise=false] - If set to `true`, the method computes the smallest
+	* world-axis-aligned bounding box at the expense of more computation.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	setFromObject(object, precise = false) {
+		this.makeEmpty();
+		return this.expandByObject(object, precise);
+	}
+	/**
+	* Returns a new box with copied values from this instance.
+	*
+	* @return {Box3} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Copies the values of the given box to this instance.
+	*
+	* @param {Box3} box - The box to copy.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	copy(box) {
+		this.min.copy(box.min);
+		this.max.copy(box.max);
+		return this;
+	}
+	/**
+	* Makes this box empty which means in encloses a zero space in 3D.
+	*
+	* @return {Box3} A reference to this bounding box.
+	*/
+	makeEmpty() {
+		this.min.x = this.min.y = this.min.z = 1e400;
+		this.max.x = this.max.y = this.max.z = -1e400;
+		return this;
+	}
+	/**
+	* Returns true if this box includes zero points within its bounds.
+	* Note that a box with equal lower and upper bounds still includes one
+	* point, the one both bounds share.
+	*
+	* @return {boolean} Whether this box is empty or not.
+	*/
+	isEmpty() {
+		return this.max.x < this.min.x || this.max.y < this.min.y || this.max.z < this.min.z;
+	}
+	/**
+	* Returns the center point of this box.
+	*
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The center point.
+	*/
+	getCenter(target) {
+		return this.isEmpty() ? target.set(0, 0, 0) : target.addVectors(this.min, this.max).multiplyScalar(.5);
+	}
+	/**
+	* Returns the dimensions of this box.
+	*
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The size.
+	*/
+	getSize(target) {
+		return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
+	}
+	/**
+	* Expands the boundaries of this box to include the given point.
+	*
+	* @param {Vector3} point - The point that should be included by the bounding box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	expandByPoint(point) {
+		this.min.min(point);
+		this.max.max(point);
+		return this;
+	}
+	/**
+	* Expands this box equilaterally by the given vector. The width of this
+	* box will be expanded by the x component of the vector in both
+	* directions. The height of this box will be expanded by the y component of
+	* the vector in both directions. The depth of this box will be
+	* expanded by the z component of the vector in both directions.
+	*
+	* @param {Vector3} vector - The vector that should expand the bounding box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	expandByVector(vector) {
+		this.min.sub(vector);
+		this.max.add(vector);
+		return this;
+	}
+	/**
+	* Expands each dimension of the box by the given scalar. If negative, the
+	* dimensions of the box will be contracted.
+	*
+	* @param {number} scalar - The scalar value that should expand the bounding box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	expandByScalar(scalar) {
+		this.min.addScalar(-scalar);
+		this.max.addScalar(scalar);
+		return this;
+	}
+	/**
+	* Expands the boundaries of this box to include the given 3D object and
+	* its children, accounting for the object's, and children's, world
+	* transforms. The function may result in a larger box than strictly
+	* necessary (unless the precise parameter is set to true).
+	*
+	* @param {Object3D} object - The 3D object that should expand the bounding box.
+	* @param {boolean} [precise=false] - If set to `true`, the method expands the bounding box
+	* as little as necessary at the expense of more computation.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	expandByObject(object, precise = false) {
+		object.updateWorldMatrix(false, false);
+		const geometry = object.geometry;
+		if (geometry !== void 0) {
+			const positionAttribute = geometry.getAttribute("position");
+			if (precise === true && positionAttribute !== void 0 && object.isInstancedMesh !== true && object.isBatchedMesh !== true) for (let i = 0, l = positionAttribute.count; i < l; i++) {
+				if (object.isMesh === true) object.getVertexPosition(i, _vector$b);
+				else _vector$b.fromBufferAttribute(positionAttribute, i);
+				_vector$b.applyMatrix4(object.matrixWorld);
+				this.expandByPoint(_vector$b);
+			}
+			else {
+				if (object.boundingBox !== void 0) {
+					if (object.boundingBox === null) object.computeBoundingBox();
+					_box$4.copy(object.boundingBox);
+				} else {
+					if (geometry.boundingBox === null) geometry.computeBoundingBox();
+					_box$4.copy(geometry.boundingBox);
+				}
+				_box$4.applyMatrix4(object.matrixWorld);
+				this.union(_box$4);
+			}
+		}
+		const children = object.children;
+		for (let i = 0, l = children.length; i < l; i++) this.expandByObject(children[i], precise);
+		return this;
+	}
+	/**
+	* Returns `true` if the given point lies within or on the boundaries of this box.
+	*
+	* @param {Vector3} point - The point to test.
+	* @return {boolean} Whether the bounding box contains the given point or not.
+	*/
+	containsPoint(point) {
+		return point.x >= this.min.x && point.x <= this.max.x && point.y >= this.min.y && point.y <= this.max.y && point.z >= this.min.z && point.z <= this.max.z;
+	}
+	/**
+	* Returns `true` if this bounding box includes the entirety of the given bounding box.
+	* If this box and the given one are identical, this function also returns `true`.
+	*
+	* @param {Box3} box - The bounding box to test.
+	* @return {boolean} Whether the bounding box contains the given bounding box or not.
+	*/
+	containsBox(box) {
+		return this.min.x <= box.min.x && box.max.x <= this.max.x && this.min.y <= box.min.y && box.max.y <= this.max.y && this.min.z <= box.min.z && box.max.z <= this.max.z;
+	}
+	/**
+	* Returns a point as a proportion of this box's width, height and depth.
+	*
+	* @param {Vector3} point - A point in 3D space.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} A point as a proportion of this box's width, height and depth.
+	*/
+	getParameter(point, target) {
+		return target.set((point.x - this.min.x) / (this.max.x - this.min.x), (point.y - this.min.y) / (this.max.y - this.min.y), (point.z - this.min.z) / (this.max.z - this.min.z));
+	}
+	/**
+	* Returns `true` if the given bounding box intersects with this bounding box.
+	*
+	* @param {Box3} box - The bounding box to test.
+	* @return {boolean} Whether the given bounding box intersects with this bounding box.
+	*/
+	intersectsBox(box) {
+		return box.max.x >= this.min.x && box.min.x <= this.max.x && box.max.y >= this.min.y && box.min.y <= this.max.y && box.max.z >= this.min.z && box.min.z <= this.max.z;
+	}
+	/**
+	* Returns `true` if the given bounding sphere intersects with this bounding box.
+	*
+	* @param {Sphere} sphere - The bounding sphere to test.
+	* @return {boolean} Whether the given bounding sphere intersects with this bounding box.
+	*/
+	intersectsSphere(sphere) {
+		if (sphere.isEmpty()) return false;
+		this.clampPoint(sphere.center, _vector$b);
+		return _vector$b.distanceToSquared(sphere.center) <= sphere.radius * sphere.radius;
+	}
+	/**
+	* Returns `true` if the given plane intersects with this bounding box.
+	*
+	* @param {Plane} plane - The plane to test.
+	* @return {boolean} Whether the given plane intersects with this bounding box.
+	*/
+	intersectsPlane(plane) {
+		let min, max;
+		if (plane.normal.x > 0) {
+			min = plane.normal.x * this.min.x;
+			max = plane.normal.x * this.max.x;
+		} else {
+			min = plane.normal.x * this.max.x;
+			max = plane.normal.x * this.min.x;
+		}
+		if (plane.normal.y > 0) {
+			min += plane.normal.y * this.min.y;
+			max += plane.normal.y * this.max.y;
+		} else {
+			min += plane.normal.y * this.max.y;
+			max += plane.normal.y * this.min.y;
+		}
+		if (plane.normal.z > 0) {
+			min += plane.normal.z * this.min.z;
+			max += plane.normal.z * this.max.z;
+		} else {
+			min += plane.normal.z * this.max.z;
+			max += plane.normal.z * this.min.z;
+		}
+		return min <= -plane.constant && max >= -plane.constant;
+	}
+	/**
+	* Returns `true` if the given triangle intersects with this bounding box.
+	*
+	* @param {Triangle} triangle - The triangle to test.
+	* @return {boolean} Whether the given triangle intersects with this bounding box.
+	*/
+	intersectsTriangle(triangle) {
+		if (this.isEmpty()) return false;
+		this.getCenter(_center);
+		_extents.subVectors(this.max, _center);
+		_v0$1.subVectors(triangle.a, _center);
+		_v1$4.subVectors(triangle.b, _center);
+		_v2$3.subVectors(triangle.c, _center);
+		if (!satForAxes(_aabbAxes, _v0$1, _v1$4, _v2$3, _extents)) return false;
+		_f0.subVectors(_v1$4, _v0$1);
+		_f1.subVectors(_v2$3, _v1$4);
+		_f2.subVectors(_v0$1, _v2$3);
+		let axes = [
+			0,
+			-_f0.z,
+			_f0.y,
+			0,
+			-_f1.z,
+			_f1.y,
+			0,
+			-_f2.z,
+			_f2.y,
+			_f0.z,
+			0,
+			-_f0.x,
+			_f1.z,
+			0,
+			-_f1.x,
+			_f2.z,
+			0,
+			-_f2.x,
+			-_f0.y,
+			_f0.x,
+			0,
+			-_f1.y,
+			_f1.x,
+			0,
+			-_f2.y,
+			_f2.x,
+			0
+		];
+		if (!satForAxes(axes, _v0$1, _v1$4, _v2$3, _extents)) return false;
+		_triangleNormal.crossVectors(_f0, _f1);
+		axes = [
+			_triangleNormal.x,
+			_triangleNormal.y,
+			_triangleNormal.z
+		];
+		return satForAxes(axes, _v0$1, _v1$4, _v2$3, _extents);
+	}
+	/**
+	* Clamps the given point within the bounds of this box.
+	*
+	* @param {Vector3} point - The point to clamp.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The clamped point.
+	*/
+	clampPoint(point, target) {
+		return target.copy(point).clamp(this.min, this.max);
+	}
+	/**
+	* Returns the euclidean distance from any edge of this box to the specified point. If
+	* the given point lies inside of this box, the distance will be `0`.
+	*
+	* @param {Vector3} point - The point to compute the distance to.
+	* @return {number} The euclidean distance.
+	*/
+	distanceToPoint(point) {
+		return this.clampPoint(point, _vector$b).distanceTo(point);
+	}
+	/**
+	* Returns a bounding sphere that encloses this bounding box.
+	*
+	* @param {Sphere} target - The target sphere that is used to store the method's result.
+	* @return {Sphere} The bounding sphere that encloses this bounding box.
+	*/
+	getBoundingSphere(target) {
+		if (this.isEmpty()) target.makeEmpty();
+		else {
+			this.getCenter(target.center);
+			target.radius = this.getSize(_vector$b).length() * .5;
+		}
+		return target;
+	}
+	/**
+	* Computes the intersection of this bounding box and the given one, setting the upper
+	* bound of this box to the lesser of the two boxes' upper bounds and the
+	* lower bound of this box to the greater of the two boxes' lower bounds. If
+	* there's no overlap, makes this box empty.
+	*
+	* @param {Box3} box - The bounding box to intersect with.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	intersect(box) {
+		this.min.max(box.min);
+		this.max.min(box.max);
+		if (this.isEmpty()) this.makeEmpty();
+		return this;
+	}
+	/**
+	* Computes the union of this box and another and the given one, setting the upper
+	* bound of this box to the greater of the two boxes' upper bounds and the
+	* lower bound of this box to the lesser of the two boxes' lower bounds.
+	*
+	* @param {Box3} box - The bounding box that will be unioned with this instance.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	union(box) {
+		this.min.min(box.min);
+		this.max.max(box.max);
+		return this;
+	}
+	/**
+	* Transforms this bounding box by the given 4x4 transformation matrix.
+	*
+	* @param {Matrix4} matrix - The transformation matrix.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	applyMatrix4(matrix) {
+		if (this.isEmpty()) return this;
+		_points[0].set(this.min.x, this.min.y, this.min.z).applyMatrix4(matrix);
+		_points[1].set(this.min.x, this.min.y, this.max.z).applyMatrix4(matrix);
+		_points[2].set(this.min.x, this.max.y, this.min.z).applyMatrix4(matrix);
+		_points[3].set(this.min.x, this.max.y, this.max.z).applyMatrix4(matrix);
+		_points[4].set(this.max.x, this.min.y, this.min.z).applyMatrix4(matrix);
+		_points[5].set(this.max.x, this.min.y, this.max.z).applyMatrix4(matrix);
+		_points[6].set(this.max.x, this.max.y, this.min.z).applyMatrix4(matrix);
+		_points[7].set(this.max.x, this.max.y, this.max.z).applyMatrix4(matrix);
+		this.setFromPoints(_points);
+		return this;
+	}
+	/**
+	* Adds the given offset to both the upper and lower bounds of this bounding box,
+	* effectively moving it in 3D space.
+	*
+	* @param {Vector3} offset - The offset that should be used to translate the bounding box.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	translate(offset) {
+		this.min.add(offset);
+		this.max.add(offset);
+		return this;
+	}
+	/**
+	* Returns `true` if this bounding box is equal with the given one.
+	*
+	* @param {Box3} box - The box to test for equality.
+	* @return {boolean} Whether this bounding box is equal with the given one.
+	*/
+	equals(box) {
+		return box.min.equals(this.min) && box.max.equals(this.max);
+	}
+	/**
+	* Returns a serialized structure of the bounding box.
+	*
+	* @return {Object} Serialized structure with fields representing the object state.
+	*/
+	toJSON() {
+		return {
+			min: this.min.toArray(),
+			max: this.max.toArray()
+		};
+	}
+	/**
+	* Sets this bounding box from the given serialized structure.
+	*
+	* @param {Object} json - The serialized json to set the box from.
+	* @return {Box3} A reference to this bounding box.
+	*/
+	fromJSON(json) {
+		this.min.fromArray(json.min);
+		this.max.fromArray(json.max);
+		return this;
+	}
+};
+var _points = [
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3(),
+	/*@__PURE__*/ new Vector3()
+];
+var _vector$b = /*@__PURE__*/ new Vector3();
+var _box$4 = /*@__PURE__*/ new Box3();
+var _v0$1 = /*@__PURE__*/ new Vector3();
+var _v1$4 = /*@__PURE__*/ new Vector3();
+var _v2$3 = /*@__PURE__*/ new Vector3();
+var _f0 = /*@__PURE__*/ new Vector3();
+var _f1 = /*@__PURE__*/ new Vector3();
+var _f2 = /*@__PURE__*/ new Vector3();
+var _center = /*@__PURE__*/ new Vector3();
+var _extents = /*@__PURE__*/ new Vector3();
+var _triangleNormal = /*@__PURE__*/ new Vector3();
+var _testAxis = /*@__PURE__*/ new Vector3();
+var _aabbAxes = [
+	1,
+	0,
+	0,
+	0,
+	1,
+	0,
+	0,
+	0,
+	1
+];
+function satForAxes(axes, v0, v1, v2, extents) {
+	for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
+		_testAxis.fromArray(axes, i);
+		const r = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
+		const p0 = v0.dot(_testAxis);
+		const p1 = v1.dot(_testAxis);
+		const p2 = v2.dot(_testAxis);
+		if (Math.max(-Math.max(p0, p1, p2), Math.min(p0, p1, p2)) > r) return false;
+	}
+	return true;
+}
+var _vector$a = /*@__PURE__*/ new Vector3();
+var _vector2$1 = /*@__PURE__*/ new Vector2();
+var _id$2 = 0;
+/**
+* This class stores data for an attribute (such as vertex positions, face
+* indices, normals, colors, UVs, and any custom attributes ) associated with
+* a geometry, which allows for more efficient passing of data to the GPU.
+*
+* When working with vector-like data, the `fromBufferAttribute( attribute, index )`
+* helper methods on vector and color class might be helpful. E.g. {@link Vector3#fromBufferAttribute}.
+*/
+var BufferAttribute = class extends EventDispatcher {
+	/**
+	* Constructs a new buffer attribute.
+	*
+	* @param {TypedArray} array - The array holding the attribute data.
+	* @param {number} itemSize - The item size.
+	* @param {boolean} [normalized=false] - Whether the data are normalized or not.
+	*/
+	constructor(array, itemSize, normalized = false) {
+		super();
+		if (Array.isArray(array)) throw new TypeError("THREE.BufferAttribute: array should be a Typed Array.");
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isBufferAttribute = true;
+		/**
+		* The ID of the buffer attribute.
+		*
+		* @name BufferAttribute#id
+		* @type {number}
+		* @readonly
+		*/
+		Object.defineProperty(this, "id", { value: _id$2++ });
+		/**
+		* The name of the buffer attribute.
+		*
+		* @type {string}
+		*/
+		this.name = "";
+		/**
+		* The array holding the attribute data. It should have `itemSize * numVertices`
+		* elements, where `numVertices` is the number of vertices in the associated geometry.
+		*
+		* @type {TypedArray}
+		*/
+		this.array = array;
+		/**
+		* The number of values of the array that should be associated with a particular vertex.
+		* For instance, if this attribute is storing a 3-component vector (such as a position,
+		* normal, or color), then the value should be `3`.
+		*
+		* @type {number}
+		*/
+		this.itemSize = itemSize;
+		/**
+		* Represents the number of items this buffer attribute stores. It is internally computed
+		* by dividing the `array` length by the `itemSize`.
+		*
+		* @type {number}
+		* @readonly
+		*/
+		this.count = array !== void 0 ? array.length / itemSize : 0;
+		/**
+		* Applies to integer data only. Indicates how the underlying data in the buffer maps to
+		* the values in the GLSL code. For instance, if `array` is an instance of `UInt16Array`,
+		* and `normalized` is `true`, the values `0 - +65535` in the array data will be mapped to
+		* `0.0f - +1.0f` in the GLSL attribute. If `normalized` is `false`, the values will be converted
+		* to floats unmodified, i.e. `65535` becomes `65535.0f`.
+		*
+		* @type {boolean}
+		*/
+		this.normalized = normalized;
+		/**
+		* Defines the intended usage pattern of the data store for optimization purposes.
+		*
+		* Note: After the initial use of a buffer, its usage cannot be changed. Instead,
+		* instantiate a new one and set the desired usage before the next render.
+		*
+		* @type {(StaticDrawUsage|DynamicDrawUsage|StreamDrawUsage|StaticReadUsage|DynamicReadUsage|StreamReadUsage|StaticCopyUsage|DynamicCopyUsage|StreamCopyUsage)}
+		* @default StaticDrawUsage
+		*/
+		this.usage = StaticDrawUsage;
+		/**
+		* This can be used to only update some components of stored vectors (for example, just the
+		* component related to color). Use the `addUpdateRange()` function to add ranges to this array.
+		*
+		* @type {Array<Object>}
+		*/
+		this.updateRanges = [];
+		/**
+		* Configures the bound GPU type for use in shaders.
+		*
+		* Note: this only has an effect for integer arrays and is not configurable for float arrays.
+		* For lower precision float types, use `Float16BufferAttribute`.
+		*
+		* @type {(FloatType|IntType)}
+		* @default FloatType
+		*/
+		this.gpuType = FloatType;
+		/**
+		* A version number, incremented every time the `needsUpdate` is set to `true`.
+		*
+		* @type {number}
+		*/
+		this.version = 0;
+		/**
+		* Cached normalization factor, see {@link MathUtils#getNormalizationScale}.
+		*
+		* @private
+		* @type {number|undefined}
+		*/
+		this._normalizationScale = array !== void 0 ? getNormalizationScale(array) : void 0;
+	}
+	/**
+	* A callback function that is executed after the renderer has transferred the attribute
+	* array data to the GPU.
+	*/
+	onUploadCallback() {}
+	/**
+	* Flag to indicate that this attribute has changed and should be re-sent to
+	* the GPU. Set this to `true` when you modify the value of the array.
+	*
+	* @type {boolean}
+	* @default false
+	* @param {boolean} value
+	*/
+	set needsUpdate(value) {
+		if (value === true) this.version++;
+	}
+	/**
+	* Sets the usage of this buffer attribute.
+	*
+	* @param {(StaticDrawUsage|DynamicDrawUsage|StreamDrawUsage|StaticReadUsage|DynamicReadUsage|StreamReadUsage|StaticCopyUsage|DynamicCopyUsage|StreamCopyUsage)} value - The usage to set.
+	* @return {BufferAttribute} A reference to this buffer attribute.
+	*/
+	setUsage(value) {
+		this.usage = value;
+		return this;
+	}
+	/**
+	* Adds a range of data in the data array to be updated on the GPU. The ranges are
+	* applied with the next upload triggered via `needsUpdate` and cleared afterwards.
+	*
+	* @param {number} start - The index into the array (in elements, not items) at which to start the update.
+	* @param {number} count - The number of components to update.
+	*/
+	addUpdateRange(start, count) {
+		this.updateRanges.push({
+			start,
+			count
+		});
+	}
+	/**
+	* Clears the update ranges.
+	*/
+	clearUpdateRanges() {
+		this.updateRanges.length = 0;
+	}
+	/**
+	* Copies the values of the given buffer attribute to this instance.
+	*
+	* @param {BufferAttribute} source - The buffer attribute to copy.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	copy(source) {
+		this.name = source.name;
+		this.array = new source.array.constructor(source.array);
+		this.itemSize = source.itemSize;
+		this.count = source.count;
+		this.normalized = source.normalized;
+		this.usage = source.usage;
+		this.gpuType = source.gpuType;
+		this._normalizationScale = source._normalizationScale;
+		return this;
+	}
+	/**
+	* Copies a vector from the given buffer attribute to this one. The start
+	* and destination position in the attribute buffers are represented by the
+	* given indices.
+	*
+	* @param {number} index1 - The destination index into this buffer attribute.
+	* @param {BufferAttribute} attribute - The buffer attribute to copy from.
+	* @param {number} index2 - The source index into the given buffer attribute.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	copyAt(index1, attribute, index2) {
+		index1 *= this.itemSize;
+		index2 *= attribute.itemSize;
+		for (let i = 0, l = this.itemSize; i < l; i++) this.array[index1 + i] = attribute.array[index2 + i];
+		return this;
+	}
+	/**
+	* Copies the given array data into this buffer attribute.
+	*
+	* @param {(TypedArray|Array)} array - The array to copy.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	copyArray(array) {
+		this.array.set(array);
+		return this;
+	}
+	/**
+	* Applies the given 3x3 matrix to the given attribute. Works with
+	* item size `2` and `3`.
+	*
+	* @param {Matrix3} m - The matrix to apply.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	applyMatrix3(m) {
+		if (this.itemSize === 2) for (let i = 0, l = this.count; i < l; i++) {
+			_vector2$1.fromBufferAttribute(this, i);
+			_vector2$1.applyMatrix3(m);
+			this.setXY(i, _vector2$1.x, _vector2$1.y);
+		}
+		else if (this.itemSize === 3) for (let i = 0, l = this.count; i < l; i++) {
+			_vector$a.fromBufferAttribute(this, i);
+			_vector$a.applyMatrix3(m);
+			this.setXYZ(i, _vector$a.x, _vector$a.y, _vector$a.z);
+		}
+		return this;
+	}
+	/**
+	* Applies the given 4x4 matrix to the given attribute. Only works with
+	* item size `3`.
+	*
+	* @param {Matrix4} m - The matrix to apply.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	applyMatrix4(m) {
+		for (let i = 0, l = this.count; i < l; i++) {
+			_vector$a.fromBufferAttribute(this, i);
+			_vector$a.applyMatrix4(m);
+			this.setXYZ(i, _vector$a.x, _vector$a.y, _vector$a.z);
+		}
+		return this;
+	}
+	/**
+	* Applies the given 3x3 normal matrix to the given attribute. Only works with
+	* item size `3`.
+	*
+	* @param {Matrix3} m - The normal matrix to apply.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	applyNormalMatrix(m) {
+		for (let i = 0, l = this.count; i < l; i++) {
+			_vector$a.fromBufferAttribute(this, i);
+			_vector$a.applyNormalMatrix(m);
+			this.setXYZ(i, _vector$a.x, _vector$a.y, _vector$a.z);
+		}
+		return this;
+	}
+	/**
+	* Applies the given 4x4 matrix to the given attribute. Only works with
+	* item size `3` and with direction vectors.
+	*
+	* @param {Matrix4} m - The matrix to apply.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	transformDirection(m) {
+		for (let i = 0, l = this.count; i < l; i++) {
+			_vector$a.fromBufferAttribute(this, i);
+			_vector$a.transformDirection(m);
+			this.setXYZ(i, _vector$a.x, _vector$a.y, _vector$a.z);
+		}
+		return this;
+	}
+	/**
+	* Sets the given array data in the buffer attribute.
+	*
+	* @param {(TypedArray|Array)} value - The array data to set.
+	* @param {number} [offset=0] - The offset in this buffer attribute's array.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	set(value, offset = 0) {
+		this.array.set(value, offset);
+		return this;
+	}
+	/**
+	* Returns the given component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} component - The component index.
+	* @return {number} The returned value.
+	*/
+	getComponent(index, component) {
+		let value = this.array[index * this.itemSize + component];
+		if (this.normalized) value = this._denormalize(value);
+		return value;
+	}
+	/**
+	* Sets the given value to the given component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} component - The component index.
+	* @param {number} value - The value to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setComponent(index, component, value) {
+		if (this.normalized) value = this._normalize(value);
+		this.array[index * this.itemSize + component] = value;
+		return this;
+	}
+	/**
+	* Returns the x component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @return {number} The x component.
+	*/
+	getX(index) {
+		let x = this.array[index * this.itemSize];
+		if (this.normalized) x = this._denormalize(x);
+		return x;
+	}
+	/**
+	* Sets the x component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} x - The value to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setX(index, x) {
+		if (this.normalized) x = this._normalize(x);
+		this.array[index * this.itemSize] = x;
+		return this;
+	}
+	/**
+	* Returns the y component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @return {number} The y component.
+	*/
+	getY(index) {
+		let y = this.array[index * this.itemSize + 1];
+		if (this.normalized) y = this._denormalize(y);
+		return y;
+	}
+	/**
+	* Sets the y component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} y - The value to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setY(index, y) {
+		if (this.normalized) y = this._normalize(y);
+		this.array[index * this.itemSize + 1] = y;
+		return this;
+	}
+	/**
+	* Returns the z component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @return {number} The z component.
+	*/
+	getZ(index) {
+		let z = this.array[index * this.itemSize + 2];
+		if (this.normalized) z = this._denormalize(z);
+		return z;
+	}
+	/**
+	* Sets the z component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} z - The value to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setZ(index, z) {
+		if (this.normalized) z = this._normalize(z);
+		this.array[index * this.itemSize + 2] = z;
+		return this;
+	}
+	/**
+	* Returns the w component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @return {number} The w component.
+	*/
+	getW(index) {
+		let w = this.array[index * this.itemSize + 3];
+		if (this.normalized) w = this._denormalize(w);
+		return w;
+	}
+	/**
+	* Sets the w component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} w - The value to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setW(index, w) {
+		if (this.normalized) w = this._normalize(w);
+		this.array[index * this.itemSize + 3] = w;
+		return this;
+	}
+	/**
+	* Sets the x and y component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} x - The value for the x component to set.
+	* @param {number} y - The value for the y component to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setXY(index, x, y) {
+		index *= this.itemSize;
+		if (this.normalized) {
+			x = this._normalize(x);
+			y = this._normalize(y);
+		}
+		this.array[index + 0] = x;
+		this.array[index + 1] = y;
+		return this;
+	}
+	/**
+	* Sets the x, y and z component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} x - The value for the x component to set.
+	* @param {number} y - The value for the y component to set.
+	* @param {number} z - The value for the z component to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setXYZ(index, x, y, z) {
+		index *= this.itemSize;
+		if (this.normalized) {
+			x = this._normalize(x);
+			y = this._normalize(y);
+			z = this._normalize(z);
+		}
+		this.array[index + 0] = x;
+		this.array[index + 1] = y;
+		this.array[index + 2] = z;
+		return this;
+	}
+	/**
+	* Sets the x, y, z and w component of the vector at the given index.
+	*
+	* @param {number} index - The index into the buffer attribute.
+	* @param {number} x - The value for the x component to set.
+	* @param {number} y - The value for the y component to set.
+	* @param {number} z - The value for the z component to set.
+	* @param {number} w - The value for the w component to set.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	setXYZW(index, x, y, z, w) {
+		index *= this.itemSize;
+		if (this.normalized) {
+			x = this._normalize(x);
+			y = this._normalize(y);
+			z = this._normalize(z);
+			w = this._normalize(w);
+		}
+		this.array[index + 0] = x;
+		this.array[index + 1] = y;
+		this.array[index + 2] = z;
+		this.array[index + 3] = w;
+		return this;
+	}
+	/**
+	* Sets the given callback function that is executed after the Renderer has transferred
+	* the attribute array data to the GPU. Can be used to perform clean-up operations after
+	* the upload when attribute data are not needed anymore on the CPU side.
+	*
+	* @param {Function} callback - The `onUpload()` callback.
+	* @return {BufferAttribute} A reference to this instance.
+	*/
+	onUpload(callback) {
+		this.onUploadCallback = callback;
+		return this;
+	}
+	/**
+	* Returns a new buffer attribute with copied values from this instance.
+	*
+	* @return {BufferAttribute} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor(this.array, this.itemSize).copy(this);
+	}
+	/**
+	* Serializes the buffer attribute into JSON.
+	*
+	* @return {Object} A JSON object representing the serialized buffer attribute.
+	*/
+	toJSON() {
+		const data = {
+			itemSize: this.itemSize,
+			type: this.array.constructor.name,
+			array: Array.from(this.array),
+			normalized: this.normalized
+		};
+		data.name = this.name;
+		data.usage = this.usage;
+		data.gpuType = this.gpuType;
+		return data;
+	}
+	/**
+	* Frees the GPU-related resources allocated by this instance. Available only in {@link WebGPURenderer}.
+	*/
+	dispose() {
+		this.dispatchEvent({ type: "dispose" });
+	}
+	/**
+	* Denormalizes the value using cached normalization factor.
+	*
+	* @private
+	*/
+	_denormalize(value) {
+		const scale = this._normalizationScale;
+		return scale !== void 0 ? Math.max(value / scale, -1) : denormalize(value, this.array);
+	}
+	/**
+	* Normalizes the value using cached normalization factor.
+	*
+	* @private
+	*/
+	_normalize(value) {
+		const scale = this._normalizationScale;
+		return scale !== void 0 ? Math.round(value * scale) : normalize(value, this.array);
+	}
+};
+/**
+* Convenient class that can be used when creating a `UInt16` buffer attribute with
+* a plain `Array` instance.
+*
+* @augments BufferAttribute
+*/
+var Uint16BufferAttribute = class extends BufferAttribute {
+	/**
+	* Constructs a new buffer attribute.
+	*
+	* @param {(Array<number>|Uint16Array)} array - The array holding the attribute data.
+	* @param {number} itemSize - The item size.
+	* @param {boolean} [normalized=false] - Whether the data are normalized or not.
+	*/
+	constructor(array, itemSize, normalized) {
+		super(new Uint16Array(array), itemSize, normalized);
+	}
+};
+/**
+* Convenient class that can be used when creating a `UInt32` buffer attribute with
+* a plain `Array` instance.
+*
+* @augments BufferAttribute
+*/
+var Uint32BufferAttribute = class extends BufferAttribute {
+	/**
+	* Constructs a new buffer attribute.
+	*
+	* @param {(Array<number>|Uint32Array)} array - The array holding the attribute data.
+	* @param {number} itemSize - The item size.
+	* @param {boolean} [normalized=false] - Whether the data are normalized or not.
+	*/
+	constructor(array, itemSize, normalized) {
+		super(new Uint32Array(array), itemSize, normalized);
+	}
+};
+/**
+* Convenient class that can be used when creating a `Float32` buffer attribute with
+* a plain `Array` instance.
+*
+* @augments BufferAttribute
+*/
+var Float32BufferAttribute = class extends BufferAttribute {
+	/**
+	* Constructs a new buffer attribute.
+	*
+	* @param {(Array<number>|Float32Array)} array - The array holding the attribute data.
+	* @param {number} itemSize - The item size.
+	* @param {boolean} [normalized=false] - Whether the data are normalized or not.
+	*/
+	constructor(array, itemSize, normalized) {
+		super(new Float32Array(array), itemSize, normalized);
+	}
+};
+var _box$3 = /*@__PURE__*/ new Box3();
+var _v1$3 = /*@__PURE__*/ new Vector3();
+var _v2$2 = /*@__PURE__*/ new Vector3();
+/**
+* An analytical 3D sphere defined by a center and radius. This class is mainly
+* used as a Bounding Sphere for 3D objects.
+*/
+var Sphere = class {
+	/**
+	* Constructs a new sphere.
+	*
+	* @param {Vector3} [center=(0,0,0)] - The center of the sphere
+	* @param {number} [radius=-1] - The radius of the sphere.
+	*/
+	constructor(center = new Vector3(), radius = -1) {
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isSphere = true;
+		/**
+		* The center of the sphere
+		*
+		* @type {Vector3}
+		*/
+		this.center = center;
+		/**
+		* The radius of the sphere.
+		*
+		* @type {number}
+		*/
+		this.radius = radius;
+	}
+	/**
+	* Sets the sphere's components by copying the given values.
+	*
+	* @param {Vector3} center - The center.
+	* @param {number} radius - The radius.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	set(center, radius) {
+		this.center.copy(center);
+		this.radius = radius;
+		return this;
+	}
+	/**
+	* Computes a bounding sphere for the given list of points.
+	* If the optional center point is given, it is used as the sphere's
+	* center. Otherwise, the center of the axis-aligned bounding box
+	* encompassing the points is calculated. The radius is the distance
+	* to the farthest point, so the result is not necessarily the minimal
+	* bounding sphere.
+	*
+	* @param {Array<Vector3>} points - A list of points in 3D space.
+	* @param {Vector3} [optionalCenter] - The center of the sphere.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	setFromPoints(points, optionalCenter) {
+		const center = this.center;
+		if (optionalCenter !== void 0) center.copy(optionalCenter);
+		else _box$3.setFromPoints(points).getCenter(center);
+		let maxRadiusSq = 0;
+		for (let i = 0, il = points.length; i < il; i++) maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(points[i]));
+		this.radius = Math.sqrt(maxRadiusSq);
+		return this;
+	}
+	/**
+	* Copies the values of the given sphere to this instance.
+	*
+	* @param {Sphere} sphere - The sphere to copy.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	copy(sphere) {
+		this.center.copy(sphere.center);
+		this.radius = sphere.radius;
+		return this;
+	}
+	/**
+	* Returns `true` if the sphere is empty (the radius set to a negative number).
+	*
+	* Spheres with a radius of `0` contain only their center point and are not
+	* considered to be empty.
+	*
+	* @return {boolean} Whether this sphere is empty or not.
+	*/
+	isEmpty() {
+		return this.radius < 0;
+	}
+	/**
+	* Makes this sphere empty which means in encloses a zero space in 3D.
+	*
+	* @return {Sphere} A reference to this sphere.
+	*/
+	makeEmpty() {
+		this.center.set(0, 0, 0);
+		this.radius = -1;
+		return this;
+	}
+	/**
+	* Returns `true` if this sphere contains the given point inclusive of
+	* the surface of the sphere.
+	*
+	* @param {Vector3} point - The point to check.
+	* @return {boolean} Whether this sphere contains the given point or not.
+	*/
+	containsPoint(point) {
+		return this.radius >= 0 && point.distanceToSquared(this.center) <= this.radius * this.radius;
+	}
+	/**
+	* Returns the closest distance from the boundary of the sphere to the
+	* given point. If the sphere contains the point, the distance will
+	* be negative.
+	*
+	* @param {Vector3} point - The point to compute the distance to.
+	* @return {number} The distance to the point.
+	*/
+	distanceToPoint(point) {
+		return point.distanceTo(this.center) - this.radius;
+	}
+	/**
+	* Returns `true` if this sphere intersects with the given one.
+	*
+	* @param {Sphere} sphere - The sphere to test.
+	* @return {boolean} Whether this sphere intersects with the given one or not.
+	*/
+	intersectsSphere(sphere) {
+		if (this.isEmpty() || sphere.isEmpty()) return false;
+		const radiusSum = this.radius + sphere.radius;
+		return sphere.center.distanceToSquared(this.center) <= radiusSum * radiusSum;
+	}
+	/**
+	* Returns `true` if this sphere intersects with the given box.
+	*
+	* @param {Box3} box - The box to test.
+	* @return {boolean} Whether this sphere intersects with the given box or not.
+	*/
+	intersectsBox(box) {
+		return box.intersectsSphere(this);
+	}
+	/**
+	* Returns `true` if this sphere intersects with the given plane.
+	*
+	* @param {Plane} plane - The plane to test.
+	* @return {boolean} Whether this sphere intersects with the given plane or not.
+	*/
+	intersectsPlane(plane) {
+		return Math.abs(plane.distanceToPoint(this.center)) <= this.radius;
+	}
+	/**
+	* Clamps a point within the sphere. If the point is outside the sphere, it
+	* will clamp it to the closest point on the edge of the sphere. Points
+	* already inside the sphere will not be affected.
+	*
+	* @param {Vector3} point - The point to clamp.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The clamped point.
+	*/
+	clampPoint(point, target) {
+		const deltaLengthSq = this.center.distanceToSquared(point);
+		target.copy(point);
+		if (deltaLengthSq > this.radius * this.radius) {
+			target.sub(this.center).normalize();
+			target.multiplyScalar(this.radius).add(this.center);
+		}
+		return target;
+	}
+	/**
+	* Returns a bounding box that encloses this sphere.
+	*
+	* @param {Box3} target - The target box that is used to store the method's result.
+	* @return {Box3} The bounding box that encloses this sphere.
+	*/
+	getBoundingBox(target) {
+		if (this.isEmpty()) {
+			target.makeEmpty();
+			return target;
+		}
+		target.set(this.center, this.center);
+		target.expandByScalar(this.radius);
+		return target;
+	}
+	/**
+	* Transforms this sphere with the given 4x4 transformation matrix.
+	*
+	* @param {Matrix4} matrix - The transformation matrix.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	applyMatrix4(matrix) {
+		this.center.applyMatrix4(matrix);
+		this.radius = this.radius * matrix.getMaxScaleOnAxis();
+		return this;
+	}
+	/**
+	* Translates the sphere's center by the given offset.
+	*
+	* @param {Vector3} offset - The offset.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	translate(offset) {
+		this.center.add(offset);
+		return this;
+	}
+	/**
+	* Expands the boundaries of this sphere to include the given point.
+	*
+	* @param {Vector3} point - The point to include.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	expandByPoint(point) {
+		if (this.isEmpty()) {
+			this.center.copy(point);
+			this.radius = 0;
+			return this;
+		}
+		_v1$3.subVectors(point, this.center);
+		const lengthSq = _v1$3.lengthSq();
+		if (lengthSq > this.radius * this.radius) {
+			const length = Math.sqrt(lengthSq);
+			const delta = (length - this.radius) * .5;
+			this.center.addScaledVector(_v1$3, delta / length);
+			this.radius += delta;
+		}
+		return this;
+	}
+	/**
+	* Expands this sphere to enclose both the original sphere and the given sphere.
+	*
+	* @param {Sphere} sphere - The sphere to include.
+	* @return {Sphere} A reference to this sphere.
+	*/
+	union(sphere) {
+		if (sphere.isEmpty()) return this;
+		if (this.isEmpty()) {
+			this.copy(sphere);
+			return this;
+		}
+		if (this.center.equals(sphere.center) === true) this.radius = Math.max(this.radius, sphere.radius);
+		else {
+			_v2$2.subVectors(sphere.center, this.center).setLength(sphere.radius);
+			this.expandByPoint(_v1$3.copy(sphere.center).add(_v2$2));
+			this.expandByPoint(_v1$3.copy(sphere.center).sub(_v2$2));
+		}
+		return this;
+	}
+	/**
+	* Returns `true` if this sphere is equal with the given one.
+	*
+	* @param {Sphere} sphere - The sphere to test for equality.
+	* @return {boolean} Whether this bounding sphere is equal with the given one.
+	*/
+	equals(sphere) {
+		return sphere.center.equals(this.center) && sphere.radius === this.radius;
+	}
+	/**
+	* Returns a new sphere with copied values from this instance.
+	*
+	* @return {Sphere} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Returns a serialized structure of the bounding sphere.
+	*
+	* @return {Object} Serialized structure with fields representing the object state.
+	*/
+	toJSON() {
+		return {
+			radius: this.radius,
+			center: this.center.toArray()
+		};
+	}
+	/**
+	* Sets this bounding sphere from the given serialized structure.
+	*
+	* @param {Object} json - The serialized json to set the sphere from.
+	* @return {Sphere} A reference to this bounding sphere.
+	*/
+	fromJSON(json) {
+		this.radius = json.radius;
+		this.center.fromArray(json.center);
+		return this;
+	}
+};
+var _id$1 = 0;
+var _m1 = /*@__PURE__*/ new Matrix4();
+var _obj = /*@__PURE__*/ new Object3D();
+var _offset = /*@__PURE__*/ new Vector3();
+var _box$2 = /*@__PURE__*/ new Box3();
+var _boxMorphTargets = /*@__PURE__*/ new Box3();
+var _vector$9 = /*@__PURE__*/ new Vector3();
+var _min = /*@__PURE__*/ new Vector3();
+var _max = /*@__PURE__*/ new Vector3();
+/**
+* A representation of mesh, line, or point geometry. Includes vertex
+* positions, face indices, normals, colors, UVs, and custom attributes
+* within buffers, reducing the cost of passing all this data to the GPU.
+*
+* ```js
+* const geometry = new THREE.BufferGeometry();
+* // create a simple square shape. We duplicate the top left and bottom right
+* // vertices because each vertex needs to appear once per triangle.
+* const vertices = new Float32Array( [
+* 	-1.0, -1.0,  1.0, // v0
+* 	 1.0, -1.0,  1.0, // v1
+* 	 1.0,  1.0,  1.0, // v2
+*
+* 	 1.0,  1.0,  1.0, // v3
+* 	-1.0,  1.0,  1.0, // v4
+* 	-1.0, -1.0,  1.0  // v5
+* ] );
+* // itemSize = 3 because there are 3 values (components) per vertex
+* geometry.setAttribute( 'position', new THREE.BufferAttribute( vertices, 3 ) );
+* const material = new THREE.MeshBasicMaterial( { color: 0xff0000 } );
+* const mesh = new THREE.Mesh( geometry, material );
+* ```
+*
+* @augments EventDispatcher
+*/
+var BufferGeometry = class BufferGeometry extends EventDispatcher {
+	/**
+	* Constructs a new geometry.
+	*/
+	constructor() {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isBufferGeometry = true;
+		/**
+		* The ID of the geometry.
+		*
+		* @name BufferGeometry#id
+		* @type {number}
+		* @readonly
+		*/
+		Object.defineProperty(this, "id", { value: _id$1++ });
+		/**
+		* The UUID of the geometry.
+		*
+		* @type {string}
+		* @readonly
+		*/
+		this.uuid = generateUUID();
+		/**
+		* The name of the geometry.
+		*
+		* @type {string}
+		*/
+		this.name = "";
+		this.type = "BufferGeometry";
+		/**
+		* Allows for vertices to be re-used across multiple triangles; this is
+		* called using "indexed triangles". Each triangle is associated with the
+		* indices of three vertices. This attribute therefore stores the index of
+		* each vertex for each triangular face. If this attribute is not set, the
+		* renderer assumes that each three contiguous positions represent a single triangle.
+		*
+		* @type {?BufferAttribute}
+		* @default null
+		*/
+		this.index = null;
+		/**
+		* A (storage) buffer attribute which was generated with a compute shader and
+		* now defines indirect draw calls.
+		*
+		* Can only be used with {@link WebGPURenderer} and a WebGPU backend.
+		*
+		* @type {?BufferAttribute}
+		* @default null
+		*/
+		this.indirect = null;
+		/**
+		* The offset, in bytes, into the indirect drawing buffer where the value data begins. If an array is provided, multiple indirect draw calls will be made for each offset.
+		*
+		* Can only be used with {@link WebGPURenderer} and a WebGPU backend.
+		*
+		* @type {number|Array<number>}
+		* @default 0
+		*/
+		this.indirectOffset = 0;
+		/**
+		* This dictionary has as id the name of the attribute to be set and as value
+		* the buffer attribute to set it to. Rather than accessing this property directly,
+		* use `setAttribute()` and `getAttribute()` to access attributes of this geometry.
+		*
+		* @type {Object<string,(BufferAttribute|InterleavedBufferAttribute)>}
+		*/
+		this.attributes = {};
+		/**
+		* This dictionary holds the morph targets of the geometry.
+		*
+		* Note: Once the geometry has been rendered, the morph attribute data cannot
+		* be changed. You will have to call `dispose()`, and create a new geometry instance.
+		*
+		* @type {Object}
+		*/
+		this.morphAttributes = {};
+		/**
+		* Used to control the morph target behavior; when set to `true`, the morph
+		* target data is treated as relative offsets, rather than as absolute
+		* positions/normals.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.morphTargetsRelative = false;
+		/**
+		* Split the geometry into groups, each of which will be rendered in a
+		* separate draw call. This allows an array of materials to be used with the geometry.
+		*
+		* Use `addGroup()` and `clearGroups()` to edit groups, rather than modifying this array directly.
+		*
+		* Groups are only used when the 3D object has an array of materials. Groups should not overlap,
+		* since overlapping ranges are rendered (and raycast) more than once. Vertices or indices that are
+		* not part of any group are not rendered.
+		*
+		* @type {Array<Object>}
+		*/
+		this.groups = [];
+		/**
+		* Bounding box for the geometry which can be calculated with `computeBoundingBox()`.
+		*
+		* @type {?Box3}
+		* @default null
+		*/
+		this.boundingBox = null;
+		/**
+		* Bounding sphere for the geometry which can be calculated with `computeBoundingSphere()`.
+		*
+		* @type {?Sphere}
+		* @default null
+		*/
+		this.boundingSphere = null;
+		/**
+		* Determines the part of the geometry to render. This should not be set directly,
+		* instead use `setDrawRange()`.
+		*
+		* @type {{start:number,count:number}}
+		*/
+		this.drawRange = {
+			start: 0,
+			count: 1e400
+		};
+		/**
+		* An object that can be used to store custom data about the geometry.
+		* It should not hold references to functions as these will not be cloned.
+		*
+		* @type {Object}
+		*/
+		this.userData = {};
+		/**
+		* `true` when the geometry has been transformed since construction
+		* (e.g. via {@link BufferGeometry#applyMatrix4}). Only relevant for
+		* geometry generators (subclasses that populate `parameters`): when set,
+		* {@link BufferGeometry#toJSON} omits `parameters` since they no longer
+		* describe the geometry.
+		*
+		* @private
+		* @type {boolean}
+		* @default false
+		*/
+		this._transformed = false;
+	}
+	/**
+	* Returns the index of this geometry.
+	*
+	* @return {?BufferAttribute} The index. Returns `null` if no index is defined.
+	*/
+	getIndex() {
+		return this.index;
+	}
+	/**
+	* Sets the given index to this geometry.
+	*
+	* @param {Array<number>|BufferAttribute} index - The index to set.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	setIndex(index) {
+		if (Array.isArray(index)) this.index = new (arrayNeedsUint32(index) ? Uint32BufferAttribute : Uint16BufferAttribute)(index, 1);
+		else this.index = index;
+		return this;
+	}
+	/**
+	* Sets the given indirect attribute to this geometry.
+	*
+	* @param {BufferAttribute} indirect - The attribute holding indirect draw calls.
+	* @param {number|Array<number>} [indirectOffset=0] - The offset, in bytes, into the indirect drawing buffer where the value data begins. If an array is provided, multiple indirect draw calls will be made for each offset.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	setIndirect(indirect, indirectOffset = 0) {
+		this.indirect = indirect;
+		this.indirectOffset = indirectOffset;
+		return this;
+	}
+	/**
+	* Returns the indirect attribute of this geometry.
+	*
+	* @return {?BufferAttribute} The indirect attribute. Returns `null` if no indirect attribute is defined.
+	*/
+	getIndirect() {
+		return this.indirect;
+	}
+	/**
+	* Returns the buffer attribute for the given name.
+	*
+	* @param {string} name - The attribute name.
+	* @return {BufferAttribute|InterleavedBufferAttribute|undefined} The buffer attribute.
+	* Returns `undefined` if no attribute has been found.
+	*/
+	getAttribute(name) {
+		return this.attributes[name];
+	}
+	/**
+	* Sets the given attribute for the given name.
+	*
+	* @param {string} name - The attribute name.
+	* @param {BufferAttribute|InterleavedBufferAttribute} attribute - The attribute to set.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	setAttribute(name, attribute) {
+		this.attributes[name] = attribute;
+		return this;
+	}
+	/**
+	* Deletes the attribute for the given name.
+	*
+	* @param {string} name - The attribute name to delete.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	deleteAttribute(name) {
+		delete this.attributes[name];
+		return this;
+	}
+	/**
+	* Returns `true` if this geometry has an attribute for the given name.
+	*
+	* @param {string} name - The attribute name.
+	* @return {boolean} Whether this geometry has an attribute for the given name or not.
+	*/
+	hasAttribute(name) {
+		return this.attributes[name] !== void 0;
+	}
+	/**
+	* Adds a group to this geometry.
+	*
+	* @param {number} start - The first element in this draw call. That is the first
+	* vertex for non-indexed geometry, otherwise the offset (in indices) into the index buffer.
+	* @param {number} count - Specifies how many vertices (or indices) are part of this group.
+	* @param {number} [materialIndex=0] - The material array index to use.
+	*/
+	addGroup(start, count, materialIndex = 0) {
+		this.groups.push({
+			start,
+			count,
+			materialIndex
+		});
+	}
+	/**
+	* Clears all groups.
+	*/
+	clearGroups() {
+		this.groups = [];
+	}
+	/**
+	* Sets the draw range for this geometry.
+	*
+	* @param {number} start - The first vertex for non-indexed geometry, otherwise the offset (in indices) into the index buffer.
+	* @param {number} count - For non-indexed BufferGeometry, `count` is the number of vertices to render.
+	* For indexed BufferGeometry, `count` is the number of indices to render.
+	*/
+	setDrawRange(start, count) {
+		this.drawRange.start = start;
+		this.drawRange.count = count;
+	}
+	/**
+	* Applies the given 4x4 transformation matrix to the geometry.
+	*
+	* @param {Matrix4} matrix - The matrix to apply.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	applyMatrix4(matrix) {
+		const position = this.attributes.position;
+		if (position !== void 0) {
+			position.applyMatrix4(matrix);
+			position.needsUpdate = true;
+		}
+		const normal = this.attributes.normal;
+		if (normal !== void 0) {
+			const normalMatrix = new Matrix3().getNormalMatrix(matrix);
+			normal.applyNormalMatrix(normalMatrix);
+			normal.needsUpdate = true;
+		}
+		const tangent = this.attributes.tangent;
+		if (tangent !== void 0) {
+			tangent.transformDirection(matrix);
+			tangent.needsUpdate = true;
+		}
+		if (this.boundingBox !== null) this.computeBoundingBox();
+		if (this.boundingSphere !== null) this.computeBoundingSphere();
+		this._transformed = true;
+		return this;
+	}
+	/**
+	* Applies the rotation represented by the Quaternion to the geometry.
+	*
+	* @param {Quaternion} q - The Quaternion to apply.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	applyQuaternion(q) {
+		_m1.makeRotationFromQuaternion(q);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Rotates the geometry about the X axis. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#rotation} for typical
+	* real-time mesh rotation.
+	*
+	* @param {number} angle - The angle in radians.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	rotateX(angle) {
+		_m1.makeRotationX(angle);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Rotates the geometry about the Y axis. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#rotation} for typical
+	* real-time mesh rotation.
+	*
+	* @param {number} angle - The angle in radians.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	rotateY(angle) {
+		_m1.makeRotationY(angle);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Rotates the geometry about the Z axis. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#rotation} for typical
+	* real-time mesh rotation.
+	*
+	* @param {number} angle - The angle in radians.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	rotateZ(angle) {
+		_m1.makeRotationZ(angle);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Translates the geometry. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#position} for typical
+	* real-time mesh translation.
+	*
+	* @param {number} x - The x offset.
+	* @param {number} y - The y offset.
+	* @param {number} z - The z offset.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	translate(x, y, z) {
+		_m1.makeTranslation(x, y, z);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Scales the geometry. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#scale} for typical
+	* real-time mesh scaling.
+	*
+	* @param {number} x - The x scale.
+	* @param {number} y - The y scale.
+	* @param {number} z - The z scale.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	scale(x, y, z) {
+		_m1.makeScale(x, y, z);
+		this.applyMatrix4(_m1);
+		return this;
+	}
+	/**
+	* Rotates the geometry to face a point in 3D space. This is typically done as a one time
+	* operation, and not during a loop. Use {@link Object3D#lookAt} for typical
+	* real-time mesh rotation.
+	*
+	* @param {Vector3} vector - The target point.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	lookAt(vector) {
+		_obj.lookAt(vector);
+		_obj.updateMatrix();
+		this.applyMatrix4(_obj.matrix);
+		return this;
+	}
+	/**
+	* Center the geometry based on its bounding box.
+	*
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	center() {
+		this.computeBoundingBox();
+		this.boundingBox.getCenter(_offset).negate();
+		this.translate(_offset.x, _offset.y, _offset.z);
+		return this;
+	}
+	/**
+	* Defines a geometry by creating a `position` attribute based on the given array of points. The array
+	* can hold 2D or 3D vectors. When using two-dimensional data, the `z` coordinate for all vertices is
+	* set to `0`.
+	*
+	* If the method is used with an existing `position` attribute, the vertex data are overwritten with the
+	* data from the array. The length of the array must match the vertex count.
+	*
+	* @param {Array<Vector2>|Array<Vector3>} points - The points.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	setFromPoints(points) {
+		const positionAttribute = this.getAttribute("position");
+		if (positionAttribute === void 0) {
+			const position = [];
+			for (let i = 0, l = points.length; i < l; i++) {
+				const point = points[i];
+				position.push(point.x, point.y, point.z || 0);
+			}
+			this.setAttribute("position", new Float32BufferAttribute(position, 3));
+		} else {
+			const l = Math.min(points.length, positionAttribute.count);
+			for (let i = 0; i < l; i++) {
+				const point = points[i];
+				positionAttribute.setXYZ(i, point.x, point.y, point.z || 0);
+			}
+			if (points.length > positionAttribute.count) warn("BufferGeometry: Buffer size too small for points data. Use .dispose() and create a new geometry.");
+			positionAttribute.needsUpdate = true;
+		}
+		return this;
+	}
+	/**
+	* Computes the bounding box of the geometry, and updates the `boundingBox` member.
+	* The bounding box is not computed by the engine; it must be computed by your app.
+	* You may need to recompute the bounding box if the geometry vertices are modified.
+	*/
+	computeBoundingBox() {
+		if (this.boundingBox === null) this.boundingBox = new Box3();
+		const position = this.attributes.position;
+		const morphAttributesPosition = this.morphAttributes.position;
+		if (position && position.isGLBufferAttribute) {
+			error("BufferGeometry.computeBoundingBox(): GLBufferAttribute requires a manual bounding box.", this);
+			this.boundingBox.set(new Vector3(-1e400, -1e400, -1e400), new Vector3(1e400, 1e400, 1e400));
+			return;
+		}
+		if (position !== void 0) {
+			this.boundingBox.setFromBufferAttribute(position);
+			if (morphAttributesPosition) for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
+				const morphAttribute = morphAttributesPosition[i];
+				_box$2.setFromBufferAttribute(morphAttribute);
+				if (this.morphTargetsRelative) {
+					_min.addVectors(this.boundingBox.min, _box$2.min);
+					_max.addVectors(this.boundingBox.max, _box$2.max);
+					this.boundingBox.expandByPoint(_min);
+					this.boundingBox.expandByPoint(_max);
+				} else {
+					this.boundingBox.expandByPoint(_box$2.min);
+					this.boundingBox.expandByPoint(_box$2.max);
+				}
+			}
+		} else this.boundingBox.makeEmpty();
+		if (isNaN(this.boundingBox.min.x) || isNaN(this.boundingBox.min.y) || isNaN(this.boundingBox.min.z)) error("BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The \"position\" attribute is likely to have NaN values.", this);
+	}
+	/**
+	* Computes the bounding sphere of the geometry, and updates the `boundingSphere` member.
+	* The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling.
+	* You may need to recompute the bounding sphere if the geometry vertices are modified.
+	*/
+	computeBoundingSphere() {
+		if (this.boundingSphere === null) this.boundingSphere = new Sphere();
+		const position = this.attributes.position;
+		const morphAttributesPosition = this.morphAttributes.position;
+		if (position && position.isGLBufferAttribute) {
+			error("BufferGeometry.computeBoundingSphere(): GLBufferAttribute requires a manual bounding sphere.", this);
+			this.boundingSphere.set(new Vector3(), 1e400);
+			return;
+		}
+		if (position) {
+			const center = this.boundingSphere.center;
+			_box$2.setFromBufferAttribute(position);
+			if (morphAttributesPosition) for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
+				const morphAttribute = morphAttributesPosition[i];
+				_boxMorphTargets.setFromBufferAttribute(morphAttribute);
+				if (this.morphTargetsRelative) {
+					_min.addVectors(_box$2.min, _boxMorphTargets.min);
+					_max.addVectors(_box$2.max, _boxMorphTargets.max);
+					_box$2.expandByPoint(_min);
+					_box$2.expandByPoint(_max);
+				} else {
+					_box$2.expandByPoint(_boxMorphTargets.min);
+					_box$2.expandByPoint(_boxMorphTargets.max);
+				}
+			}
+			_box$2.getCenter(center);
+			let maxRadiusSq = 0;
+			for (let i = 0, il = position.count; i < il; i++) {
+				_vector$9.fromBufferAttribute(position, i);
+				maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(_vector$9));
+			}
+			if (morphAttributesPosition) for (let i = 0, il = morphAttributesPosition.length; i < il; i++) {
+				const morphAttribute = morphAttributesPosition[i];
+				const morphTargetsRelative = this.morphTargetsRelative;
+				for (let j = 0, jl = morphAttribute.count; j < jl; j++) {
+					_vector$9.fromBufferAttribute(morphAttribute, j);
+					if (morphTargetsRelative) {
+						_offset.fromBufferAttribute(position, j);
+						_vector$9.add(_offset);
+					}
+					maxRadiusSq = Math.max(maxRadiusSq, center.distanceToSquared(_vector$9));
+				}
+			}
+			this.boundingSphere.radius = Math.sqrt(maxRadiusSq);
+			if (isNaN(this.boundingSphere.radius)) error("BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The \"position\" attribute is likely to have NaN values.", this);
+		}
+	}
+	/**
+	* Calculates and adds a tangent attribute to this geometry.
+	*
+	* The computation is only supported for indexed geometries and if position, normal, and uv attributes
+	* are defined. When using a tangent space normal map, prefer the MikkTSpace algorithm provided by
+	* {@link module:BufferGeometryUtils~computeMikkTSpaceTangents | BufferGeometryUtils.computeMikkTSpaceTangents()} instead.
+	*/
+	computeTangents() {
+		const index = this.index;
+		const attributes = this.attributes;
+		if (index === null || attributes.position === void 0 || attributes.normal === void 0 || attributes.uv === void 0) {
+			error("BufferGeometry: .computeTangents() failed. Missing required attributes (index, position, normal or uv)");
+			return;
+		}
+		const positionAttribute = attributes.position;
+		const normalAttribute = attributes.normal;
+		const uvAttribute = attributes.uv;
+		let tangentAttribute = this.getAttribute("tangent");
+		if (tangentAttribute === void 0 || tangentAttribute.count !== positionAttribute.count) {
+			tangentAttribute = new BufferAttribute(new Float32Array(4 * positionAttribute.count), 4);
+			this.setAttribute("tangent", tangentAttribute);
+		}
+		const tan1 = [], tan2 = [];
+		const used = new Uint8Array(positionAttribute.count);
+		for (let i = 0; i < positionAttribute.count; i++) {
+			tan1[i] = new Vector3();
+			tan2[i] = new Vector3();
+		}
+		const vA = new Vector3(), vB = new Vector3(), vC = new Vector3(), uvA = new Vector2(), uvB = new Vector2(), uvC = new Vector2(), sdir = new Vector3(), tdir = new Vector3();
+		function handleTriangle(a, b, c) {
+			used[a] = used[b] = used[c] = 1;
+			vA.fromBufferAttribute(positionAttribute, a);
+			vB.fromBufferAttribute(positionAttribute, b);
+			vC.fromBufferAttribute(positionAttribute, c);
+			uvA.fromBufferAttribute(uvAttribute, a);
+			uvB.fromBufferAttribute(uvAttribute, b);
+			uvC.fromBufferAttribute(uvAttribute, c);
+			vB.sub(vA);
+			vC.sub(vA);
+			uvB.sub(uvA);
+			uvC.sub(uvA);
+			const r = 1 / (uvB.x * uvC.y - uvC.x * uvB.y);
+			if (!isFinite(r)) return;
+			sdir.copy(vB).multiplyScalar(uvC.y).addScaledVector(vC, -uvB.y).multiplyScalar(r);
+			tdir.copy(vC).multiplyScalar(uvB.x).addScaledVector(vB, -uvC.x).multiplyScalar(r);
+			tan1[a].add(sdir);
+			tan1[b].add(sdir);
+			tan1[c].add(sdir);
+			tan2[a].add(tdir);
+			tan2[b].add(tdir);
+			tan2[c].add(tdir);
+		}
+		let groups = this.groups;
+		if (groups.length === 0) groups = [{
+			start: 0,
+			count: index.count
+		}];
+		for (let i = 0, il = groups.length; i < il; ++i) {
+			const group = groups[i];
+			const start = group.start;
+			const count = group.count;
+			for (let j = start, jl = Math.min(index.count, start + count); j < jl; j += 3) handleTriangle(index.getX(j + 0), index.getX(j + 1), index.getX(j + 2));
+		}
+		const tmp = new Vector3(), tmp2 = new Vector3();
+		const n = new Vector3(), n2 = new Vector3();
+		function handleVertex(v) {
+			n.fromBufferAttribute(normalAttribute, v);
+			n2.copy(n);
+			const t = tan1[v];
+			tmp.copy(t);
+			tmp.sub(n.multiplyScalar(n.dot(t))).normalize();
+			if (tmp.lengthSq() === 0) {
+				if (Math.abs(n2.x) < .9) tmp.set(1, 0, 0);
+				else tmp.set(0, 1, 0);
+				tmp.crossVectors(n2, tmp).normalize();
+			}
+			tmp2.crossVectors(n2, t);
+			const w = tmp2.dot(tan2[v]) < 0 ? -1 : 1;
+			tangentAttribute.setXYZW(v, tmp.x, tmp.y, tmp.z, w);
+		}
+		for (let i = 0, il = positionAttribute.count; i < il; ++i) if (used[i]) handleVertex(i);
+		this._transformed = true;
+	}
+	/**
+	* Computes vertex normals for the given vertex data. For indexed geometries, the method sets
+	* each vertex normal to be the average of the face normals of the faces that share that vertex.
+	* For non-indexed geometries, vertices are not shared, and the method sets each vertex normal
+	* to be the same as the face normal.
+	*/
+	computeVertexNormals() {
+		const index = this.index;
+		const positionAttribute = this.getAttribute("position");
+		if (positionAttribute !== void 0) {
+			let normalAttribute = this.getAttribute("normal");
+			if (normalAttribute === void 0 || normalAttribute.count !== positionAttribute.count) {
+				normalAttribute = new BufferAttribute(new Float32Array(positionAttribute.count * 3), 3);
+				this.setAttribute("normal", normalAttribute);
+			} else for (let i = 0, il = normalAttribute.count; i < il; i++) normalAttribute.setXYZ(i, 0, 0, 0);
+			const pA = new Vector3(), pB = new Vector3(), pC = new Vector3();
+			const nA = new Vector3(), nB = new Vector3(), nC = new Vector3();
+			const cb = new Vector3(), ab = new Vector3();
+			if (index) for (let i = 0, il = index.count; i < il; i += 3) {
+				const vA = index.getX(i + 0);
+				const vB = index.getX(i + 1);
+				const vC = index.getX(i + 2);
+				pA.fromBufferAttribute(positionAttribute, vA);
+				pB.fromBufferAttribute(positionAttribute, vB);
+				pC.fromBufferAttribute(positionAttribute, vC);
+				cb.subVectors(pC, pB);
+				ab.subVectors(pA, pB);
+				cb.cross(ab);
+				nA.fromBufferAttribute(normalAttribute, vA);
+				nB.fromBufferAttribute(normalAttribute, vB);
+				nC.fromBufferAttribute(normalAttribute, vC);
+				nA.add(cb);
+				nB.add(cb);
+				nC.add(cb);
+				normalAttribute.setXYZ(vA, nA.x, nA.y, nA.z);
+				normalAttribute.setXYZ(vB, nB.x, nB.y, nB.z);
+				normalAttribute.setXYZ(vC, nC.x, nC.y, nC.z);
+			}
+			else for (let i = 0, il = positionAttribute.count; i < il; i += 3) {
+				pA.fromBufferAttribute(positionAttribute, i + 0);
+				pB.fromBufferAttribute(positionAttribute, i + 1);
+				pC.fromBufferAttribute(positionAttribute, i + 2);
+				cb.subVectors(pC, pB);
+				ab.subVectors(pA, pB);
+				cb.cross(ab);
+				normalAttribute.setXYZ(i + 0, cb.x, cb.y, cb.z);
+				normalAttribute.setXYZ(i + 1, cb.x, cb.y, cb.z);
+				normalAttribute.setXYZ(i + 2, cb.x, cb.y, cb.z);
+			}
+			this.normalizeNormals();
+			normalAttribute.needsUpdate = true;
+		}
+	}
+	/**
+	* Ensures every normal vector in a geometry will have a magnitude of `1`. This will
+	* correct lighting on the geometry surfaces.
+	*/
+	normalizeNormals() {
+		const normals = this.attributes.normal;
+		for (let i = 0, il = normals.count; i < il; i++) {
+			_vector$9.fromBufferAttribute(normals, i);
+			_vector$9.normalize();
+			normals.setXYZ(i, _vector$9.x, _vector$9.y, _vector$9.z);
+		}
+	}
+	/**
+	* Return a new non-index version of this indexed geometry. If the geometry
+	* is already non-indexed, the method is a NOOP and returns this instance.
+	*
+	* @return {BufferGeometry} The non-indexed version of this indexed geometry.
+	*/
+	toNonIndexed() {
+		function convertBufferAttribute(attribute, indices) {
+			const array = attribute.array;
+			const itemSize = attribute.itemSize;
+			const normalized = attribute.normalized;
+			const array2 = new array.constructor(indices.length * itemSize);
+			let index = 0, index2 = 0;
+			for (let i = 0, l = indices.length; i < l; i++) {
+				if (attribute.isInterleavedBufferAttribute) index = indices[i] * attribute.data.stride + attribute.offset;
+				else index = indices[i] * itemSize;
+				for (let j = 0; j < itemSize; j++) array2[index2++] = array[index++];
+			}
+			return new BufferAttribute(array2, itemSize, normalized);
+		}
+		if (this.index === null) {
+			warn("BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.");
+			return this;
+		}
+		const geometry2 = new BufferGeometry();
+		const indices = this.index.array;
+		const attributes = this.attributes;
+		for (const name in attributes) {
+			const newAttribute = convertBufferAttribute(attributes[name], indices);
+			geometry2.setAttribute(name, newAttribute);
+		}
+		const morphAttributes = this.morphAttributes;
+		for (const name in morphAttributes) {
+			const morphArray = [];
+			const morphAttribute = morphAttributes[name];
+			for (let i = 0, il = morphAttribute.length; i < il; i++) {
+				const newAttribute = convertBufferAttribute(morphAttribute[i], indices);
+				morphArray.push(newAttribute);
+			}
+			geometry2.morphAttributes[name] = morphArray;
+		}
+		geometry2.morphTargetsRelative = this.morphTargetsRelative;
+		const groups = this.groups;
+		for (let i = 0, l = groups.length; i < l; i++) {
+			const group = groups[i];
+			geometry2.addGroup(group.start, group.count, group.materialIndex);
+		}
+		return geometry2;
+	}
+	/**
+	* Serializes the geometry into JSON.
+	*
+	* @return {Object} A JSON object representing the serialized geometry.
+	*/
+	toJSON() {
+		const data = { metadata: {
+			version: 4.7,
+			type: "BufferGeometry",
+			generator: "BufferGeometry.toJSON"
+		} };
+		data.uuid = this.uuid;
+		data.type = this.parameters !== void 0 && this._transformed === true ? "BufferGeometry" : this.type;
+		data.name = this.name;
+		if (Object.keys(this.userData).length > 0) data.userData = this.userData;
+		if (this.parameters !== void 0 && this._transformed !== true) {
+			const parameters = this.parameters;
+			for (const key in parameters) if (parameters[key] !== void 0) data[key] = parameters[key];
+			return data;
+		}
+		data.data = { attributes: {} };
+		const index = this.index;
+		if (index !== null) data.data.index = {
+			type: index.array.constructor.name,
+			array: Array.prototype.slice.call(index.array)
+		};
+		const attributes = this.attributes;
+		for (const key in attributes) {
+			const attribute = attributes[key];
+			data.data.attributes[key] = attribute.toJSON(data.data);
+		}
+		const morphAttributes = {};
+		let hasMorphAttributes = false;
+		for (const key in this.morphAttributes) {
+			const attributeArray = this.morphAttributes[key];
+			const array = [];
+			for (let i = 0, il = attributeArray.length; i < il; i++) {
+				const attribute = attributeArray[i];
+				array.push(attribute.toJSON(data.data));
+			}
+			if (array.length > 0) {
+				morphAttributes[key] = array;
+				hasMorphAttributes = true;
+			}
+		}
+		if (hasMorphAttributes) {
+			data.data.morphAttributes = morphAttributes;
+			data.data.morphTargetsRelative = this.morphTargetsRelative;
+		}
+		const groups = this.groups;
+		if (groups.length > 0) data.data.groups = JSON.parse(JSON.stringify(groups));
+		const boundingSphere = this.boundingSphere;
+		if (boundingSphere !== null) data.data.boundingSphere = boundingSphere.toJSON();
+		return data;
+	}
+	/**
+	* Returns a new geometry with copied values from this instance.
+	*
+	* @return {BufferGeometry} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Copies the values of the given geometry to this instance.
+	*
+	* @param {BufferGeometry} source - The geometry to copy.
+	* @return {BufferGeometry} A reference to this instance.
+	*/
+	copy(source) {
+		this.index = null;
+		this.attributes = {};
+		this.morphAttributes = {};
+		this.groups = [];
+		this.boundingBox = null;
+		this.boundingSphere = null;
+		const data = {};
+		this.name = source.name;
+		const index = source.index;
+		if (index !== null) this.setIndex(index.clone());
+		const attributes = source.attributes;
+		for (const name in attributes) {
+			const attribute = attributes[name];
+			this.setAttribute(name, attribute.clone(data));
+		}
+		const morphAttributes = source.morphAttributes;
+		for (const name in morphAttributes) {
+			const array = [];
+			const morphAttribute = morphAttributes[name];
+			for (let i = 0, l = morphAttribute.length; i < l; i++) array.push(morphAttribute[i].clone(data));
+			this.morphAttributes[name] = array;
+		}
+		this.morphTargetsRelative = source.morphTargetsRelative;
+		const groups = source.groups;
+		for (let i = 0, l = groups.length; i < l; i++) {
+			const group = groups[i];
+			this.addGroup(group.start, group.count, group.materialIndex);
+		}
+		const boundingBox = source.boundingBox;
+		if (boundingBox !== null) this.boundingBox = boundingBox.clone();
+		const boundingSphere = source.boundingSphere;
+		if (boundingSphere !== null) this.boundingSphere = boundingSphere.clone();
+		this.drawRange.start = source.drawRange.start;
+		this.drawRange.count = source.drawRange.count;
+		this.userData = source.userData;
+		this._transformed = source._transformed;
+		return this;
+	}
+	/**
+	* Frees the GPU-related resources allocated by this instance. Call this
+	* method whenever this instance is no longer used in your app.
+	*
+	* @fires BufferGeometry#dispose
+	*/
+	dispose() {
+		this.dispatchEvent({ type: "dispose" });
+	}
+};
+var _vector1 = /*@__PURE__*/ new Vector3();
+var _vector2 = /*@__PURE__*/ new Vector3();
+var _normalMatrix = /*@__PURE__*/ new Matrix3();
+/**
+* A two dimensional surface that extends infinitely in 3D space, represented
+* in [Hessian normal form](https://mathworld.wolfram.com/HessianNormalForm.html)
+* by a unit length normal vector and a constant.
+*/
+var Plane = class {
+	/**
+	* Constructs a new plane.
+	*
+	* @param {Vector3} [normal=(1,0,0)] - A unit length vector defining the normal of the plane.
+	* @param {number} [constant=0] - The signed distance from the plane to the origin.
+	*/
+	constructor(normal = new Vector3(1, 0, 0), constant = 0) {
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isPlane = true;
+		/**
+		* A unit length vector defining the normal of the plane.
+		*
+		* @type {Vector3}
+		*/
+		this.normal = normal;
+		/**
+		* The signed distance from the plane to the origin. The plane is the set of
+		* points `p` for which `normal.dot( p ) + constant = 0`, so the point on the
+		* plane closest to the origin is `normal * - constant`.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.constant = constant;
+	}
+	/**
+	* Sets the plane components by copying the given values.
+	*
+	* @param {Vector3} normal - The normal.
+	* @param {number} constant - The constant.
+	* @return {Plane} A reference to this plane.
+	*/
+	set(normal, constant) {
+		this.normal.copy(normal);
+		this.constant = constant;
+		return this;
+	}
+	/**
+	* Sets the plane components by defining `x`, `y`, `z` as the
+	* plane normal and `w` as the constant.
+	*
+	* @param {number} x - The value for the normal's x component.
+	* @param {number} y - The value for the normal's y component.
+	* @param {number} z - The value for the normal's z component.
+	* @param {number} w - The constant value.
+	* @return {Plane} A reference to this plane.
+	*/
+	setComponents(x, y, z, w) {
+		this.normal.set(x, y, z);
+		this.constant = w;
+		return this;
+	}
+	/**
+	* Sets the plane from the given normal and coplanar point (that is a point
+	* that lies onto the plane).
+	*
+	* @param {Vector3} normal - The normal.
+	* @param {Vector3} point - A coplanar point.
+	* @return {Plane} A reference to this plane.
+	*/
+	setFromNormalAndCoplanarPoint(normal, point) {
+		this.normal.copy(normal);
+		this.constant = -point.dot(this.normal);
+		return this;
+	}
+	/**
+	* Sets the plane from three coplanar points. The winding order is
+	* assumed to be counter-clockwise, and determines the direction of
+	* the plane normal.
+	*
+	* @param {Vector3} a - The first coplanar point.
+	* @param {Vector3} b - The second coplanar point.
+	* @param {Vector3} c - The third coplanar point.
+	* @return {Plane} A reference to this plane.
+	*/
+	setFromCoplanarPoints(a, b, c) {
+		const normal = _vector1.subVectors(c, b).cross(_vector2.subVectors(a, b)).normalize();
+		this.setFromNormalAndCoplanarPoint(normal, a);
+		return this;
+	}
+	/**
+	* Copies the values of the given plane to this instance.
+	*
+	* @param {Plane} plane - The plane to copy.
+	* @return {Plane} A reference to this plane.
+	*/
+	copy(plane) {
+		this.normal.copy(plane.normal);
+		this.constant = plane.constant;
+		return this;
+	}
+	/**
+	* Normalizes the plane normal and adjusts the constant accordingly.
+	*
+	* @return {Plane} A reference to this plane.
+	*/
+	normalize() {
+		const inverseNormalLength = 1 / this.normal.length();
+		this.normal.multiplyScalar(inverseNormalLength);
+		this.constant *= inverseNormalLength;
+		return this;
+	}
+	/**
+	* Negates both the plane normal and the constant.
+	*
+	* @return {Plane} A reference to this plane.
+	*/
+	negate() {
+		this.constant *= -1;
+		this.normal.negate();
+		return this;
+	}
+	/**
+	* Returns the signed distance from the given point to this plane. The distance is
+	* positive if the point lies on the side of the plane the normal points to.
+	*
+	* @param {Vector3} point - The point to compute the distance for.
+	* @return {number} The signed distance.
+	*/
+	distanceToPoint(point) {
+		return this.normal.dot(point) + this.constant;
+	}
+	/**
+	* Returns the signed distance from the given sphere to this plane.
+	*
+	* @param {Sphere} sphere - The sphere to compute the distance for.
+	* @return {number} The signed distance.
+	*/
+	distanceToSphere(sphere) {
+		return this.distanceToPoint(sphere.center) - sphere.radius;
+	}
+	/**
+	* Projects a the given point onto the plane.
+	*
+	* @param {Vector3} point - The point to project.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The projected point on the plane.
+	*/
+	projectPoint(point, target) {
+		return target.copy(point).addScaledVector(this.normal, -this.distanceToPoint(point));
+	}
+	/**
+	* Returns the intersection point of the passed line and the plane. Returns
+	* `null` if the line does not intersect. Returns the line's starting point if
+	* the line is coplanar with the plane.
+	*
+	* @param {Line3} line - The line to compute the intersection for.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @param {boolean} [clampToLine=true] - Whether to clamp the intersection to the line segment.
+	* @return {?Vector3} The intersection point. Returns `null` if no intersection is detected.
+	*/
+	intersectLine(line, target, clampToLine = true) {
+		const direction = line.delta(_vector1);
+		const denominator = this.normal.dot(direction);
+		if (denominator === 0) {
+			if (this.distanceToPoint(line.start) === 0) return target.copy(line.start);
+			return null;
+		}
+		const t = -(line.start.dot(this.normal) + this.constant) / denominator;
+		if (clampToLine === true && (t < 0 || t > 1)) return null;
+		return target.copy(line.start).addScaledVector(direction, t);
+	}
+	/**
+	* Returns `true` if the given line segment intersects with (passes through) the plane.
+	*
+	* @param {Line3} line - The line to test.
+	* @return {boolean} Whether the given line segment intersects with the plane or not.
+	*/
+	intersectsLine(line) {
+		const startSign = this.distanceToPoint(line.start);
+		const endSign = this.distanceToPoint(line.end);
+		return startSign < 0 && endSign > 0 || endSign < 0 && startSign > 0;
+	}
+	/**
+	* Returns `true` if the given bounding box intersects with the plane.
+	*
+	* @param {Box3} box - The bounding box to test.
+	* @return {boolean} Whether the given bounding box intersects with the plane or not.
+	*/
+	intersectsBox(box) {
+		return box.intersectsPlane(this);
+	}
+	/**
+	* Returns `true` if the given bounding sphere intersects with the plane.
+	*
+	* @param {Sphere} sphere - The bounding sphere to test.
+	* @return {boolean} Whether the given bounding sphere intersects with the plane or not.
+	*/
+	intersectsSphere(sphere) {
+		return sphere.intersectsPlane(this);
+	}
+	/**
+	* Returns a coplanar vector to the plane, by calculating the
+	* projection of the normal at the origin onto the plane.
+	*
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The coplanar point.
+	*/
+	coplanarPoint(target) {
+		return target.copy(this.normal).multiplyScalar(-this.constant);
+	}
+	/**
+	* Apply a 4x4 matrix to the plane. The matrix must be an affine, homogeneous transform.
+	*
+	* The optional normal matrix can be pre-computed like so:
+	* ```js
+	* const optionalNormalMatrix = new THREE.Matrix3().getNormalMatrix( matrix );
+	* ```
+	*
+	* @param {Matrix4} matrix - The transformation matrix.
+	* @param {Matrix3} [optionalNormalMatrix] - A pre-computed normal matrix.
+	* @return {Plane} A reference to this plane.
+	*/
+	applyMatrix4(matrix, optionalNormalMatrix) {
+		const normalMatrix = optionalNormalMatrix || _normalMatrix.getNormalMatrix(matrix);
+		const referencePoint = this.coplanarPoint(_vector1).applyMatrix4(matrix);
+		const normal = this.normal.applyMatrix3(normalMatrix).normalize();
+		this.constant = -referencePoint.dot(normal);
+		return this;
+	}
+	/**
+	* Translates the plane by the distance defined by the given offset vector.
+	* Note that this only affects the plane constant and will not affect the normal vector.
+	*
+	* @param {Vector3} offset - The offset vector.
+	* @return {Plane} A reference to this plane.
+	*/
+	translate(offset) {
+		this.constant -= offset.dot(this.normal);
+		return this;
+	}
+	/**
+	* Returns `true` if this plane is equal with the given one.
+	*
+	* @param {Plane} plane - The plane to test for equality.
+	* @return {boolean} Whether this plane is equal with the given one.
+	*/
+	equals(plane) {
+		return plane.normal.equals(this.normal) && plane.constant === this.constant;
+	}
+	/**
+	* Returns a new plane with copied values from this instance.
+	*
+	* @return {Plane} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Returns a serialized structure of the plane.
+	*
+	* @return {Object} Serialized structure with fields representing the object state.
+	*/
+	toJSON() {
+		return {
+			normal: this.normal.toArray(),
+			constant: this.constant
+		};
+	}
+	/**
+	* Sets the plane properties from the given JSON.
+	*
+	* @param {Object} json - The serialized json to set the plane from.
+	* @return {Plane} A reference to this plane.
+	*/
+	fromJSON(json) {
+		this.normal.fromArray(json.normal);
+		this.constant = json.constant;
+		return this;
+	}
+};
+var _materialId = 0;
+/**
+* Abstract base class for materials.
+*
+* Materials define the appearance of renderable 3D objects.
+*
+* @abstract
+* @augments EventDispatcher
+*/
+var Material = class extends EventDispatcher {
+	/**
+	* Constructs a new material.
+	*/
+	constructor() {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isMaterial = true;
+		/**
+		* The ID of the material.
+		*
+		* @name Material#id
+		* @type {number}
+		* @readonly
+		*/
+		Object.defineProperty(this, "id", { value: _materialId++ });
+		/**
+		* The UUID of the material.
+		*
+		* @type {string}
+		* @readonly
+		*/
+		this.uuid = generateUUID();
+		/**
+		* The name of the material.
+		*
+		* @type {string}
+		*/
+		this.name = "";
+		/**
+		* The type property is used for detecting the object type
+		* in context of serialization/deserialization.
+		*
+		* @type {string}
+		* @readonly
+		*/
+		this.type = "Material";
+		/**
+		* Defines the blending type of the material.
+		*
+		* It must be set to `CustomBlending` if custom blending properties like
+		* {@link Material#blendSrc}, {@link Material#blendDst} or {@link Material#blendEquation}
+		* should have any effect.
+		*
+		* `SubtractiveBlending` and `MultiplyBlending` require {@link Material#premultipliedAlpha}
+		* to be `true`.
+		*
+		* @type {(NoBlending|NormalBlending|AdditiveBlending|SubtractiveBlending|MultiplyBlending|CustomBlending)}
+		* @default NormalBlending
+		*/
+		this.blending = 1;
+		/**
+		* Defines which side of faces will be rendered - front, back or both.
+		*
+		* @type {(FrontSide|BackSide|DoubleSide)}
+		* @default FrontSide
+		*/
+		this.side = 0;
+		/**
+		* If set to `true`, vertex colors should be used.
+		*
+		* The engine supports RGB and RGBA vertex colors depending on whether a three (RGB) or
+		* four (RGBA) component color buffer attribute is used.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.vertexColors = false;
+		/**
+		* Defines how transparent the material is.
+		* A value of `0.0` indicates fully transparent, `1.0` is fully opaque.
+		*
+		* If the {@link Material#transparent} is not set to `true`,
+		* the material will remain fully opaque and this value will only affect its color.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.opacity = 1;
+		/**
+		* Defines whether this material is transparent. This has an effect on
+		* rendering as transparent objects need special treatment and are rendered
+		* after non-transparent objects.
+		*
+		* When set to true, the extent to which the material is transparent is
+		* controlled by {@link Material#opacity}.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.transparent = false;
+		/**
+		* Enables alpha hashed transparency, an alternative to {@link Material#transparent} or
+		* {@link Material#alphaTest}. The material will not be rendered if opacity is lower than
+		* a random threshold. Randomization introduces some grain or noise, but approximates alpha
+		* blending without the associated problems of sorting. Using TAA can reduce the resulting noise.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.alphaHash = false;
+		/**
+		* Defines the blending source factor.
+		*
+		* @type {(ZeroFactor|OneFactor|SrcColorFactor|OneMinusSrcColorFactor|SrcAlphaFactor|OneMinusSrcAlphaFactor|DstAlphaFactor|OneMinusDstAlphaFactor|DstColorFactor|OneMinusDstColorFactor|SrcAlphaSaturateFactor|ConstantColorFactor|OneMinusConstantColorFactor|ConstantAlphaFactor|OneMinusConstantAlphaFactor)}
+		* @default SrcAlphaFactor
+		*/
+		this.blendSrc = 204;
+		/**
+		* Defines the blending destination factor.
+		*
+		* @type {(ZeroFactor|OneFactor|SrcColorFactor|OneMinusSrcColorFactor|SrcAlphaFactor|OneMinusSrcAlphaFactor|DstAlphaFactor|OneMinusDstAlphaFactor|DstColorFactor|OneMinusDstColorFactor|SrcAlphaSaturateFactor|ConstantColorFactor|OneMinusConstantColorFactor|ConstantAlphaFactor|OneMinusConstantAlphaFactor)}
+		* @default OneMinusSrcAlphaFactor
+		*/
+		this.blendDst = 205;
+		/**
+		* Defines the blending equation.
+		*
+		* @type {(AddEquation|SubtractEquation|ReverseSubtractEquation|MinEquation|MaxEquation)}
+		* @default AddEquation
+		*/
+		this.blendEquation = 100;
+		/**
+		* Defines the blending source alpha factor.
+		*
+		* @type {?(ZeroFactor|OneFactor|SrcColorFactor|OneMinusSrcColorFactor|SrcAlphaFactor|OneMinusSrcAlphaFactor|DstAlphaFactor|OneMinusDstAlphaFactor|DstColorFactor|OneMinusDstColorFactor|SrcAlphaSaturateFactor|ConstantColorFactor|OneMinusConstantColorFactor|ConstantAlphaFactor|OneMinusConstantAlphaFactor)}
+		* @default null
+		*/
+		this.blendSrcAlpha = null;
+		/**
+		* Defines the blending destination alpha factor.
+		*
+		* @type {?(ZeroFactor|OneFactor|SrcColorFactor|OneMinusSrcColorFactor|SrcAlphaFactor|OneMinusSrcAlphaFactor|DstAlphaFactor|OneMinusDstAlphaFactor|DstColorFactor|OneMinusDstColorFactor|SrcAlphaSaturateFactor|ConstantColorFactor|OneMinusConstantColorFactor|ConstantAlphaFactor|OneMinusConstantAlphaFactor)}
+		* @default null
+		*/
+		this.blendDstAlpha = null;
+		/**
+		* Defines the blending equation of the alpha channel.
+		*
+		* @type {?(AddEquation|SubtractEquation|ReverseSubtractEquation|MinEquation|MaxEquation)}
+		* @default null
+		*/
+		this.blendEquationAlpha = null;
+		/**
+		* Represents the RGB values of the constant blend color.
+		*
+		* This property has only an effect when using custom blending with `ConstantColor` or `OneMinusConstantColor`.
+		*
+		* @type {Color}
+		* @default (0,0,0)
+		*/
+		this.blendColor = new Color(0, 0, 0);
+		/**
+		* Represents the alpha value of the constant blend color.
+		*
+		* This property has only an effect when using custom blending with `ConstantAlpha` or `OneMinusConstantAlpha`.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.blendAlpha = 0;
+		/**
+		* Defines the depth function.
+		*
+		* @type {(NeverDepth|AlwaysDepth|LessDepth|LessEqualDepth|EqualDepth|GreaterEqualDepth|GreaterDepth|NotEqualDepth)}
+		* @default LessEqualDepth
+		*/
+		this.depthFunc = 3;
+		/**
+		* Whether to have depth test enabled when rendering this material.
+		* With `WebGLRenderer`, disabling the depth test also implicitly disables the depth write.
+		* With the WebGPU backend of `WebGPURenderer`, depth is still written unless
+		* {@link Material#depthWrite} is set to `false`.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.depthTest = true;
+		/**
+		* Whether rendering this material has any effect on the depth buffer.
+		*
+		* When drawing 2D overlays it can be useful to disable the depth writing in
+		* order to layer several things together without creating z-index artifacts.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.depthWrite = true;
+		/**
+		* The bit mask to use when writing to the stencil buffer.
+		*
+		* @type {number}
+		* @default 0xff
+		*/
+		this.stencilWriteMask = 255;
+		/**
+		* The stencil comparison function to use.
+		*
+		* @type {NeverStencilFunc|LessStencilFunc|EqualStencilFunc|LessEqualStencilFunc|GreaterStencilFunc|NotEqualStencilFunc|GreaterEqualStencilFunc|AlwaysStencilFunc}
+		* @default AlwaysStencilFunc
+		*/
+		this.stencilFunc = 519;
+		/**
+		* The value to use when performing stencil comparisons or stencil operations.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.stencilRef = 0;
+		/**
+		* The bit mask to use when comparing against the stencil buffer.
+		*
+		* @type {number}
+		* @default 0xff
+		*/
+		this.stencilFuncMask = 255;
+		/**
+		* Which stencil operation to perform when the comparison function returns `false`.
+		*
+		* @type {ZeroStencilOp|KeepStencilOp|ReplaceStencilOp|IncrementStencilOp|DecrementStencilOp|IncrementWrapStencilOp|DecrementWrapStencilOp|InvertStencilOp}
+		* @default KeepStencilOp
+		*/
+		this.stencilFail = KeepStencilOp;
+		/**
+		* Which stencil operation to perform when the comparison function returns
+		* `true` but the depth test fails.
+		*
+		* @type {ZeroStencilOp|KeepStencilOp|ReplaceStencilOp|IncrementStencilOp|DecrementStencilOp|IncrementWrapStencilOp|DecrementWrapStencilOp|InvertStencilOp}
+		* @default KeepStencilOp
+		*/
+		this.stencilZFail = KeepStencilOp;
+		/**
+		* Which stencil operation to perform when the comparison function returns
+		* `true` and the depth test passes.
+		*
+		* @type {ZeroStencilOp|KeepStencilOp|ReplaceStencilOp|IncrementStencilOp|DecrementStencilOp|IncrementWrapStencilOp|DecrementWrapStencilOp|InvertStencilOp}
+		* @default KeepStencilOp
+		*/
+		this.stencilZPass = KeepStencilOp;
+		/**
+		* Whether stencil operations are performed against the stencil buffer. In
+		* order to perform writes or comparisons against the stencil buffer this
+		* value must be `true`.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.stencilWrite = false;
+		/**
+		* User-defined clipping planes specified as THREE.Plane objects in world
+		* space. These planes apply to the objects this material is attached to.
+		* Points in space whose signed distance to the plane is negative are clipped
+		* (not rendered). This requires {@link WebGLRenderer#localClippingEnabled} to
+		* be `true`.
+		*
+		* Only supported with `WebGLRenderer`. With `WebGPURenderer`, use {@link ClippingGroup}.
+		*
+		* @type {?Array<Plane>}
+		* @default null
+		*/
+		this.clippingPlanes = null;
+		/**
+		* Changes the behavior of clipping planes so that only their intersection is
+		* clipped, rather than their union. Only supported with `WebGLRenderer`.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.clipIntersection = false;
+		/**
+		* Defines whether to clip shadows according to the clipping planes specified
+		* on this material. Only supported with `WebGLRenderer`.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.clipShadows = false;
+		/**
+		* Defines which side of faces cast shadows. If `null`, the side casting shadows
+		* is determined as follows:
+		*
+		* - When {@link Material#side} is set to `FrontSide`, the back side cast shadows.
+		* - When {@link Material#side} is set to `BackSide`, the front side cast shadows.
+		* - When {@link Material#side} is set to `DoubleSide`, both sides cast shadows.
+		*
+		* With `VSMShadowMap`, the side casting shadows matches {@link Material#side} instead.
+		*
+		* @type {?(FrontSide|BackSide|DoubleSide)}
+		* @default null
+		*/
+		this.shadowSide = null;
+		/**
+		* Whether to render the material's color.
+		*
+		* This can be used in conjunction with {@link Object3D#renderOrder} to create invisible
+		* objects that occlude other objects.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.colorWrite = true;
+		/**
+		* Override the renderer's default precision for this material.
+		*
+		* @type {?('highp'|'mediump'|'lowp')}
+		* @default null
+		*/
+		this.precision = null;
+		/**
+		* Whether to use polygon offset or not. When enabled, each fragment's depth value will
+		* be offset after it is interpolated from the depth values of the appropriate vertices.
+		* The offset is added before the depth test is performed and before the value is written
+		* into the depth buffer.
+		*
+		* Can be useful for rendering hidden-line images, for applying decals to surfaces, and for
+		* rendering solids with highlighted edges.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.polygonOffset = false;
+		/**
+		* Specifies a scale factor that is used to create a variable depth offset for each polygon.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.polygonOffsetFactor = 0;
+		/**
+		* Is multiplied by an implementation-specific value to create a constant depth offset.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.polygonOffsetUnits = 0;
+		/**
+		* Whether to apply dithering to the color to remove the appearance of banding.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.dithering = false;
+		/**
+		* Whether alpha to coverage should be enabled or not. Can only be used with MSAA-enabled contexts
+		* (meaning when the renderer was created with *antialias* parameter set to `true`). Enabling this
+		* will smooth aliasing on clip plane edges and alphaTest-clipped edges.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.alphaToCoverage = false;
+		/**
+		* Whether to premultiply the alpha (transparency) value.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.premultipliedAlpha = false;
+		/**
+		* Whether double-sided, transparent objects should be rendered with a single pass or not.
+		*
+		* The engine renders double-sided, transparent objects with two draw calls (back faces first,
+		* then front faces) to mitigate transparency artifacts. There are scenarios however where this
+		* approach produces no quality gains but still doubles draw calls e.g. when rendering flat
+		* vegetation like grass sprites. In these cases, set the `forceSinglePass` flag to `true` to
+		* disable the two pass rendering to avoid performance issues.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.forceSinglePass = false;
+		/**
+		* Whether it's possible to override the material with {@link Scene#overrideMaterial} or not.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.allowOverride = true;
+		/**
+		* Defines whether 3D objects using this material are visible.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.visible = true;
+		/**
+		* Defines whether this material is tone mapped according to the renderer's tone mapping setting.
+		*
+		* It is ignored when rendering to a render target or using post processing or when using
+		* `WebGPURenderer`. In all these cases, all materials are honored by tone mapping.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.toneMapped = true;
+		/**
+		* An object that can be used to store custom data about the Material. It
+		* should not hold references to functions as these will not be cloned.
+		*
+		* @type {Object}
+		*/
+		this.userData = {};
+		/**
+		* This starts at `0` and counts how many times {@link Material#needsUpdate} is set to `true`.
+		*
+		* @type {number}
+		* @readonly
+		* @default 0
+		*/
+		this.version = 0;
+		this._alphaTest = 0;
+	}
+	/**
+	* Sets the alpha value to be used when running an alpha test. The material
+	* will not be rendered if the opacity is lower than this value.
+	*
+	* @type {number}
+	* @default 0
+	*/
+	get alphaTest() {
+		return this._alphaTest;
+	}
+	set alphaTest(value) {
+		if (this._alphaTest > 0 !== value > 0) this.version++;
+		this._alphaTest = value;
+	}
+	/**
+	* An optional callback that is executed immediately before the material is used to render a 3D object.
+	*
+	* This method can only be used when rendering with {@link WebGLRenderer}.
+	*
+	* @param {WebGLRenderer} renderer - The renderer.
+	* @param {Scene} scene - The scene.
+	* @param {Camera} camera - The camera that is used to render the scene.
+	* @param {BufferGeometry} geometry - The 3D object's geometry.
+	* @param {Object3D} object - The 3D object.
+	* @param {Object} group - The geometry group data.
+	*/
+	onBeforeRender() {}
+	/**
+	* An optional callback that is executed immediately before the shader
+	* program is compiled. This function is called with the shader source code
+	* as a parameter. Useful for the modification of built-in materials.
+	*
+	* This method can only be used when rendering with {@link WebGLRenderer}. The
+	* recommended approach when customizing materials is to use `WebGPURenderer` with the new
+	* Node Material system and [TSL](https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language).
+	*
+	* @param {{vertexShader:string,fragmentShader:string,uniforms:Object}} shaderobject - The object holds the uniforms and the vertex and fragment shader source.
+	* @param {WebGLRenderer} renderer - A reference to the renderer.
+	*/
+	onBeforeCompile() {}
+	/**
+	* In case {@link Material#onBeforeCompile} is used, this callback can be used to identify
+	* values of settings used in `onBeforeCompile()`, so three.js can reuse a cached
+	* shader or recompile the shader for this material as needed.
+	*
+	* This method can only be used when rendering with {@link WebGLRenderer}.
+	*
+	* @return {string} The custom program cache key.
+	*/
+	customProgramCacheKey() {
+		return this.onBeforeCompile.toString();
+	}
+	/**
+	* This method can be used to set default values from parameter objects.
+	* It is a generic implementation so it can be used with different types
+	* of materials.
+	*
+	* @param {Object} [values] - The material values to set.
+	*/
+	setValues(values) {
+		if (values === void 0) return;
+		for (const key in values) {
+			const newValue = values[key];
+			if (newValue === void 0) {
+				warn(`Material: parameter '${key}' has value of undefined.`);
+				continue;
+			}
+			const currentValue = this[key];
+			if (currentValue === void 0) {
+				warn(`Material: '${key}' is not a property of THREE.${this.type}.`);
+				continue;
+			}
+			if (currentValue && currentValue.isColor) currentValue.set(newValue);
+			else if (currentValue && currentValue.isVector2 && newValue && newValue.isVector2 || currentValue && currentValue.isEuler && newValue && newValue.isEuler || currentValue && currentValue.isVector3 && newValue && newValue.isVector3) currentValue.copy(newValue);
+			else this[key] = newValue;
+		}
+	}
+	/**
+	* Serializes the material into JSON.
+	*
+	* @param {?(Object|string)} meta - An optional value holding meta information about the serialization.
+	* @return {Object} A JSON object representing the serialized material.
+	* @see {@link ObjectLoader#parse}
+	*/
+	toJSON(meta) {
+		const isRootObject = meta === void 0 || typeof meta === "string";
+		if (isRootObject) meta = {
+			textures: {},
+			images: {}
+		};
+		const data = { metadata: {
+			version: 4.7,
+			type: "Material",
+			generator: "Material.toJSON"
+		} };
+		data.uuid = this.uuid;
+		data.type = this.type;
+		data.blending = this.blending;
+		data.side = this.side;
+		data.shadowSide = this.shadowSide;
+		data.vertexColors = this.vertexColors;
+		data.opacity = this.opacity;
+		data.transparent = this.transparent;
+		data.blendSrc = this.blendSrc;
+		data.blendDst = this.blendDst;
+		data.blendEquation = this.blendEquation;
+		data.blendSrcAlpha = this.blendSrcAlpha;
+		data.blendDstAlpha = this.blendDstAlpha;
+		data.blendEquationAlpha = this.blendEquationAlpha;
+		data.blendColor = this.blendColor.getHex();
+		data.blendAlpha = this.blendAlpha;
+		data.depthFunc = this.depthFunc;
+		data.depthTest = this.depthTest;
+		data.depthWrite = this.depthWrite;
+		data.colorWrite = this.colorWrite;
+		data.clipIntersection = this.clipIntersection;
+		data.clipShadows = this.clipShadows;
+		data.stencilWriteMask = this.stencilWriteMask;
+		data.stencilFunc = this.stencilFunc;
+		data.stencilRef = this.stencilRef;
+		data.stencilFuncMask = this.stencilFuncMask;
+		data.stencilFail = this.stencilFail;
+		data.stencilZFail = this.stencilZFail;
+		data.stencilZPass = this.stencilZPass;
+		data.stencilWrite = this.stencilWrite;
+		data.polygonOffset = this.polygonOffset;
+		data.polygonOffsetFactor = this.polygonOffsetFactor;
+		data.polygonOffsetUnits = this.polygonOffsetUnits;
+		data.dithering = this.dithering;
+		data.alphaTest = this.alphaTest;
+		data.alphaHash = this.alphaHash;
+		data.alphaToCoverage = this.alphaToCoverage;
+		data.premultipliedAlpha = this.premultipliedAlpha;
+		data.forceSinglePass = this.forceSinglePass;
+		data.allowOverride = this.allowOverride;
+		data.visible = this.visible;
+		data.toneMapped = this.toneMapped;
+		data.name = this.name;
+		if (this.color && this.color.isColor) data.color = this.color.getHex();
+		if (this.roughness !== void 0) data.roughness = this.roughness;
+		if (this.metalness !== void 0) data.metalness = this.metalness;
+		if (this.sheen !== void 0) data.sheen = this.sheen;
+		if (this.sheenColor && this.sheenColor.isColor) data.sheenColor = this.sheenColor.getHex();
+		if (this.sheenRoughness !== void 0) data.sheenRoughness = this.sheenRoughness;
+		if (this.emissive && this.emissive.isColor) data.emissive = this.emissive.getHex();
+		if (this.emissiveIntensity !== void 0) data.emissiveIntensity = this.emissiveIntensity;
+		if (this.specular && this.specular.isColor) data.specular = this.specular.getHex();
+		if (this.specularIntensity !== void 0) data.specularIntensity = this.specularIntensity;
+		if (this.specularColor && this.specularColor.isColor) data.specularColor = this.specularColor.getHex();
+		if (this.shininess !== void 0) data.shininess = this.shininess;
+		if (this.clearcoat !== void 0) data.clearcoat = this.clearcoat;
+		if (this.clearcoatRoughness !== void 0) data.clearcoatRoughness = this.clearcoatRoughness;
+		if (this.diffuseRoughness !== void 0) data.diffuseRoughness = this.diffuseRoughness;
+		if (this.diffuseRoughnessMap && this.diffuseRoughnessMap.isTexture) data.diffuseRoughnessMap = this.diffuseRoughnessMap.toJSON(meta).uuid;
+		if (this.clearcoatMap && this.clearcoatMap.isTexture) data.clearcoatMap = this.clearcoatMap.toJSON(meta).uuid;
+		if (this.clearcoatRoughnessMap && this.clearcoatRoughnessMap.isTexture) data.clearcoatRoughnessMap = this.clearcoatRoughnessMap.toJSON(meta).uuid;
+		if (this.clearcoatNormalMap && this.clearcoatNormalMap.isTexture) {
+			data.clearcoatNormalMap = this.clearcoatNormalMap.toJSON(meta).uuid;
+			data.clearcoatNormalScale = this.clearcoatNormalScale.toArray();
+		}
+		if (this.sheenColorMap && this.sheenColorMap.isTexture) data.sheenColorMap = this.sheenColorMap.toJSON(meta).uuid;
+		if (this.sheenRoughnessMap && this.sheenRoughnessMap.isTexture) data.sheenRoughnessMap = this.sheenRoughnessMap.toJSON(meta).uuid;
+		if (this.dispersion !== void 0) data.dispersion = this.dispersion;
+		if (this.retroreflectivity !== void 0) data.retroreflectivity = this.retroreflectivity;
+		if (this.iridescence !== void 0) data.iridescence = this.iridescence;
+		if (this.iridescenceIOR !== void 0) data.iridescenceIOR = this.iridescenceIOR;
+		if (this.iridescenceThicknessMinimum !== void 0) data.iridescenceThicknessMinimum = this.iridescenceThicknessMinimum;
+		if (this.iridescenceThicknessMaximum !== void 0) data.iridescenceThicknessMaximum = this.iridescenceThicknessMaximum;
+		if (this.iridescenceMap && this.iridescenceMap.isTexture) data.iridescenceMap = this.iridescenceMap.toJSON(meta).uuid;
+		if (this.iridescenceThicknessMap && this.iridescenceThicknessMap.isTexture) data.iridescenceThicknessMap = this.iridescenceThicknessMap.toJSON(meta).uuid;
+		if (this.anisotropy !== void 0) data.anisotropy = this.anisotropy;
+		if (this.anisotropyRotation !== void 0) data.anisotropyRotation = this.anisotropyRotation;
+		if (this.anisotropyMap && this.anisotropyMap.isTexture) data.anisotropyMap = this.anisotropyMap.toJSON(meta).uuid;
+		if (this.map && this.map.isTexture) data.map = this.map.toJSON(meta).uuid;
+		if (this.matcap && this.matcap.isTexture) data.matcap = this.matcap.toJSON(meta).uuid;
+		if (this.alphaMap && this.alphaMap.isTexture) data.alphaMap = this.alphaMap.toJSON(meta).uuid;
+		if (this.lightMap && this.lightMap.isTexture) {
+			data.lightMap = this.lightMap.toJSON(meta).uuid;
+			data.lightMapIntensity = this.lightMapIntensity;
+		}
+		if (this.aoMap && this.aoMap.isTexture) {
+			data.aoMap = this.aoMap.toJSON(meta).uuid;
+			data.aoMapIntensity = this.aoMapIntensity;
+		}
+		if (this.bumpMap && this.bumpMap.isTexture) {
+			data.bumpMap = this.bumpMap.toJSON(meta).uuid;
+			data.bumpScale = this.bumpScale;
+		}
+		if (this.normalMap && this.normalMap.isTexture) {
+			data.normalMap = this.normalMap.toJSON(meta).uuid;
+			data.normalMapType = this.normalMapType;
+			data.normalScale = this.normalScale.toArray();
+		}
+		if (this.displacementMap && this.displacementMap.isTexture) {
+			data.displacementMap = this.displacementMap.toJSON(meta).uuid;
+			data.displacementScale = this.displacementScale;
+			data.displacementBias = this.displacementBias;
+		}
+		if (this.roughnessMap && this.roughnessMap.isTexture) data.roughnessMap = this.roughnessMap.toJSON(meta).uuid;
+		if (this.metalnessMap && this.metalnessMap.isTexture) data.metalnessMap = this.metalnessMap.toJSON(meta).uuid;
+		if (this.emissiveMap && this.emissiveMap.isTexture) data.emissiveMap = this.emissiveMap.toJSON(meta).uuid;
+		if (this.specularMap && this.specularMap.isTexture) data.specularMap = this.specularMap.toJSON(meta).uuid;
+		if (this.specularIntensityMap && this.specularIntensityMap.isTexture) data.specularIntensityMap = this.specularIntensityMap.toJSON(meta).uuid;
+		if (this.specularColorMap && this.specularColorMap.isTexture) data.specularColorMap = this.specularColorMap.toJSON(meta).uuid;
+		if (this.envMap && this.envMap.isTexture) {
+			data.envMap = this.envMap.toJSON(meta).uuid;
+			if (this.combine !== void 0) data.combine = this.combine;
+		}
+		if (this.envMapRotation !== void 0) data.envMapRotation = this.envMapRotation.toArray();
+		if (this.envMapIntensity !== void 0) data.envMapIntensity = this.envMapIntensity;
+		if (this.reflectivity !== void 0) data.reflectivity = this.reflectivity;
+		if (this.refractionRatio !== void 0) data.refractionRatio = this.refractionRatio;
+		if (this.gradientMap && this.gradientMap.isTexture) data.gradientMap = this.gradientMap.toJSON(meta).uuid;
+		if (this.transmission !== void 0) data.transmission = this.transmission;
+		if (this.transmissionMap && this.transmissionMap.isTexture) data.transmissionMap = this.transmissionMap.toJSON(meta).uuid;
+		if (this.thickness !== void 0) data.thickness = this.thickness;
+		if (this.thicknessMap && this.thicknessMap.isTexture) data.thicknessMap = this.thicknessMap.toJSON(meta).uuid;
+		if (this.attenuationDistance !== void 0) data.attenuationDistance = this.attenuationDistance;
+		if (this.attenuationColor !== void 0) data.attenuationColor = this.attenuationColor.getHex();
+		if (this.size !== void 0) data.size = this.size;
+		if (this.sizeAttenuation !== void 0) data.sizeAttenuation = this.sizeAttenuation;
+		if (Array.isArray(this.clippingPlanes) && this.clippingPlanes.length > 0) data.clippingPlanes = this.clippingPlanes.map((plane) => plane.toJSON());
+		if (this.rotation !== void 0) data.rotation = this.rotation;
+		if (this.depthPacking !== void 0) data.depthPacking = this.depthPacking;
+		if (this.linewidth !== void 0) data.linewidth = this.linewidth;
+		if (this.linecap !== void 0) data.linecap = this.linecap;
+		if (this.linejoin !== void 0) data.linejoin = this.linejoin;
+		if (this.dashSize !== void 0) data.dashSize = this.dashSize;
+		if (this.gapSize !== void 0) data.gapSize = this.gapSize;
+		if (this.scale !== void 0) data.scale = this.scale;
+		if (this.wireframe !== void 0) data.wireframe = this.wireframe;
+		if (this.wireframeLinewidth !== void 0) data.wireframeLinewidth = this.wireframeLinewidth;
+		if (this.wireframeLinecap !== void 0) data.wireframeLinecap = this.wireframeLinecap;
+		if (this.wireframeLinejoin !== void 0) data.wireframeLinejoin = this.wireframeLinejoin;
+		if (this.flatShading !== void 0) data.flatShading = this.flatShading;
+		if (this.fog !== void 0) data.fog = this.fog;
+		if (Object.keys(this.userData).length > 0) data.userData = this.userData;
+		function extractFromCache(cache) {
+			const values = [];
+			for (const key in cache) {
+				const data = cache[key];
+				delete data.metadata;
+				values.push(data);
+			}
+			return values;
+		}
+		if (isRootObject) {
+			const textures = extractFromCache(meta.textures);
+			const images = extractFromCache(meta.images);
+			if (textures.length > 0) data.textures = textures;
+			if (images.length > 0) data.images = images;
+		}
+		return data;
+	}
+	/**
+	* Deserializes the material from the given JSON.
+	*
+	* @param {Object} json - The JSON holding the serialized material.
+	* @param {Object<string,Texture>} textures - A dictionary holding textures referenced by the material.
+	* @return {Material} A reference to this material.
+	*/
+	fromJSON(json, textures) {
+		if (json.uuid !== void 0) this.uuid = json.uuid;
+		if (json.name !== void 0) this.name = json.name;
+		if (json.color !== void 0 && this.color !== void 0) this.color.setHex(json.color);
+		if (json.roughness !== void 0) this.roughness = json.roughness;
+		if (json.metalness !== void 0) this.metalness = json.metalness;
+		if (json.sheen !== void 0) this.sheen = json.sheen;
+		if (json.sheenColor !== void 0) this.sheenColor = new Color().setHex(json.sheenColor);
+		if (json.sheenRoughness !== void 0) this.sheenRoughness = json.sheenRoughness;
+		if (json.emissive !== void 0 && this.emissive !== void 0) this.emissive.setHex(json.emissive);
+		if (json.specular !== void 0 && this.specular !== void 0) this.specular.setHex(json.specular);
+		if (json.specularIntensity !== void 0) this.specularIntensity = json.specularIntensity;
+		if (json.specularColor !== void 0 && this.specularColor !== void 0) this.specularColor.setHex(json.specularColor);
+		if (json.shininess !== void 0) this.shininess = json.shininess;
+		if (json.clearcoat !== void 0) this.clearcoat = json.clearcoat;
+		if (json.clearcoatRoughness !== void 0) this.clearcoatRoughness = json.clearcoatRoughness;
+		if (json.diffuseRoughness !== void 0) this.diffuseRoughness = json.diffuseRoughness;
+		if (json.dispersion !== void 0) this.dispersion = json.dispersion;
+		if (json.retroreflectivity !== void 0) this.retroreflectivity = json.retroreflectivity;
+		if (json.iridescence !== void 0) this.iridescence = json.iridescence;
+		if (json.iridescenceIOR !== void 0) this.iridescenceIOR = json.iridescenceIOR;
+		if (json.iridescenceThicknessMinimum !== void 0) this.iridescenceThicknessMinimum = json.iridescenceThicknessMinimum;
+		if (json.iridescenceThicknessMaximum !== void 0) this.iridescenceThicknessMaximum = json.iridescenceThicknessMaximum;
+		if (json.iridescenceThicknessRange !== void 0) {
+			this.iridescenceThicknessMinimum = json.iridescenceThicknessRange[0];
+			this.iridescenceThicknessMaximum = json.iridescenceThicknessRange[1];
+		}
+		if (json.transmission !== void 0) this.transmission = json.transmission;
+		if (json.thickness !== void 0) this.thickness = json.thickness;
+		if (json.attenuationDistance !== void 0) this.attenuationDistance = json.attenuationDistance === null ? 1e400 : json.attenuationDistance;
+		if (json.attenuationColor !== void 0 && this.attenuationColor !== void 0) this.attenuationColor.setHex(json.attenuationColor);
+		if (json.anisotropy !== void 0) this.anisotropy = json.anisotropy;
+		if (json.anisotropyRotation !== void 0) this.anisotropyRotation = json.anisotropyRotation;
+		if (json.fog !== void 0) this.fog = json.fog;
+		if (json.flatShading !== void 0) this.flatShading = json.flatShading;
+		if (json.blending !== void 0) this.blending = json.blending;
+		if (json.combine !== void 0) this.combine = json.combine;
+		if (json.side !== void 0) this.side = json.side;
+		if (json.shadowSide !== void 0) this.shadowSide = json.shadowSide;
+		if (json.opacity !== void 0) this.opacity = json.opacity;
+		if (json.transparent !== void 0) this.transparent = json.transparent;
+		if (json.alphaTest !== void 0) this.alphaTest = json.alphaTest;
+		if (json.alphaHash !== void 0) this.alphaHash = json.alphaHash;
+		if (json.depthFunc !== void 0) this.depthFunc = json.depthFunc;
+		if (json.depthTest !== void 0) this.depthTest = json.depthTest;
+		if (json.depthWrite !== void 0) this.depthWrite = json.depthWrite;
+		if (json.colorWrite !== void 0) this.colorWrite = json.colorWrite;
+		if (json.clippingPlanes !== void 0) this.clippingPlanes = json.clippingPlanes.map((plane) => new Plane().fromJSON(plane));
+		if (json.clipIntersection !== void 0) this.clipIntersection = json.clipIntersection;
+		if (json.clipShadows !== void 0) this.clipShadows = json.clipShadows;
+		if (json.depthPacking !== void 0) this.depthPacking = json.depthPacking;
+		if (json.blendSrc !== void 0) this.blendSrc = json.blendSrc;
+		if (json.blendDst !== void 0) this.blendDst = json.blendDst;
+		if (json.blendEquation !== void 0) this.blendEquation = json.blendEquation;
+		if (json.blendSrcAlpha !== void 0) this.blendSrcAlpha = json.blendSrcAlpha;
+		if (json.blendDstAlpha !== void 0) this.blendDstAlpha = json.blendDstAlpha;
+		if (json.blendEquationAlpha !== void 0) this.blendEquationAlpha = json.blendEquationAlpha;
+		if (json.blendColor !== void 0 && this.blendColor !== void 0) this.blendColor.setHex(json.blendColor);
+		if (json.blendAlpha !== void 0) this.blendAlpha = json.blendAlpha;
+		if (json.stencilWriteMask !== void 0) this.stencilWriteMask = json.stencilWriteMask;
+		if (json.stencilFunc !== void 0) this.stencilFunc = json.stencilFunc;
+		if (json.stencilRef !== void 0) this.stencilRef = json.stencilRef;
+		if (json.stencilFuncMask !== void 0) this.stencilFuncMask = json.stencilFuncMask;
+		if (json.stencilFail !== void 0) this.stencilFail = json.stencilFail;
+		if (json.stencilZFail !== void 0) this.stencilZFail = json.stencilZFail;
+		if (json.stencilZPass !== void 0) this.stencilZPass = json.stencilZPass;
+		if (json.stencilWrite !== void 0) this.stencilWrite = json.stencilWrite;
+		if (json.wireframe !== void 0) this.wireframe = json.wireframe;
+		if (json.wireframeLinewidth !== void 0) this.wireframeLinewidth = json.wireframeLinewidth;
+		if (json.wireframeLinecap !== void 0) this.wireframeLinecap = json.wireframeLinecap;
+		if (json.wireframeLinejoin !== void 0) this.wireframeLinejoin = json.wireframeLinejoin;
+		if (json.rotation !== void 0) this.rotation = json.rotation;
+		if (json.linewidth !== void 0) this.linewidth = json.linewidth;
+		if (json.linecap !== void 0) this.linecap = json.linecap;
+		if (json.linejoin !== void 0) this.linejoin = json.linejoin;
+		if (json.dashSize !== void 0) this.dashSize = json.dashSize;
+		if (json.gapSize !== void 0) this.gapSize = json.gapSize;
+		if (json.scale !== void 0) this.scale = json.scale;
+		if (json.polygonOffset !== void 0) this.polygonOffset = json.polygonOffset;
+		if (json.polygonOffsetFactor !== void 0) this.polygonOffsetFactor = json.polygonOffsetFactor;
+		if (json.polygonOffsetUnits !== void 0) this.polygonOffsetUnits = json.polygonOffsetUnits;
+		if (json.dithering !== void 0) this.dithering = json.dithering;
+		if (json.alphaToCoverage !== void 0) this.alphaToCoverage = json.alphaToCoverage;
+		if (json.premultipliedAlpha !== void 0) this.premultipliedAlpha = json.premultipliedAlpha;
+		if (json.forceSinglePass !== void 0) this.forceSinglePass = json.forceSinglePass;
+		if (json.allowOverride !== void 0) this.allowOverride = json.allowOverride;
+		if (json.visible !== void 0) this.visible = json.visible;
+		if (json.toneMapped !== void 0) this.toneMapped = json.toneMapped;
+		if (json.userData !== void 0) this.userData = json.userData;
+		if (json.vertexColors !== void 0) {
+			if (typeof json.vertexColors === "number") this.vertexColors = json.vertexColors > 0;
+			else this.vertexColors = json.vertexColors;
+		}
+		if (json.size !== void 0) this.size = json.size;
+		if (json.sizeAttenuation !== void 0) this.sizeAttenuation = json.sizeAttenuation;
+		if (json.map !== void 0) this.map = textures[json.map] || null;
+		if (json.matcap !== void 0) this.matcap = textures[json.matcap] || null;
+		if (json.alphaMap !== void 0) this.alphaMap = textures[json.alphaMap] || null;
+		if (json.bumpMap !== void 0) this.bumpMap = textures[json.bumpMap] || null;
+		if (json.bumpScale !== void 0) this.bumpScale = json.bumpScale;
+		if (json.normalMap !== void 0) this.normalMap = textures[json.normalMap] || null;
+		if (json.normalMapType !== void 0) this.normalMapType = json.normalMapType;
+		if (json.normalScale !== void 0) {
+			let normalScale = json.normalScale;
+			if (Array.isArray(normalScale) === false) normalScale = [normalScale, normalScale];
+			this.normalScale = new Vector2().fromArray(normalScale);
+		}
+		if (json.displacementMap !== void 0) this.displacementMap = textures[json.displacementMap] || null;
+		if (json.displacementScale !== void 0) this.displacementScale = json.displacementScale;
+		if (json.displacementBias !== void 0) this.displacementBias = json.displacementBias;
+		if (json.roughnessMap !== void 0) this.roughnessMap = textures[json.roughnessMap] || null;
+		if (json.metalnessMap !== void 0) this.metalnessMap = textures[json.metalnessMap] || null;
+		if (json.emissiveMap !== void 0) this.emissiveMap = textures[json.emissiveMap] || null;
+		if (json.emissiveIntensity !== void 0) this.emissiveIntensity = json.emissiveIntensity;
+		if (json.specularMap !== void 0) this.specularMap = textures[json.specularMap] || null;
+		if (json.specularIntensityMap !== void 0) this.specularIntensityMap = textures[json.specularIntensityMap] || null;
+		if (json.specularColorMap !== void 0) this.specularColorMap = textures[json.specularColorMap] || null;
+		if (json.envMap !== void 0) this.envMap = textures[json.envMap] || null;
+		if (json.envMapRotation !== void 0) this.envMapRotation.fromArray(json.envMapRotation);
+		if (json.envMapIntensity !== void 0) this.envMapIntensity = json.envMapIntensity;
+		if (json.reflectivity !== void 0) this.reflectivity = json.reflectivity;
+		if (json.refractionRatio !== void 0) this.refractionRatio = json.refractionRatio;
+		if (json.lightMap !== void 0) this.lightMap = textures[json.lightMap] || null;
+		if (json.lightMapIntensity !== void 0) this.lightMapIntensity = json.lightMapIntensity;
+		if (json.aoMap !== void 0) this.aoMap = textures[json.aoMap] || null;
+		if (json.aoMapIntensity !== void 0) this.aoMapIntensity = json.aoMapIntensity;
+		if (json.gradientMap !== void 0) this.gradientMap = textures[json.gradientMap] || null;
+		if (json.clearcoatMap !== void 0) this.clearcoatMap = textures[json.clearcoatMap] || null;
+		if (json.clearcoatRoughnessMap !== void 0) this.clearcoatRoughnessMap = textures[json.clearcoatRoughnessMap] || null;
+		if (json.clearcoatNormalMap !== void 0) this.clearcoatNormalMap = textures[json.clearcoatNormalMap] || null;
+		if (json.clearcoatNormalScale !== void 0) this.clearcoatNormalScale = new Vector2().fromArray(json.clearcoatNormalScale);
+		if (json.diffuseRoughnessMap !== void 0) this.diffuseRoughnessMap = textures[json.diffuseRoughnessMap] || null;
+		if (json.iridescenceMap !== void 0) this.iridescenceMap = textures[json.iridescenceMap] || null;
+		if (json.iridescenceThicknessMap !== void 0) this.iridescenceThicknessMap = textures[json.iridescenceThicknessMap] || null;
+		if (json.transmissionMap !== void 0) this.transmissionMap = textures[json.transmissionMap] || null;
+		if (json.thicknessMap !== void 0) this.thicknessMap = textures[json.thicknessMap] || null;
+		if (json.anisotropyMap !== void 0) this.anisotropyMap = textures[json.anisotropyMap] || null;
+		if (json.sheenColorMap !== void 0) this.sheenColorMap = textures[json.sheenColorMap] || null;
+		if (json.sheenRoughnessMap !== void 0) this.sheenRoughnessMap = textures[json.sheenRoughnessMap] || null;
+		return this;
+	}
+	/**
+	* Returns a new material with copied values from this instance.
+	*
+	* @return {Material} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+	/**
+	* Copies the values of the given material to this instance.
+	*
+	* @param {Material} source - The material to copy.
+	* @return {Material} A reference to this instance.
+	*/
+	copy(source) {
+		this.name = source.name;
+		this.blending = source.blending;
+		this.side = source.side;
+		this.vertexColors = source.vertexColors;
+		this.opacity = source.opacity;
+		this.transparent = source.transparent;
+		this.blendSrc = source.blendSrc;
+		this.blendDst = source.blendDst;
+		this.blendEquation = source.blendEquation;
+		this.blendSrcAlpha = source.blendSrcAlpha;
+		this.blendDstAlpha = source.blendDstAlpha;
+		this.blendEquationAlpha = source.blendEquationAlpha;
+		this.blendColor.copy(source.blendColor);
+		this.blendAlpha = source.blendAlpha;
+		this.depthFunc = source.depthFunc;
+		this.depthTest = source.depthTest;
+		this.depthWrite = source.depthWrite;
+		this.stencilWriteMask = source.stencilWriteMask;
+		this.stencilFunc = source.stencilFunc;
+		this.stencilRef = source.stencilRef;
+		this.stencilFuncMask = source.stencilFuncMask;
+		this.stencilFail = source.stencilFail;
+		this.stencilZFail = source.stencilZFail;
+		this.stencilZPass = source.stencilZPass;
+		this.stencilWrite = source.stencilWrite;
+		const srcPlanes = source.clippingPlanes;
+		let dstPlanes = null;
+		if (srcPlanes !== null) {
+			const n = srcPlanes.length;
+			dstPlanes = new Array(n);
+			for (let i = 0; i !== n; ++i) dstPlanes[i] = srcPlanes[i].clone();
+		}
+		this.clippingPlanes = dstPlanes;
+		this.clipIntersection = source.clipIntersection;
+		this.clipShadows = source.clipShadows;
+		this.shadowSide = source.shadowSide;
+		this.colorWrite = source.colorWrite;
+		this.precision = source.precision;
+		this.polygonOffset = source.polygonOffset;
+		this.polygonOffsetFactor = source.polygonOffsetFactor;
+		this.polygonOffsetUnits = source.polygonOffsetUnits;
+		this.dithering = source.dithering;
+		this.alphaTest = source.alphaTest;
+		this.alphaHash = source.alphaHash;
+		this.alphaToCoverage = source.alphaToCoverage;
+		this.premultipliedAlpha = source.premultipliedAlpha;
+		this.forceSinglePass = source.forceSinglePass;
+		this.allowOverride = source.allowOverride;
+		this.visible = source.visible;
+		this.toneMapped = source.toneMapped;
+		this.userData = JSON.parse(JSON.stringify(source.userData));
+		return this;
+	}
+	/**
+	* Frees the GPU-related resources allocated by this instance. Call this
+	* method whenever this instance is no longer used in your app.
+	*
+	* @fires Material#dispose
+	*/
+	dispose() {
+		/**
+		* Fires when the material has been disposed of.
+		*
+		* @event Material#dispose
+		* @type {Object}
+		*/
+		this.dispatchEvent({ type: "dispose" });
+	}
+	/**
+	* Setting this property to `true` indicates the engine the material
+	* needs to be recompiled.
+	*
+	* @type {boolean}
+	* @default false
+	* @param {boolean} value
+	*/
+	set needsUpdate(value) {
+		if (value === true) this.version++;
+	}
+};
+var _vector$7 = /*@__PURE__*/ new Vector3();
+var _segCenter = /*@__PURE__*/ new Vector3();
+var _segDir = /*@__PURE__*/ new Vector3();
+var _diff = /*@__PURE__*/ new Vector3();
+/**
+* A ray that emits from an origin in a certain direction. The class is used by
+* {@link Raycaster} to assist with raycasting. Raycasting is used for
+* mouse picking (working out what objects in the 3D space the mouse is over)
+* amongst other things.
+*/
+var Ray = class {
+	/**
+	* Constructs a new ray.
+	*
+	* @param {Vector3} [origin=(0,0,0)] - The origin of the ray.
+	* @param {Vector3} [direction=(0,0,-1)] - The (normalized) direction of the ray.
+	*/
+	constructor(origin = new Vector3(), direction = new Vector3(0, 0, -1)) {
+		/**
+		* The origin of the ray.
+		*
+		* @type {Vector3}
+		*/
+		this.origin = origin;
+		/**
+		* The (normalized) direction of the ray.
+		*
+		* @type {Vector3}
+		*/
+		this.direction = direction;
+	}
+	/**
+	* Sets the ray's components by copying the given values.
+	*
+	* @param {Vector3} origin - The origin.
+	* @param {Vector3} direction - The direction.
+	* @return {Ray} A reference to this ray.
+	*/
+	set(origin, direction) {
+		this.origin.copy(origin);
+		this.direction.copy(direction);
+		return this;
+	}
+	/**
+	* Copies the values of the given ray to this instance.
+	*
+	* @param {Ray} ray - The ray to copy.
+	* @return {Ray} A reference to this ray.
+	*/
+	copy(ray) {
+		this.origin.copy(ray.origin);
+		this.direction.copy(ray.direction);
+		return this;
+	}
+	/**
+	* Returns a vector that is located at a given distance along this ray.
+	*
+	* @param {number} t - The distance along the ray to retrieve a position for.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} A position on the ray.
+	*/
+	at(t, target) {
+		return target.copy(this.origin).addScaledVector(this.direction, t);
+	}
+	/**
+	* Adjusts the direction of the ray to point at the given vector in world space.
+	*
+	* @param {Vector3} v - The target position.
+	* @return {Ray} A reference to this ray.
+	*/
+	lookAt(v) {
+		this.direction.copy(v).sub(this.origin).normalize();
+		return this;
+	}
+	/**
+	* Shift the origin of this ray along its direction by the given distance.
+	*
+	* @param {number} t - The distance along the ray to interpolate.
+	* @return {Ray} A reference to this ray.
+	*/
+	recast(t) {
+		this.origin.copy(this.at(t, _vector$7));
+		return this;
+	}
+	/**
+	* Returns the point along this ray that is closest to the given point.
+	*
+	* @param {Vector3} point - A point in 3D space to get the closet location on the ray for.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {Vector3} The closest point on this ray.
+	*/
+	closestPointToPoint(point, target) {
+		target.subVectors(point, this.origin);
+		const directionDistance = target.dot(this.direction);
+		if (directionDistance < 0) return target.copy(this.origin);
+		return target.copy(this.origin).addScaledVector(this.direction, directionDistance);
+	}
+	/**
+	* Returns the distance of the closest approach between this ray and the given point.
+	*
+	* @param {Vector3} point - A point in 3D space to compute the distance to.
+	* @return {number} The distance.
+	*/
+	distanceToPoint(point) {
+		return Math.sqrt(this.distanceSqToPoint(point));
+	}
+	/**
+	* Returns the squared distance of the closest approach between this ray and the given point.
+	*
+	* @param {Vector3} point - A point in 3D space to compute the distance to.
+	* @return {number} The squared distance.
+	*/
+	distanceSqToPoint(point) {
+		const directionDistance = _vector$7.subVectors(point, this.origin).dot(this.direction);
+		if (directionDistance < 0) return this.origin.distanceToSquared(point);
+		_vector$7.copy(this.origin).addScaledVector(this.direction, directionDistance);
+		return _vector$7.distanceToSquared(point);
+	}
+	/**
+	* Returns the squared distance between this ray and the given line segment.
+	*
+	* @param {Vector3} v0 - The start point of the line segment.
+	* @param {Vector3} v1 - The end point of the line segment.
+	* @param {Vector3} [optionalPointOnRay] - When provided, it receives the point on this ray that is closest to the segment.
+	* @param {Vector3} [optionalPointOnSegment] - When provided, it receives the point on the line segment that is closest to this ray.
+	* @return {number} The squared distance.
+	*/
+	distanceSqToSegment(v0, v1, optionalPointOnRay, optionalPointOnSegment) {
+		_segCenter.copy(v0).add(v1).multiplyScalar(.5);
+		_segDir.copy(v1).sub(v0).normalize();
+		_diff.copy(this.origin).sub(_segCenter);
+		const segExtent = v0.distanceTo(v1) * .5;
+		const a01 = -this.direction.dot(_segDir);
+		const b0 = _diff.dot(this.direction);
+		const b1 = -_diff.dot(_segDir);
+		const c = _diff.lengthSq();
+		const det = Math.abs(1 - a01 * a01);
+		let s0, s1, sqrDist, extDet;
+		if (det > 0) {
+			s0 = a01 * b1 - b0;
+			s1 = a01 * b0 - b1;
+			extDet = segExtent * det;
+			if (s0 >= 0) {
+				if (s1 >= -extDet) {
+					if (s1 <= extDet) {
+						const invDet = 1 / det;
+						s0 *= invDet;
+						s1 *= invDet;
+						sqrDist = s0 * (s0 + a01 * s1 + 2 * b0) + s1 * (a01 * s0 + s1 + 2 * b1) + c;
+					} else {
+						s1 = segExtent;
+						s0 = Math.max(0, -(a01 * s1 + b0));
+						sqrDist = -s0 * s0 + s1 * (s1 + 2 * b1) + c;
+					}
+				} else {
+					s1 = -segExtent;
+					s0 = Math.max(0, -(a01 * s1 + b0));
+					sqrDist = -s0 * s0 + s1 * (s1 + 2 * b1) + c;
+				}
+			} else if (s1 <= -extDet) {
+				s0 = Math.max(0, -(-a01 * segExtent + b0));
+				s1 = s0 > 0 ? -segExtent : Math.min(Math.max(-segExtent, -b1), segExtent);
+				sqrDist = -s0 * s0 + s1 * (s1 + 2 * b1) + c;
+			} else if (s1 <= extDet) {
+				s0 = 0;
+				s1 = Math.min(Math.max(-segExtent, -b1), segExtent);
+				sqrDist = s1 * (s1 + 2 * b1) + c;
+			} else {
+				s0 = Math.max(0, -(a01 * segExtent + b0));
+				s1 = s0 > 0 ? segExtent : Math.min(Math.max(-segExtent, -b1), segExtent);
+				sqrDist = -s0 * s0 + s1 * (s1 + 2 * b1) + c;
+			}
+		} else {
+			s1 = a01 > 0 ? -segExtent : segExtent;
+			s0 = Math.max(0, -(a01 * s1 + b0));
+			sqrDist = -s0 * s0 + s1 * (s1 + 2 * b1) + c;
+		}
+		if (optionalPointOnRay) optionalPointOnRay.copy(this.origin).addScaledVector(this.direction, s0);
+		if (optionalPointOnSegment) optionalPointOnSegment.copy(_segCenter).addScaledVector(_segDir, s1);
+		return sqrDist;
+	}
+	/**
+	* Intersects this ray with the given sphere, returning the intersection
+	* point or `null` if there is no intersection.
+	*
+	* @param {Sphere} sphere - The sphere to intersect.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The intersection point.
+	*/
+	intersectSphere(sphere, target) {
+		if (sphere.radius < 0) return null;
+		_vector$7.subVectors(sphere.center, this.origin);
+		const tca = _vector$7.dot(this.direction);
+		const d2 = _vector$7.dot(_vector$7) - tca * tca;
+		const radius2 = sphere.radius * sphere.radius;
+		if (d2 > radius2) return null;
+		const thc = Math.sqrt(radius2 - d2);
+		const t0 = tca - thc;
+		const t1 = tca + thc;
+		if (t1 < 0) return null;
+		if (t0 < 0) return this.at(t1, target);
+		return this.at(t0, target);
+	}
+	/**
+	* Returns `true` if this ray intersects with the given sphere.
+	*
+	* @param {Sphere} sphere - The sphere to intersect.
+	* @return {boolean} Whether this ray intersects with the given sphere or not.
+	*/
+	intersectsSphere(sphere) {
+		if (sphere.radius < 0) return false;
+		return this.distanceSqToPoint(sphere.center) <= sphere.radius * sphere.radius;
+	}
+	/**
+	* Computes the distance from the ray's origin to the given plane. Returns `null` if the ray
+	* does not intersect with the plane.
+	*
+	* @param {Plane} plane - The plane to compute the distance to.
+	* @return {?number} The distance from the ray's origin to the plane, or `null` if there is no intersection.
+	*/
+	distanceToPlane(plane) {
+		const denominator = plane.normal.dot(this.direction);
+		if (denominator === 0) {
+			if (plane.distanceToPoint(this.origin) === 0) return 0;
+			return null;
+		}
+		const t = -(this.origin.dot(plane.normal) + plane.constant) / denominator;
+		return t >= 0 ? t : null;
+	}
+	/**
+	* Intersects this ray with the given plane, returning the intersection
+	* point or `null` if there is no intersection.
+	*
+	* @param {Plane} plane - The plane to intersect.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The intersection point.
+	*/
+	intersectPlane(plane, target) {
+		const t = this.distanceToPlane(plane);
+		if (t === null) return null;
+		return this.at(t, target);
+	}
+	/**
+	* Returns `true` if this ray intersects with the given plane.
+	*
+	* @param {Plane} plane - The plane to intersect.
+	* @return {boolean} Whether this ray intersects with the given plane or not.
+	*/
+	intersectsPlane(plane) {
+		const distToPoint = plane.distanceToPoint(this.origin);
+		if (distToPoint === 0) return true;
+		if (plane.normal.dot(this.direction) * distToPoint < 0) return true;
+		return false;
+	}
+	/**
+	* Intersects this ray with the given bounding box, returning the intersection
+	* point or `null` if there is no intersection.
+	*
+	* @param {Box3} box - The box to intersect.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The intersection point.
+	*/
+	intersectBox(box, target) {
+		let tmin, tmax, tymin, tymax, tzmin, tzmax;
+		const invdirx = 1 / this.direction.x, invdiry = 1 / this.direction.y, invdirz = 1 / this.direction.z;
+		const origin = this.origin;
+		if (invdirx >= 0) {
+			tmin = (box.min.x - origin.x) * invdirx;
+			tmax = (box.max.x - origin.x) * invdirx;
+		} else {
+			tmin = (box.max.x - origin.x) * invdirx;
+			tmax = (box.min.x - origin.x) * invdirx;
+		}
+		if (invdiry >= 0) {
+			tymin = (box.min.y - origin.y) * invdiry;
+			tymax = (box.max.y - origin.y) * invdiry;
+		} else {
+			tymin = (box.max.y - origin.y) * invdiry;
+			tymax = (box.min.y - origin.y) * invdiry;
+		}
+		if (tmin > tymax || tymin > tmax) return null;
+		if (tymin > tmin || isNaN(tmin)) tmin = tymin;
+		if (tymax < tmax || isNaN(tmax)) tmax = tymax;
+		if (invdirz >= 0) {
+			tzmin = (box.min.z - origin.z) * invdirz;
+			tzmax = (box.max.z - origin.z) * invdirz;
+		} else {
+			tzmin = (box.max.z - origin.z) * invdirz;
+			tzmax = (box.min.z - origin.z) * invdirz;
+		}
+		if (tmin > tzmax || tzmin > tmax) return null;
+		if (tzmin > tmin || tmin !== tmin) tmin = tzmin;
+		if (tzmax < tmax || tmax !== tmax) tmax = tzmax;
+		if (tmax < 0) return null;
+		return this.at(tmin >= 0 ? tmin : tmax, target);
+	}
+	/**
+	* Returns `true` if this ray intersects with the given box.
+	*
+	* @param {Box3} box - The box to intersect.
+	* @return {boolean} Whether this ray intersects with the given box or not.
+	*/
+	intersectsBox(box) {
+		return this.intersectBox(box, _vector$7) !== null;
+	}
+	/**
+	* Intersects this ray with the given triangle, returning the intersection
+	* point or `null` if there is no intersection.
+	*
+	* @param {Vector3} a - The first vertex of the triangle.
+	* @param {Vector3} b - The second vertex of the triangle.
+	* @param {Vector3} c - The third vertex of the triangle.
+	* @param {boolean} backfaceCulling - Whether to use backface culling or not.
+	* @param {Vector3} target - The target vector that is used to store the method's result.
+	* @return {?Vector3} The intersection point.
+	*/
+	intersectTriangle(a, b, c, backfaceCulling, target) {
+		const origin = this.origin;
+		const direction = this.direction;
+		const dx = direction.x;
+		const dy = direction.y;
+		const dz = direction.z;
+		const aox = a.x - origin.x, aoy = a.y - origin.y, aoz = a.z - origin.z;
+		const box = b.x - origin.x, boy = b.y - origin.y, boz = b.z - origin.z;
+		const cox = c.x - origin.x, coy = c.y - origin.y, coz = c.z - origin.z;
+		const adx = Math.abs(dx), ady = Math.abs(dy), adz = Math.abs(dz);
+		let dkx, dky, dkz;
+		let akx, aky, akz, bkx, bky, bkz, ckx, cky, ckz;
+		if (adx >= ady && adx >= adz) {
+			dkz = dx;
+			akz = aox;
+			bkz = box;
+			ckz = cox;
+			if (dx >= 0) {
+				dkx = dy;
+				dky = dz;
+				akx = aoy;
+				aky = aoz;
+				bkx = boy;
+				bky = boz;
+				ckx = coy;
+				cky = coz;
+			} else {
+				dkx = dz;
+				dky = dy;
+				akx = aoz;
+				aky = aoy;
+				bkx = boz;
+				bky = boy;
+				ckx = coz;
+				cky = coy;
+			}
+		} else if (ady >= adz) {
+			dkz = dy;
+			akz = aoy;
+			bkz = boy;
+			ckz = coy;
+			if (dy >= 0) {
+				dkx = dz;
+				dky = dx;
+				akx = aoz;
+				aky = aox;
+				bkx = boz;
+				bky = box;
+				ckx = coz;
+				cky = cox;
+			} else {
+				dkx = dx;
+				dky = dz;
+				akx = aox;
+				aky = aoz;
+				bkx = box;
+				bky = boz;
+				ckx = cox;
+				cky = coz;
+			}
+		} else {
+			dkz = dz;
+			akz = aoz;
+			bkz = boz;
+			ckz = coz;
+			if (dz >= 0) {
+				dkx = dx;
+				dky = dy;
+				akx = aox;
+				aky = aoy;
+				bkx = box;
+				bky = boy;
+				ckx = cox;
+				cky = coy;
+			} else {
+				dkx = dy;
+				dky = dx;
+				akx = aoy;
+				aky = aox;
+				bkx = boy;
+				bky = box;
+				ckx = coy;
+				cky = cox;
+			}
+		}
+		if (dkz === 0) return null;
+		const sx = dkx / dkz, sy = dky / dkz, sz = 1 / dkz;
+		const ax = akx - sx * akz, ay = aky - sy * akz;
+		const bx = bkx - sx * bkz, by = bky - sy * bkz;
+		const cx = ckx - sx * ckz, cy = cky - sy * ckz;
+		const u = cx * by - cy * bx;
+		const v = ax * cy - ay * cx;
+		const w = bx * ay - by * ax;
+		if (backfaceCulling) {
+			if (u < 0 || v < 0 || w < 0) return null;
+		} else if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) return null;
+		const det = u + v + w;
+		if (det === 0) return null;
+		const tScaled = sz * (u * akz + v * bkz + w * ckz);
+		if (det > 0 ? tScaled < 0 : tScaled > 0) return null;
+		return this.at(tScaled / det, target);
+	}
+	/**
+	* Transforms this ray with the given 4x4 transformation matrix.
+	*
+	* @param {Matrix4} matrix4 - The transformation matrix.
+	* @return {Ray} A reference to this ray.
+	*/
+	applyMatrix4(matrix4) {
+		this.origin.applyMatrix4(matrix4);
+		this.direction.transformDirection(matrix4);
+		return this;
+	}
+	/**
+	* Returns `true` if this ray is equal with the given one.
+	*
+	* @param {Ray} ray - The ray to test for equality.
+	* @return {boolean} Whether this ray is equal with the given one.
+	*/
+	equals(ray) {
+		return ray.origin.equals(this.origin) && ray.direction.equals(this.direction);
+	}
+	/**
+	* Returns a new ray with copied values from this instance.
+	*
+	* @return {Ray} A clone of this instance.
+	*/
+	clone() {
+		return new this.constructor().copy(this);
+	}
+};
+/**
+* A material for drawing geometries in a simple shaded (flat or wireframe) way.
+*
+* This material is not affected by lights.
+*
+* @augments Material
+* @demo scenes/material-browser.html#MeshBasicMaterial
+*/
+var MeshBasicMaterial = class extends Material {
+	/**
+	* Constructs a new mesh basic material.
+	*
+	* @param {Object} [parameters] - An object with one or more properties
+	* defining the material's appearance. Any property of the material
+	* (including any property from inherited materials) can be passed
+	* in here. Color values can be passed any type of value accepted
+	* by {@link Color#set}.
+	*/
+	constructor(parameters) {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isMeshBasicMaterial = true;
+		this.type = "MeshBasicMaterial";
+		/**
+		* Color of the material.
+		*
+		* @type {Color}
+		* @default (1,1,1)
+		*/
+		this.color = new Color(0xffffff);
+		/**
+		* The color map. May optionally include an alpha channel, typically combined
+		* with {@link Material#transparent} or {@link Material#alphaTest}. The texture map
+		* color is modulated by the diffuse `color`.
+		*
+		* `map` represents color data, and the texture must be assigned a
+		* {@link Texture#colorSpace}. Most `map` textures set
+		* `texture.colorSpace = SRGBColorSpace`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.map = null;
+		/**
+		* The light map. Uses `uv` by default, set {@link Texture#channel} to use
+		* a different set of UVs.
+		*
+		* `lightMap` represents pre-baked illuminance data, and the texture must be assigned
+		* a {@link Texture#colorSpace}. Most `lightMap` textures set
+		* `texture.colorSpace = LinearSRGBColorSpace` and use float-type formats
+		* such as `.exr` or `.hdr`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.lightMap = null;
+		/**
+		* Intensity of the baked light.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.lightMapIntensity = 1;
+		/**
+		* The red channel of this texture is used as the ambient occlusion map,
+		* where `0` fully occludes ambient light and `1` does not occlude it.
+		* Uses `uv` by default, set {@link Texture#channel} to use a different
+		* set of UVs.
+		*
+		* `aoMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.aoMap = null;
+		/**
+		* Intensity of the ambient occlusion effect. Range is `[0,1]`, where `0`
+		* disables ambient occlusion and `1` applies the AO map at full strength.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.aoMapIntensity = 1;
+		/**
+		* The red channel of this texture is used as a scalar strength that affects
+		* how much of the environment map affects the surface.
+		*
+		* `specularMap` represents color data, and the texture must be assigned a
+		* {@link Texture#colorSpace}. Most `specularMap` textures set
+		* `texture.colorSpace = SRGBColorSpace`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.specularMap = null;
+		/**
+		* The alpha map is a grayscale texture that controls the opacity across the
+		* surface (black: fully transparent; white: fully opaque).
+		*
+		* Only the color of the texture is used, ignoring the alpha channel if one
+		* exists. For RGB and RGBA textures, the renderer will use the green channel
+		* when sampling this texture due to the extra bit of precision provided for
+		* green in DXT-compressed and uncompressed RGB 565 formats. Luminance-only and
+		* luminance/alpha textures will also still work as expected.
+		*
+		* `alphaMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.alphaMap = null;
+		/**
+		* The environment map.
+		*
+		* `envMap` represents luminance data, and the texture must be assigned
+		* a {@link Texture#colorSpace}. Most `envMap` textures set
+		* `texture.colorSpace = LinearSRGBColorSpace` and use float-type formats
+		* such as `.exr` or `.hdr`.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.envMap = null;
+		/**
+		* The rotation of the environment map in radians.
+		*
+		* @type {Euler}
+		* @default (0,0,0)
+		*/
+		this.envMapRotation = new Euler();
+		/**
+		* How to combine the result of the surface's color with the environment map, if any.
+		*
+		* When set to `MixOperation`, the {@link MeshBasicMaterial#reflectivity} is used to
+		* blend between the two colors.
+		*
+		* @type {(MultiplyOperation|MixOperation|AddOperation)}
+		* @default MultiplyOperation
+		*/
+		this.combine = 0;
+		/**
+		* How much the environment map affects the surface.
+		* The valid range is between `0` (no reflections) and `1` (full reflections).
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.reflectivity = 1;
+		/**
+		* The index of refraction (IOR) of air (approximately 1) divided by the
+		* index of refraction of the material. It is used with environment mapping
+		* modes {@link CubeRefractionMapping} and {@link EquirectangularRefractionMapping}.
+		* The refraction ratio should not exceed `1`.
+		*
+		* @type {number}
+		* @default 0.98
+		*/
+		this.refractionRatio = .98;
+		/**
+		* Renders the geometry as a wireframe.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.wireframe = false;
+		/**
+		* Controls the thickness of the wireframe.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.wireframeLinewidth = 1;
+		/**
+		* Defines appearance of wireframe ends.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {('round'|'bevel'|'miter')}
+		* @default 'round'
+		*/
+		this.wireframeLinecap = "round";
+		/**
+		* Defines appearance of wireframe joints.
+		*
+		* Can only be used with {@link SVGRenderer}.
+		*
+		* @type {('round'|'bevel'|'miter')}
+		* @default 'round'
+		*/
+		this.wireframeLinejoin = "round";
+		/**
+		* Whether the material is affected by fog or not.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.fog = true;
+		this.setValues(parameters);
+	}
+	copy(source) {
+		super.copy(source);
+		this.color.copy(source.color);
+		this.map = source.map;
+		this.lightMap = source.lightMap;
+		this.lightMapIntensity = source.lightMapIntensity;
+		this.aoMap = source.aoMap;
+		this.aoMapIntensity = source.aoMapIntensity;
+		this.specularMap = source.specularMap;
+		this.alphaMap = source.alphaMap;
+		this.envMap = source.envMap;
+		this.envMapRotation.copy(source.envMapRotation);
+		this.combine = source.combine;
+		this.reflectivity = source.reflectivity;
+		this.refractionRatio = source.refractionRatio;
+		this.wireframe = source.wireframe;
+		this.wireframeLinewidth = source.wireframeLinewidth;
+		this.wireframeLinecap = source.wireframeLinecap;
+		this.wireframeLinejoin = source.wireframeLinejoin;
+		this.fog = source.fog;
+		return this;
+	}
+};
+var _inverseMatrix$3 = /*@__PURE__*/ new Matrix4();
+var _ray$3 = /*@__PURE__*/ new Ray();
+var _sphere$6 = /*@__PURE__*/ new Sphere();
+var _sphereHitAt = /*@__PURE__*/ new Vector3();
+var _vA = /*@__PURE__*/ new Vector3();
+var _vB = /*@__PURE__*/ new Vector3();
+var _vC = /*@__PURE__*/ new Vector3();
+var _nA = /*@__PURE__*/ new Vector3();
+var _nB = /*@__PURE__*/ new Vector3();
+var _nC = /*@__PURE__*/ new Vector3();
+var _uvA = /*@__PURE__*/ new Vector2();
+var _uvB = /*@__PURE__*/ new Vector2();
+var _uvC = /*@__PURE__*/ new Vector2();
+var _tempA = /*@__PURE__*/ new Vector4();
+var _morphA = /*@__PURE__*/ new Vector4();
+var _intersectionPoint = /*@__PURE__*/ new Vector3();
+var _intersectionPointWorld = /*@__PURE__*/ new Vector3();
+/**
+* Class representing triangular polygon mesh based objects.
+*
+* ```js
+* const geometry = new THREE.BoxGeometry( 1, 1, 1 );
+* const material = new THREE.MeshBasicMaterial( { color: 0xffff00 } );
+* const mesh = new THREE.Mesh( geometry, material );
+* scene.add( mesh );
+* ```
+*
+* @augments Object3D
+*/
+var Mesh = class extends Object3D {
+	/**
+	* Constructs a new mesh.
+	*
+	* @param {BufferGeometry} [geometry] - The mesh geometry.
+	* @param {Material|Array<Material>} [material] - The mesh material.
+	*/
+	constructor(geometry = new BufferGeometry(), material = new MeshBasicMaterial()) {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isMesh = true;
+		this.type = "Mesh";
+		/**
+		* The mesh geometry.
+		*
+		* @type {BufferGeometry}
+		*/
+		this.geometry = geometry;
+		/**
+		* The mesh material.
+		*
+		* @type {Material|Array<Material>}
+		* @default MeshBasicMaterial
+		*/
+		this.material = material;
+		/**
+		* A dictionary representing the morph targets in the geometry. The key is the
+		* morph targets name, the value its attribute index. This member is `undefined`
+		* by default and only set when morph targets are detected in the geometry.
+		*
+		* @type {Object<string,number>|undefined}
+		* @default undefined
+		*/
+		this.morphTargetDictionary = void 0;
+		/**
+		* An array of weights typically in the range `[0,1]` that specify how much of the morph
+		* is applied. This member is `undefined` by default and only set when morph targets are
+		* detected in the geometry.
+		*
+		* @type {Array<number>|undefined}
+		* @default undefined
+		*/
+		this.morphTargetInfluences = void 0;
+		/**
+		* The number of instances of this mesh.
+		* Can only be used with {@link WebGPURenderer}.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.count = 1;
+		this.updateMorphTargets();
+	}
+	copy(source, recursive) {
+		super.copy(source, recursive);
+		if (source.morphTargetInfluences !== void 0) this.morphTargetInfluences = source.morphTargetInfluences.slice();
+		else this.morphTargetInfluences = void 0;
+		if (source.morphTargetDictionary !== void 0) this.morphTargetDictionary = Object.assign({}, source.morphTargetDictionary);
+		else this.morphTargetDictionary = void 0;
+		this.material = Array.isArray(source.material) ? source.material.slice() : source.material;
+		this.geometry = source.geometry;
+		this.count = source.count;
+		return this;
+	}
+	/**
+	* Sets the values of {@link Mesh#morphTargetDictionary} and {@link Mesh#morphTargetInfluences}
+	* to make sure existing morph targets can influence this 3D object.
+	*/
+	updateMorphTargets() {
+		const morphAttributes = this.geometry.morphAttributes;
+		const keys = Object.keys(morphAttributes);
+		if (keys.length > 0) {
+			const morphAttribute = morphAttributes[keys[0]];
+			if (morphAttribute !== void 0) {
+				this.morphTargetInfluences = [];
+				this.morphTargetDictionary = {};
+				for (let m = 0, ml = morphAttribute.length; m < ml; m++) {
+					const name = morphAttribute[m].name || String(m);
+					this.morphTargetInfluences.push(0);
+					this.morphTargetDictionary[name] = m;
+				}
+			}
+		}
+	}
+	/**
+	* Returns the local-space position of the vertex at the given index, taking into
+	* account the current animation state of both morph targets and skinning.
+	*
+	* @param {number} index - The vertex index.
+	* @param {Vector3} target - The target object that is used to store the method's result.
+	* @return {Vector3} The vertex position in local space.
+	*/
+	getVertexPosition(index, target) {
+		return this.getVertexAttribute("position", index, target);
+	}
+	/**
+	* Returns the local-space value of the given vertex attribute at the given index,
+	* taking into account the current animation state of both morph targets and skinning.
+	*
+	* @param {string} name - The attribute name.
+	* @param {number} index - The vertex index.
+	* @param {Vector2|Vector3|Vector4} target - The target object that is used to store the method's result.
+	* @return {Vector2|Vector3|Vector4} The vertex attribute value in local space.
+	*/
+	getVertexAttribute(name, index, target) {
+		const geometry = this.geometry;
+		const attribute = geometry.attributes[name];
+		const morphAttribute = geometry.morphAttributes[name];
+		const morphTargetsRelative = geometry.morphTargetsRelative;
+		target.fromBufferAttribute(attribute, index);
+		const morphInfluences = this.morphTargetInfluences;
+		if (morphAttribute && morphInfluences) {
+			_morphA.setScalar(0);
+			for (let i = 0, il = morphAttribute.length; i < il; i++) {
+				const influence = morphInfluences[i];
+				if (influence === 0) continue;
+				_tempA.fromBufferAttribute(morphAttribute[i], index);
+				if (morphTargetsRelative) _morphA.addScaledVector(_tempA, influence);
+				else _morphA.addScaledVector(_tempA.sub(target), influence);
+			}
+			target.add(_morphA);
+		}
+		return target;
+	}
+	/**
+	* Returns `true` if this mesh intersects the given frustum.
+	*
+	* @param {Frustum|FrustumArray} frustum - The frustum to test.
+	* @return {boolean} Whether this mesh intersects the given frustum or not.
+	*/
+	intersectsFrustum(frustum) {
+		return frustum.intersectsObject(this);
+	}
+	/**
+	* Computes intersection points between a casted ray and this mesh.
+	*
+	* @param {Raycaster} raycaster - The raycaster.
+	* @param {Array<Object>} intersects - The target array that holds the intersection points.
+	*/
+	raycast(raycaster, intersects) {
+		const geometry = this.geometry;
+		const material = this.material;
+		const matrixWorld = this.matrixWorld;
+		if (material === void 0) return;
+		if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+		_sphere$6.copy(geometry.boundingSphere);
+		_sphere$6.applyMatrix4(matrixWorld);
+		_ray$3.copy(raycaster.ray).recast(raycaster.near);
+		if (_sphere$6.containsPoint(_ray$3.origin) === false) {
+			if (_ray$3.intersectSphere(_sphere$6, _sphereHitAt) === null) return;
+			if (_ray$3.origin.distanceToSquared(_sphereHitAt) > (raycaster.far - raycaster.near) ** 2) return;
+		}
+		_inverseMatrix$3.copy(matrixWorld).invert();
+		_ray$3.copy(raycaster.ray).applyMatrix4(_inverseMatrix$3);
+		if (geometry.boundingBox !== null) {
+			if (_ray$3.intersectsBox(geometry.boundingBox) === false) return;
+		}
+		this._computeIntersections(raycaster, intersects, _ray$3);
+	}
+	_computeIntersections(raycaster, intersects, rayLocalSpace) {
+		let intersection;
+		const geometry = this.geometry;
+		const material = this.material;
+		const index = geometry.index;
+		const position = geometry.attributes.position;
+		const uv = geometry.attributes.uv;
+		const uv1 = geometry.attributes.uv1;
+		const normal = geometry.attributes.normal;
+		const groups = geometry.groups;
+		const drawRange = geometry.drawRange;
+		if (index !== null) {
+			if (Array.isArray(material)) for (let i = 0, il = groups.length; i < il; i++) {
+				const group = groups[i];
+				const groupMaterial = material[group.materialIndex];
+				const start = Math.max(group.start, drawRange.start);
+				const end = Math.min(index.count, Math.min(group.start + group.count, drawRange.start + drawRange.count));
+				for (let j = start, jl = end; j < jl; j += 3) {
+					const a = index.getX(j);
+					const b = index.getX(j + 1);
+					const c = index.getX(j + 2);
+					intersection = checkGeometryIntersection(this, groupMaterial, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
+					if (intersection) {
+						intersection.faceIndex = Math.floor(j / 3);
+						intersection.face.materialIndex = group.materialIndex;
+						intersects.push(intersection);
+					}
+				}
+			}
+			else {
+				const start = Math.max(0, drawRange.start);
+				const end = Math.min(index.count, drawRange.start + drawRange.count);
+				for (let i = start, il = end; i < il; i += 3) {
+					const a = index.getX(i);
+					const b = index.getX(i + 1);
+					const c = index.getX(i + 2);
+					intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
+					if (intersection) {
+						intersection.faceIndex = Math.floor(i / 3);
+						intersects.push(intersection);
+					}
+				}
+			}
+		} else if (position !== void 0) {
+			if (Array.isArray(material)) for (let i = 0, il = groups.length; i < il; i++) {
+				const group = groups[i];
+				const groupMaterial = material[group.materialIndex];
+				const start = Math.max(group.start, drawRange.start);
+				const end = Math.min(position.count, Math.min(group.start + group.count, drawRange.start + drawRange.count));
+				for (let j = start, jl = end; j < jl; j += 3) {
+					const a = j;
+					const b = j + 1;
+					const c = j + 2;
+					intersection = checkGeometryIntersection(this, groupMaterial, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
+					if (intersection) {
+						intersection.faceIndex = Math.floor(j / 3);
+						intersection.face.materialIndex = group.materialIndex;
+						intersects.push(intersection);
+					}
+				}
+			}
+			else {
+				const start = Math.max(0, drawRange.start);
+				const end = Math.min(position.count, drawRange.start + drawRange.count);
+				for (let i = start, il = end; i < il; i += 3) {
+					const a = i;
+					const b = i + 1;
+					const c = i + 2;
+					intersection = checkGeometryIntersection(this, material, raycaster, rayLocalSpace, uv, uv1, normal, a, b, c);
+					if (intersection) {
+						intersection.faceIndex = Math.floor(i / 3);
+						intersects.push(intersection);
+					}
+				}
+			}
+		}
+	}
+};
+function checkIntersection$1(object, material, raycaster, ray, pA, pB, pC, point) {
+	let intersect;
+	if (material.side === 1) intersect = ray.intersectTriangle(pC, pB, pA, true, point);
+	else intersect = ray.intersectTriangle(pA, pB, pC, material.side === 0, point);
+	if (intersect === null) return null;
+	_intersectionPointWorld.copy(point);
+	_intersectionPointWorld.applyMatrix4(object.matrixWorld);
+	const distance = raycaster.ray.origin.distanceTo(_intersectionPointWorld);
+	if (distance < raycaster.near || distance > raycaster.far) return null;
+	return {
+		distance,
+		point: _intersectionPointWorld.clone(),
+		object
+	};
+}
+function checkGeometryIntersection(object, material, raycaster, ray, uv, uv1, normal, a, b, c) {
+	object.getVertexAttribute("position", a, _vA);
+	object.getVertexAttribute("position", b, _vB);
+	object.getVertexAttribute("position", c, _vC);
+	const intersection = checkIntersection$1(object, material, raycaster, ray, _vA, _vB, _vC, _intersectionPoint);
+	if (intersection) {
+		const barycoord = new Vector3();
+		Triangle.getBarycoord(_intersectionPoint, _vA, _vB, _vC, barycoord);
+		if (uv) {
+			object.getVertexAttribute("uv", a, _uvA);
+			object.getVertexAttribute("uv", b, _uvB);
+			object.getVertexAttribute("uv", c, _uvC);
+			intersection.uv = new Vector2().addScaledVector(_uvA, barycoord.x).addScaledVector(_uvB, barycoord.y).addScaledVector(_uvC, barycoord.z);
+		}
+		if (uv1) {
+			object.getVertexAttribute("uv1", a, _uvA);
+			object.getVertexAttribute("uv1", b, _uvB);
+			object.getVertexAttribute("uv1", c, _uvC);
+			intersection.uv1 = new Vector2().addScaledVector(_uvA, barycoord.x).addScaledVector(_uvB, barycoord.y).addScaledVector(_uvC, barycoord.z);
+		}
+		if (normal) {
+			object.getVertexAttribute("normal", a, _nA);
+			object.getVertexAttribute("normal", b, _nB);
+			object.getVertexAttribute("normal", c, _nC);
+			intersection.normal = new Vector3().addScaledVector(_nA, barycoord.x).addScaledVector(_nB, barycoord.y).addScaledVector(_nC, barycoord.z);
+			if (intersection.normal.dot(ray.direction) > 0) intersection.normal.multiplyScalar(-1);
+		}
+		const face = {
+			a,
+			b,
+			c,
+			normal: new Vector3(),
+			materialIndex: 0
+		};
+		Triangle.getNormal(_vA, _vB, _vC, face.normal);
+		intersection.face = face;
+		intersection.barycoord = barycoord;
+	}
+	return intersection;
+}
 /**
 * Converts an array to a specific type.
 *
@@ -15714,6 +20841,128 @@ var dock_default = {
 			}
 		}
 	],
+	windows: [
+		{
+			"at": [
+				-6,
+				3.1,
+				-16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				-3.4,
+				3.1,
+				-16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				5.5,
+				3.1,
+				-16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				6,
+				3.1,
+				16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				3.4,
+				3.1,
+				16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				-5.5,
+				3.1,
+				16.92
+			],
+			"size": [
+				1.7,
+				1.05,
+				.012
+			]
+		},
+		{
+			"at": [
+				-21.92,
+				3.1,
+				-1.6
+			],
+			"size": [
+				.012,
+				1.05,
+				1.7
+			]
+		},
+		{
+			"at": [
+				21.92,
+				3.1,
+				1.6
+			],
+			"size": [
+				.012,
+				1.05,
+				1.7
+			]
+		},
+		{
+			"at": [
+				-21.92,
+				3.1,
+				9.4
+			],
+			"size": [
+				.012,
+				1.05,
+				1.7
+			]
+		},
+		{
+			"at": [
+				21.92,
+				3.1,
+				-9.4
+			],
+			"size": [
+				.012,
+				1.05,
+				1.7
+			]
+		}
+	],
 	cover: [
 		{
 			"kind": "container",
@@ -16505,6 +21754,1328 @@ var dock_default = {
 		]
 	}],
 	scenery: [
+		{
+			"at": [
+				-6,
+				3.1,
+				-16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				-6.9,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-5.1,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-6,
+				2.525,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-6,
+				3.675,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-6,
+				3.1,
+				-16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-6,
+				2.445,
+				-16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-6,
+				3.555,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-6,
+				3.465,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-6,
+				3.375,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-6,
+				3.285,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-3.4,
+				3.1,
+				-16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#232a33",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-4.3,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-2.5,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-3.4,
+				2.525,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-3.4,
+				3.675,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-3.4,
+				3.1,
+				-16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-3.4,
+				2.445,
+				-16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				5.5,
+				3.1,
+				-16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				4.6,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				6.4,
+				3.1,
+				-16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				5.5,
+				2.525,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				5.5,
+				3.675,
+				-16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				5.5,
+				3.1,
+				-16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				5.5,
+				2.445,
+				-16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				5.5,
+				3.555,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				5.5,
+				3.465,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				5.5,
+				3.375,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				5.5,
+				3.285,
+				-16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				6,
+				3.1,
+				16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				5.1,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				6.9,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				6,
+				2.525,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				6,
+				3.675,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				6,
+				3.1,
+				16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				6,
+				2.445,
+				16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				6,
+				3.555,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				6,
+				3.465,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				6,
+				3.375,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				6,
+				3.285,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				3.4,
+				3.1,
+				16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#232a33",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				2.5,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				4.3,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				3.4,
+				2.525,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				3.4,
+				3.675,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				3.4,
+				3.1,
+				16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				3.4,
+				2.445,
+				16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-5.5,
+				3.1,
+				16.985
+			],
+			"size": [
+				1.7,
+				1.05,
+				.03
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				-6.4,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-4.6,
+				3.1,
+				16.94
+			],
+			"size": [
+				.1,
+				1.25,
+				.12
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-5.5,
+				2.525,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-5.5,
+				3.675,
+				16.935
+			],
+			"size": [
+				1.7,
+				.1,
+				.13
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-5.5,
+				3.1,
+				16.95
+			],
+			"size": [
+				.06,
+				1.05,
+				.03
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-5.5,
+				2.445,
+				16.91
+			],
+			"size": [
+				2,
+				.06,
+				.22
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-5.5,
+				3.555,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-5.5,
+				3.465,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-5.5,
+				3.375,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-5.5,
+				3.285,
+				16.966
+			],
+			"size": [
+				1.7,
+				.045,
+				.012
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.985,
+				3.1,
+				-1.6
+			],
+			"size": [
+				.03,
+				1.05,
+				1.7
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				-21.94,
+				3.1,
+				-2.5
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.94,
+				3.1,
+				-.7
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.935,
+				2.525,
+				-1.6
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.935,
+				3.675,
+				-1.6
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.95,
+				3.1,
+				-1.6
+			],
+			"size": [
+				.03,
+				1.05,
+				.06
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-21.91,
+				2.445,
+				-1.6
+			],
+			"size": [
+				.22,
+				.06,
+				2
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-21.966,
+				3.555,
+				-1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.966,
+				3.465,
+				-1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.966,
+				3.375,
+				-1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.966,
+				3.285,
+				-1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				21.985,
+				3.1,
+				1.6
+			],
+			"size": [
+				.03,
+				1.05,
+				1.7
+			],
+			"color": "#e8b768",
+			"surface": "smooth",
+			"glow": 2.1
+		},
+		{
+			"at": [
+				21.94,
+				3.1,
+				.7
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.94,
+				3.1,
+				2.5
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.935,
+				2.525,
+				1.6
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.935,
+				3.675,
+				1.6
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.95,
+				3.1,
+				1.6
+			],
+			"size": [
+				.03,
+				1.05,
+				.06
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				21.91,
+				2.445,
+				1.6
+			],
+			"size": [
+				.22,
+				.06,
+				2
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				21.966,
+				3.555,
+				1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				21.966,
+				3.465,
+				1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				21.966,
+				3.375,
+				1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				21.966,
+				3.285,
+				1.6
+			],
+			"size": [
+				.012,
+				.045,
+				1.7
+			],
+			"color": "#b98a4a",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.985,
+				3.1,
+				9.4
+			],
+			"size": [
+				.03,
+				1.05,
+				1.7
+			],
+			"color": "#232a33",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				-21.94,
+				3.1,
+				8.5
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.94,
+				3.1,
+				10.3
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.935,
+				2.525,
+				9.4
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.935,
+				3.675,
+				9.4
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				-21.95,
+				3.1,
+				9.4
+			],
+			"size": [
+				.03,
+				1.05,
+				.06
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				-21.91,
+				2.445,
+				9.4
+			],
+			"size": [
+				.22,
+				.06,
+				2
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				21.985,
+				3.1,
+				-9.4
+			],
+			"size": [
+				.03,
+				1.05,
+				1.7
+			],
+			"color": "#232a33",
+			"surface": "smooth"
+		},
+		{
+			"at": [
+				21.94,
+				3.1,
+				-10.3
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.94,
+				3.1,
+				-8.5
+			],
+			"size": [
+				.12,
+				1.25,
+				.1
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.935,
+				2.525,
+				-9.4
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.935,
+				3.675,
+				-9.4
+			],
+			"size": [
+				.13,
+				.1,
+				1.7
+			],
+			"color": "#4d555d",
+			"surface": "painted"
+		},
+		{
+			"at": [
+				21.95,
+				3.1,
+				-9.4
+			],
+			"size": [
+				.03,
+				1.05,
+				.06
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
+		{
+			"at": [
+				21.91,
+				2.445,
+				-9.4
+			],
+			"size": [
+				.22,
+				.06,
+				2
+			],
+			"color": "#3a4148",
+			"surface": "steel"
+		},
 		{
 			"at": [
 				-21.195643986810524,
@@ -17711,6 +24282,188 @@ var duel_default = {
 				[14, 14]
 			],
 			"height": 0
+		}
+	],
+	windows: [
+		{
+			"at": [
+				-21.925,
+				3.2,
+				-4.4
+			],
+			"size": [
+				.02,
+				1.26,
+				.96
+			]
+		},
+		{
+			"at": [
+				21.925,
+				3.2,
+				4.4
+			],
+			"size": [
+				.02,
+				1.26,
+				.96
+			]
+		},
+		{
+			"at": [
+				-21.925,
+				3.9,
+				0
+			],
+			"size": [
+				.02,
+				1.26,
+				.96
+			]
+		},
+		{
+			"at": [
+				21.925,
+				3.9,
+				0
+			],
+			"size": [
+				.02,
+				1.26,
+				.96
+			]
+		},
+		{
+			"at": [
+				-16.8,
+				2,
+				13.925
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				16.8,
+				2,
+				13.925
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				-17,
+				3.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				17,
+				3.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				-6,
+				4.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				-2,
+				4.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				2,
+				4.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				6,
+				4.2,
+				-14.425
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				-7,
+				3,
+				13.925
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				0,
+				3,
+				13.925
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
+		},
+		{
+			"at": [
+				7,
+				3,
+				13.925
+			],
+			"size": [
+				.96,
+				1.26,
+				.02
+			]
 		}
 	],
 	cover: [
@@ -23180,6 +29933,7288 @@ function createArena(file) {
 function clamp(value, low, high) {
 	return Math.max(low, Math.min(high, value));
 }
+// src/light/lampPosts.ts
+var iron = "#2e3338";
+/** Boxes around the foot (or the wall it hangs on), before turning. */
+var shapes = {
+	street: {
+		parts: [
+			[
+				0,
+				.15,
+				0,
+				.34,
+				.3,
+				.34,
+				iron
+			],
+			[
+				0,
+				2.4,
+				0,
+				.13,
+				4.6,
+				.13,
+				iron
+			],
+			[
+				0,
+				4.66,
+				.32,
+				.09,
+				.09,
+				.78,
+				iron
+			],
+			[
+				0,
+				4.2,
+				.16,
+				.06,
+				.06,
+				.4,
+				iron
+			],
+			[
+				0,
+				4.72,
+				.78,
+				.42,
+				.08,
+				.56,
+				iron
+			],
+			[
+				0,
+				4.62,
+				.78,
+				.36,
+				.14,
+				.5,
+				iron
+			],
+			[
+				0,
+				4.535,
+				.78,
+				.28,
+				.035,
+				.42,
+				"bulb"
+			]
+		],
+		bulb: [
+			0,
+			4.4,
+			.78
+		]
+	},
+	lantern: {
+		parts: [
+			[
+				0,
+				.1,
+				.04,
+				.1,
+				.34,
+				.06,
+				iron
+			],
+			[
+				0,
+				.24,
+				.15,
+				.05,
+				.05,
+				.22,
+				iron
+			],
+			[
+				0,
+				.2,
+				.26,
+				.26,
+				.05,
+				.26,
+				iron
+			],
+			[
+				0,
+				.03,
+				.26,
+				.17,
+				.28,
+				.17,
+				"bulb"
+			],
+			[
+				0,
+				-.13,
+				.26,
+				.22,
+				.04,
+				.22,
+				iron
+			],
+			...[-.1, .1].flatMap((x) => [-.1, .1].map((z) => [
+				x,
+				.03,
+				.26 + z,
+				.03,
+				.3,
+				.03,
+				iron
+			]))
+		],
+		bulb: [
+			0,
+			.03,
+			.42
+		]
+	},
+	garden: {
+		parts: [
+			[
+				0,
+				.06,
+				0,
+				.3,
+				.12,
+				.3,
+				"#6d6a64"
+			],
+			[
+				0,
+				.45,
+				0,
+				.09,
+				.7,
+				.09,
+				iron
+			],
+			[
+				0,
+				.82,
+				0,
+				.3,
+				.05,
+				.3,
+				iron
+			],
+			[
+				0,
+				.99,
+				0,
+				.19,
+				.28,
+				.19,
+				"bulb"
+			],
+			[
+				0,
+				1.16,
+				0,
+				.32,
+				.06,
+				.32,
+				iron
+			],
+			[
+				0,
+				1.22,
+				0,
+				.16,
+				.06,
+				.16,
+				iron
+			],
+			...[-.115, .115].flatMap((x) => [-.115, .115].map((z) => [
+				x,
+				.99,
+				z,
+				.035,
+				.3,
+				.035,
+				iron
+			]))
+		],
+		bulb: [
+			0,
+			1.32,
+			0
+		]
+	},
+	hall: {
+		parts: [],
+		bulb: [
+			0,
+			0,
+			0
+		]
+	},
+	flood: {
+		parts: [
+			[
+				0,
+				.2,
+				0,
+				.6,
+				.5,
+				.6,
+				"#6d6a64"
+			],
+			[
+				0,
+				3.6,
+				0,
+				.18,
+				6.8,
+				.18,
+				iron
+			],
+			[
+				0,
+				7,
+				.1,
+				1.9,
+				.1,
+				.1,
+				iron
+			],
+			...[
+				-.72,
+				0,
+				.72
+			].flatMap((x) => [[
+				x,
+				6.98,
+				.24,
+				.56,
+				.4,
+				.24,
+				iron
+			], [
+				x,
+				6.8,
+				.38,
+				.46,
+				.3,
+				.06,
+				"bulb"
+			]])
+		],
+		bulb: [
+			0,
+			6.5,
+			.75
+		]
+	},
+	room: {
+		parts: [],
+		bulb: [
+			0,
+			0,
+			0
+		]
+	},
+	ceiling: {
+		parts: [
+			[
+				0,
+				-.18,
+				0,
+				.03,
+				.36,
+				.03,
+				iron
+			],
+			[
+				0,
+				-.38,
+				0,
+				.5,
+				.06,
+				.5,
+				iron
+			],
+			[
+				0,
+				-.42,
+				0,
+				.36,
+				.03,
+				.36,
+				"bulb"
+			]
+		],
+		bulb: [
+			0,
+			-.52,
+			0
+		]
+	}
+};
+/** The boxes to draw, and the light itself. */
+function buildLamp({ kind, at, turn = 0 }) {
+	const { color, strength, range, glow } = settings.light.lamps[kind];
+	const quarter = (Math.round(turn / 90) % 4 + 4) % 4;
+	const spin = (x, z) => quarter === 0 ? [x, z] : quarter === 1 ? [z, -x] : quarter === 2 ? [-x, -z] : [-z, x];
+	const shining = new Color(color).multiplyScalar(glow);
+	const parts = shapes[kind].parts.map(([x, y, z, w, h, d, paint]) => {
+		const [px, pz] = spin(x, z);
+		return {
+			at: [
+				at[0] + px,
+				at[1] + y,
+				at[2] + pz
+			],
+			size: quarter % 2 ? [
+				d,
+				h,
+				w
+			] : [
+				w,
+				h,
+				d
+			],
+			color: paint === "bulb" ? shining : new Color(paint)
+		};
+	});
+	const [bx, by, bz] = shapes[kind].bulb;
+	const [x, z] = spin(bx, bz);
+	return {
+		parts,
+		lamp: {
+			at: new Vector3(at[0] + x, at[1] + by, at[2] + z),
+			color: new Color(color),
+			strength,
+			range,
+			down: kind === "street" || kind === "flood" || kind === "ceiling"
+		}
+	};
+}
+// src/valley/builder.ts
+var MeshBuilder = class {
+	tile;
+	/** "tile" = metres covered by one repeat of the texture. */
+	constructor(tile = 2) {
+		this.tile = tile;
+	}
+	positions = [];
+	colors = [];
+	uvs = [];
+	surfaces = [];
+	/** What the next ones are made of: surfaceNumber() in materials.ts. */
+	surface = 0;
+	/** One triangle, seen from the side where a, b, c go counter-clockwise. */
+	triangle(a, b, c, color, shade) {
+		const flat = flattest(a, b, c);
+		for (const corner of [
+			a,
+			b,
+			c
+		]) {
+			this.positions.push(...corner);
+			this.surfaces.push(this.surface);
+			this.colors.push(color.r * shade, color.g * shade, color.b * shade);
+			this.uvs.push(corner[flat === 0 ? 2 : 0] / this.tile, corner[flat === 1 ? 2 : 1] / this.tile);
+		}
+	}
+	/** A triangle that gets its brightness from the way it faces. */
+	litTriangle(a, b, c, color, light = 1) {
+		const [nx, ny, nz] = normal(a, b, c);
+		this.triangle(a, b, c, color, sunlight(nx, ny, nz) * light);
+	}
+	quad(a, b, c, d, color, light = 1) {
+		this.litTriangle(a, b, c, color, light);
+		this.litTriangle(a, c, d, color, light);
+	}
+	/** An upright box between two corners. */
+	box(low, high, color, light = 1, withBottom = true) {
+		const [x0, y0, z0] = low;
+		const [x1, y1, z1] = high;
+		this.quad([
+			x0,
+			y1,
+			z1
+		], [
+			x1,
+			y1,
+			z1
+		], [
+			x1,
+			y1,
+			z0
+		], [
+			x0,
+			y1,
+			z0
+		], color, light);
+		this.quad([
+			x0,
+			y0,
+			z1
+		], [
+			x1,
+			y0,
+			z1
+		], [
+			x1,
+			y1,
+			z1
+		], [
+			x0,
+			y1,
+			z1
+		], color, light);
+		this.quad([
+			x1,
+			y0,
+			z0
+		], [
+			x0,
+			y0,
+			z0
+		], [
+			x0,
+			y1,
+			z0
+		], [
+			x1,
+			y1,
+			z0
+		], color, light);
+		this.quad([
+			x1,
+			y0,
+			z1
+		], [
+			x1,
+			y0,
+			z0
+		], [
+			x1,
+			y1,
+			z0
+		], [
+			x1,
+			y1,
+			z1
+		], color, light);
+		this.quad([
+			x0,
+			y0,
+			z0
+		], [
+			x0,
+			y0,
+			z1
+		], [
+			x0,
+			y1,
+			z1
+		], [
+			x0,
+			y1,
+			z0
+		], color, light);
+		if (withBottom) this.quad([
+			x0,
+			y0,
+			z0
+		], [
+			x1,
+			y0,
+			z0
+		], [
+			x1,
+			y0,
+			z1
+		], [
+			x0,
+			y0,
+			z1
+		], color, light);
+	}
+	/** A four-sided block that can be turned and get narrower towards the top. */
+	block(x, y, z, wide, high, top, turn, color, light = 1) {
+		const ring = (size, height) => [
+			0,
+			1,
+			2,
+			3
+		].map((i) => {
+			const angle = turn + Math.PI / 4 + i * Math.PI / 2;
+			return [
+				x + Math.sin(angle) * size * .7071,
+				height,
+				z + Math.cos(angle) * size * .7071
+			];
+		});
+		const low = ring(wide, y);
+		const up = ring(top, y + high);
+		for (let i = 0; i < 4; i++) {
+			const j = (i + 1) % 4;
+			if (top > 0) this.quad(low[i], low[j], up[j], up[i], color, light);
+			else this.litTriangle(low[i], low[j], [
+				x,
+				y + high,
+				z
+			], color, light);
+		}
+		if (top > 0) this.quad(up[0], up[1], up[2], up[3], color, light);
+	}
+	/** Corners so far. To find one box again in the finished mesh. */
+	get corners() {
+		return this.positions.length / 3;
+	}
+	get isEmpty() {
+		return this.positions.length === 0;
+	}
+	build(material) {
+		const geometry = new BufferGeometry();
+		geometry.setAttribute("position", new Float32BufferAttribute(this.positions, 3));
+		geometry.setAttribute("color", new Float32BufferAttribute(this.colors, 3));
+		geometry.setAttribute("uv", new Float32BufferAttribute(this.uvs, 2));
+		geometry.setAttribute("surface", new Float32BufferAttribute(this.surfaces, 1));
+		const mesh = new Mesh(geometry, material);
+		mesh.matrixAutoUpdate = false;
+		return mesh;
+	}
+};
+/** Fake sun from the south east, baked into the colors. Free while playing. */
+function sunlight(nx, ny, nz) {
+	const { sun, shadowSide } = settings.valley;
+	const facing = nx * sun[0] + ny * sun[1] + nz * sun[2];
+	const sky = .5 + .5 * ny;
+	return shadowSide + Math.max(facing, 0) * .62 + sky * .16;
+}
+function normal(a, b, c) {
+	const [ux, uy, uz] = [
+		b[0] - a[0],
+		b[1] - a[1],
+		b[2] - a[2]
+	];
+	const [vx, vy, vz] = [
+		c[0] - a[0],
+		c[1] - a[1],
+		c[2] - a[2]
+	];
+	const [x, y, z] = [
+		uy * vz - uz * vy,
+		uz * vx - ux * vz,
+		ux * vy - uy * vx
+	];
+	const length = Math.hypot(x, y, z) || 1;
+	return [
+		x / length,
+		y / length,
+		z / length
+	];
+}
+function flattest(a, b, c) {
+	const [x, y, z] = normal(a, b, c).map(Math.abs);
+	return x > y && x > z ? 0 : y > z ? 1 : 2;
+}
+/** Random numbers that are the same every time, so the map never changes. */
+function createRandom(seed) {
+	let state = seed >>> 0;
+	return () => {
+		state = state + 0x6d2b79f5 >>> 0;
+		let t = state;
+		t = Math.imul(t ^ t >>> 15, t | 1);
+		t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+		return ((t ^ t >>> 14) >>> 0) / 4294967296;
+	};
+}
+// src/valley/terrain.ts
+var MORE = 150;
+function createTerrain(file, padList) {
+	const half = file.halfSize;
+	const outside = half + MORE;
+	const SIZE = outside * 2 + 1;
+	const heights = new Float32Array(SIZE * SIZE);
+	const noises = [
+		1,
+		2,
+		3,
+		4,
+		5
+	].map(createNoise);
+	const { at: [lakeX, lakeZ], size: [lakeWide, lakeLong], deep } = file.lake;
+	const { island } = file;
+	/** 1 = the shore. Smaller = in the water, also on the island. */
+	const lakeDistance = (x, z) => Math.hypot((x - lakeX) / lakeWide, (z - lakeZ) / lakeLong);
+	/** Metres from the edge of the island, negative = on it. */
+	const islandDistance = (x, z) => ((x - lakeX) ** 6 + (z - lakeZ) ** 6) ** (1 / 6) - island.half;
+	/** Hills, lake and mountains, before the buildings get their flat places. */
+	function rawHeight(x, z) {
+		let height = 5 * noises[0](x / 38, z / 38) + 2.2 * noises[1](x / 17, z / 17);
+		for (const { at, height: up, width } of file.hills) {
+			const square = ((x - at[0]) ** 2 + (z - at[1]) ** 2) / width ** 2;
+			if (square < 9) height += up * Math.exp(-square);
+		}
+		const lake = lakeDistance(x, z);
+		if (lake < 1.45) {
+			const bed = -deep + noises[1](x / 13, z / 13) * .9;
+			const shore = smooth$1(.8, 1.06, lake);
+			height = height * smooth$1(1.04, 1.45, lake) + bed * (1 - shore) + .25 * shore * (1 - smooth$1(1.1, 1.4, lake));
+			const away = islandDistance(x, z) + noises[1](x / 7, z / 7) * 2 - 1;
+			if (away < 14) height += (island.height - height) * (1 - smooth$1(0, 13, away));
+		}
+		const edge = (Math.abs(x) ** 6 + Math.abs(z) ** 6) ** (1 / 6) + 4 * noises[2](x / 22, z / 22) - 2;
+		if (edge > half - 14) {
+			height += smooth$1(half - 14, half + 34, edge) * (32 + 36 * noises[3](x / 28, z / 28));
+			height += smooth$1(half + 26, half + 80, edge) * 44 * noises[4](x / 36, z / 36);
+		}
+		return height;
+	}
+	const pads = padList.map(({ at, half: size, height }) => ({
+		x: at[0],
+		z: at[1],
+		size,
+		height: height ?? rawHeight(...at)
+	}));
+	for (let row = 0; row < SIZE; row++) for (let column = 0; column < SIZE; column++) heights[row * SIZE + column] = rawHeight(column - outside, row - outside);
+	const SLOPE = 9;
+	for (const { x, z, size, height } of pads) for (let row = Math.floor(z - size[1] - SLOPE); row <= z + size[1] + SLOPE; row++) for (let column = Math.floor(x - size[0] - SLOPE); column <= x + size[0] + SLOPE; column++) {
+		const distance = Math.hypot(Math.max(Math.abs(column - x) - size[0], 0), Math.max(Math.abs(row - z) - size[1], 0));
+		const i = (row + outside) * SIZE + column + outside;
+		heights[i] += (height - heights[i]) * (1 - smooth$1(0, SLOPE, distance));
+	}
+	function heightAt(x, z) {
+		const fx = Math.max(0, Math.min(SIZE - 1.001, x + outside));
+		const fz = Math.max(0, Math.min(SIZE - 1.001, z + outside));
+		const column = Math.floor(fx);
+		const row = Math.floor(fz);
+		const u = fx - column;
+		const v = fz - row;
+		const i = row * SIZE + column;
+		return (heights[i] * (1 - u) + heights[i + 1] * u) * (1 - v) + (heights[i + SIZE] * (1 - u) + heights[i + SIZE + 1] * u) * v;
+	}
+	/** How far a line goes until it meets the ground. Infinity = never. */
+	function rayDistance(x, y, z, dx, dy, dz, most) {
+		const closing = Math.abs(dy) + 1.8 * Math.hypot(dx, dz);
+		let before = 0;
+		for (let t = 0; t < most;) {
+			const gap = y + dy * t - heightAt(x + dx * t, z + dz * t);
+			if (gap <= 0) {
+				let [low, high] = [before, t];
+				for (let i = 0; i < 12; i++) {
+					const middle = (low + high) / 2;
+					if (y + dy * middle > heightAt(x + dx * middle, z + dz * middle)) low = middle;
+					else high = middle;
+				}
+				return high;
+			}
+			before = t;
+			t += Math.max(gap / closing, .08 + t * .002);
+			if (dy > 0 && y + dy * t > 130) return 1e400;
+		}
+		return 1e400;
+	}
+	function normalAt(x, z) {
+		const nx = heightAt(x - .5, z) - heightAt(x + .5, z);
+		const nz = heightAt(x, z - .5) - heightAt(x, z + .5);
+		const length = Math.hypot(nx, 1, nz);
+		return [
+			nx / length,
+			1 / length,
+			nz / length
+		];
+	}
+	return {
+		half,
+		outside,
+		heightAt,
+		normalAt,
+		rayDistance,
+		lakeDistance,
+		islandDistance
+	};
+}
+/** Smooth random hills between 0 and 1. */
+function createNoise(seed) {
+	const random = createRandom(seed * 7919);
+	const values = Float32Array.from({ length: 4096 }, random);
+	return (x, z) => {
+		const column = Math.floor(x);
+		const row = Math.floor(z);
+		let u = x - column;
+		let v = z - row;
+		u = u * u * (3 - 2 * u);
+		v = v * v * (3 - 2 * v);
+		const [c0, c1, r0, r1] = [
+			column & 63,
+			column + 1 & 63,
+			(row & 63) * 64,
+			(row + 1 & 63) * 64
+		];
+		return (values[r0 + c0] * (1 - u) + values[r0 + c1] * u) * (1 - v) + (values[r1 + c0] * (1 - u) + values[r1 + c1] * u) * v;
+	};
+}
+function smooth$1(from, to, value) {
+	const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+	return t * t * (3 - 2 * t);
+}
+// src/valley/growth.ts
+/** "freeAt" = metres to the nearest thing that must stay free. */
+function growNature(amounts, half, freeAt, steepAt) {
+	const random = createRandom(4711);
+	const [thick, leafy] = [createNoise(31), createNoise(32)];
+	const growth = {
+		pines: [],
+		leafyTrees: [],
+		bushes: [],
+		rocks: [],
+		logPiles: []
+	};
+	const CELL = 5;
+	const taken = /* @__PURE__ */ new Map();
+	const keyOf = (x, z) => Math.floor((x + half) / CELL) * 1e3 + Math.floor((z + half) / CELL);
+	const isFree = (x, z, room) => {
+		for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b] of taken.get(keyOf(x + i * CELL, z + j * CELL)) ?? []) if (Math.hypot(a - x, b - z) < room) return false;
+		return true;
+	};
+	const add = (kind, x, z) => {
+		const spot = [Math.round(x * 10) / 10, Math.round(z * 10) / 10];
+		growth[kind].push(spot);
+		const key = keyOf(x, z);
+		taken.set(key, [...taken.get(key) ?? [], spot]);
+	};
+	/** "fits" = how welcome it is there, 0 to 1. */
+	const plant = (kind, room, away, fits) => {
+		for (let tries = 0; growth[kind].length < amounts[kind] && tries < amounts[kind] * 60; tries++) {
+			const [x, z] = [(random() * 2 - 1) * (half - 2), (random() * 2 - 1) * (half - 2)];
+			if (random() > fits(x, z) || freeAt(x, z) < away || !isFree(x, z, room)) continue;
+			add(kind, x, z);
+		}
+	};
+	const forest = (x, z) => Math.min(Math.max((thick(x / 34, z / 34) - .42) * 4, .02), 1);
+	plant("logPiles", 4, 3.4, (x, z) => steepAt(x, z) ? 0 : forest(x, z));
+	plant("rocks", 3.4, 3, (x, z) => steepAt(x, z) ? 1 : .4);
+	plant("pines", 3.1, 3.2, (x, z) => forest(x, z) * (leafy(x / 50, z / 50) < .52 ? 1 : .12));
+	plant("leafyTrees", 4.2, 3.6, (x, z) => Math.max(forest(x, z), .2) * (leafy(x / 50, z / 50) > .48 ? 1 : .12) * (steepAt(x, z) ? .2 : 1));
+	plant("bushes", 1.9, 1.7, (x, z) => .3 + forest(x, z) * .5);
+	return growth;
+}
+// src/valley/outdoors.ts
+var BLACK$2 = "#24272b", STEEL$3 = "#8b9096", RUBBER = "#1d1f22", GLASS = "#5f7f8c";
+var ARMY = "#4c5a3a", ARMY_DARK = "#3d4a2f", SAND = "#a08a63", HAY = "#d9b44f", HAY_DARK = "#b98f35", TIMBER$1 = "#9c7d57", TIMBER_DARK$1 = "#6f5638";
+/** A round thing on its side, made of three crossed boxes. "x" = it rolls along z. */
+function wheel(p, x, y, z, size, thick, hub = STEEL$3) {
+	const s = size;
+	p.box(x, y - s / 2, z, thick, s, s * .62, RUBBER);
+	p.box(x, y - s * .31, z, thick, s * .62, s, RUBBER);
+	p.box(x, y - s * .42, z, thick, s * .84, s * .84, RUBBER);
+	p.box(x, y - s * .2, z, thick + .04, s * .4, s * .4, hub);
+}
+/** Lies on its side, like a machine left it. */
+var hayRoll = (p) => {
+	const s = 1.5;
+	for (const [h, d] of [
+		[1, .42],
+		[.92, .72],
+		[.72, .92],
+		[.42, 1]
+	]) p.box(0, (s - h * s) / 2, 0, 1.3, h * s, d * s, HAY);
+	for (const side of [-.66, .66]) {
+		p.box(side, s * .18, 0, .02, s * .64, s * .64, HAY_DARK);
+		p.box(side * 1.012, s * .33, 0, .02, s * .34, s * .34, HAY);
+	}
+	for (const x of [-.35, .35]) p.box(x, -.005, 0, .05, 1.52, .44 * s, HAY_DARK);
+	p.solid(0, 0, 0, 1.3, s * .95, s * .85, { wood: true });
+};
+var hayBale = (p) => {
+	p.box(0, 0, 0, 1.15, .5, .6, HAY);
+	for (const x of [-.3, .3]) p.box(x, -.005, 0, .04, .515, .615, HAY_DARK);
+	p.solid(0, 0, 0, 1.15, .5, .6, { wood: true });
+};
+/** Steps of bales you can climb. */
+var hayStack = (wide, high) => (p) => {
+	for (let row = 0; row < high; row++) for (let i = 0; i < wide; i++) for (let k = 0; k < high - row; k++) p.put(hayBale, (i - (wide - 1) / 2) * 1.17, -k * .62, 0, row * .5);
+};
+var fence = (long) => (p) => {
+	const posts = Math.max(Math.round(long / 2.2), 1);
+	for (let i = 0; i <= posts; i++) p.box(-long / 2 + long / posts * i, -.3, 0, .14, 1.45, .14, TIMBER_DARK$1);
+	for (const y of [.35, .82]) p.box(0, y, .05, long, .13, .06, TIMBER$1);
+	p.solid(0, 0, 0, long, 1.05, .12, { wood: true });
+};
+var tractor = (p) => {
+	p.box(0, .75, .9, .85, .75, 1.9, "#b5352c");
+	p.box(0, 1.1, 1.86, .7, .35, .05, BLACK$2);
+	for (const x of [-.28, .28]) p.box(x, 1.2, 1.88, .14, .14, .05, "#ffe9b5");
+	p.box(0, .7, -.6, 1.2, .6, 1.3, "#b5352c");
+	for (const x of [-.62, .62]) for (const z of [-1.15, 0]) p.box(x, 1.3, z, .07, 1.2, .07, BLACK$2);
+	p.box(0, 2.5, -.57, 1.45, .1, 1.4, "#8a2a23");
+	p.box(0, 1.3, -.75, .5, .12, .5, BLACK$2);
+	p.box(0, 1.42, -.98, .5, .45, .08, BLACK$2);
+	p.box(0, 1.4, -.05, .4, .06, .06, BLACK$2);
+	p.box(.3, 1.5, 1.2, .09, .8, .09, STEEL$3);
+	for (const x of [-.88, .88]) wheel(p, x, .8, -.6, 1.6, .4, "#d9a13b");
+	for (const x of [-.7, .7]) wheel(p, x, .45, 1.4, .9, .28, "#d9a13b");
+	p.solid(0, 0, .9, 1.5, 1.5, 2.1);
+	p.solid(0, 0, -.6, 2.1, 1.6, 1.6);
+};
+var trailer = (p) => {
+	p.box(0, .65, 0, 2, .12, 3.4, TIMBER$1);
+	for (const x of [-.97, .97]) p.box(x, .77, 0, .07, .55, 3.4, TIMBER_DARK$1);
+	p.box(0, .77, -1.67, 2, .55, .07, TIMBER_DARK$1);
+	p.box(0, .6, 2.2, .12, .1, 1.2, STEEL$3);
+	for (const x of [-1.08, 1.08]) wheel(p, x, .42, -.2, .84, .2);
+	for (const [x, z, y] of [
+		[
+			-.45,
+			-1,
+			0
+		],
+		[
+			.5,
+			-1,
+			0
+		],
+		[
+			-.4,
+			0,
+			0
+		],
+		[
+			.5,
+			.1,
+			0
+		],
+		[
+			0,
+			-.6,
+			.5
+		]
+	]) p.box(x, .77 + y, z, .85, .5, .75, y ? HAY_DARK : HAY);
+	p.solid(0, 0, 0, 2.2, 1.35, 3.5, { wood: true });
+};
+var silo = (p) => {
+	for (const [a, b] of [
+		[3.4, 1.6],
+		[2.9, 2.5],
+		[2.5, 2.9],
+		[1.6, 3.4]
+	]) p.box(0, 0, 0, a, 8, b, "#b9bfc5", {});
+	for (const [a, b, y] of [
+		[
+			3,
+			1.4,
+			8
+		],
+		[
+			2.4,
+			2.4,
+			8
+		],
+		[
+			1.4,
+			3,
+			8
+		],
+		[
+			1.6,
+			1.6,
+			8.5
+		]
+	]) p.box(0, y, 0, a, .5, b, STEEL$3);
+	for (const y of [
+		2,
+		4,
+		6
+	]) for (const [a, b] of [
+		[3.46, 1.66],
+		[2.96, 2.56],
+		[2.56, 2.96],
+		[1.66, 3.46]
+	]) p.box(0, y, 0, a, .12, b, STEEL$3);
+	for (let y = .4; y < 8; y += .4) p.box(0, y, 1.8, .5, .05, .05, BLACK$2);
+	p.solid(0, 0, 0, 2.9, 8.5, 2.9);
+};
+var windPump = (p) => {
+	for (const [x, z] of [
+		[-.8, -.8],
+		[.8, -.8],
+		[.8, .8],
+		[-.8, .8]
+	]) {
+		p.box(x, 0, z, .12, 3.4, .12, STEEL$3, { solid: true });
+		p.box(x * .6, 3.3, z * .6, .1, 3.4, .1, STEEL$3);
+	}
+	for (const y of [1.6, 3.3]) for (const s of [-1, 1]) {
+		p.box(0, y, s * .75, 1.6, .07, .07, STEEL$3);
+		p.box(s * .75, y, 0, .07, .07, 1.6, STEEL$3);
+	}
+	p.box(0, 6.6, 0, .3, .3, 1, BLACK$2);
+	p.box(0, 6.5, -1, .04, .5, .9, "#b5352c");
+	for (let i = 0; i < 8; i++) {
+		const [x, y] = [Math.sin(i / 8 * 6.283), Math.cos(i / 8 * 6.283)];
+		p.box(x * .55, 6.6 + y * .55, .55, .3, .3, .03, "#d5d8d8");
+		p.box(x * .9, 6.6 + y * .9, .55, .42, .42, .03, "#d5d8d8");
+	}
+};
+var trough = (p) => {
+	p.box(0, 0, 0, 2.2, .55, .8, STEEL$3);
+	p.box(0, .5, 0, 2.05, .03, .65, "#4da3bd");
+	p.solid(0, 0, 0, 2.2, .55, .8);
+};
+var scarecrow = (p) => {
+	p.box(0, -.2, 0, .09, 1.9, .09, TIMBER_DARK$1);
+	p.box(0, 1.25, 0, 1.5, .08, .08, TIMBER_DARK$1);
+	p.box(0, .8, 0, .5, .65, .26, "#a03a32");
+	for (const x of [-.5, .5]) p.box(x, 1.16, 0, .45, .2, .2, "#a03a32");
+	p.box(0, 1.5, 0, .32, .32, .3, "#d9c08a");
+	p.box(0, 1.8, 0, .62, .06, .6, HAY_DARK);
+	p.box(0, 1.86, 0, .34, .2, .32, HAY_DARK);
+	for (const x of [-.07, .07]) p.box(x, 1.66, .155, .05, .05, .01, BLACK$2);
+};
+var woodPile = (p) => {
+	for (let row = 0; row < 4; row++) for (let i = 0; i < 6; i++) p.box(-.75 + i * .3, row * .27, 0, .27, .25, .9, (row + i) % 2 ? TIMBER$1 : TIMBER_DARK$1);
+	p.solid(0, 0, 0, 1.85, 1.1, .9, { wood: true });
+};
+/** A box with rails for animals or tools. */
+var stall = (wide, deep) => (p) => {
+	for (const x of [-wide / 2, wide / 2]) {
+		p.box(x, 0, 0, .1, 1.35, deep, TIMBER$1, {
+			solid: true,
+			wood: true
+		});
+		p.box(x, 0, deep / 2, .16, 1.6, .16, TIMBER_DARK$1);
+	}
+	p.box(0, .01, 0, wide, .06, deep, HAY_DARK);
+	p.box(-wide * .2, .05, -deep * .2, .9, .16, .8, HAY);
+};
+var sandbags = (long, high = 3) => (p) => {
+	for (let row = 0; row < high; row++) {
+		const count = Math.round(long / .62);
+		for (let i = 0; i < count - row % 2; i++) p.box(-long / 2 + .31 + row % 2 * .31 + i * .62, row * .27, (i * 7 + row) % 3 * .02 - .02, .6, .26, .42, (i + row) % 3 ? SAND : "#8f7b56");
+	}
+	p.solid(0, 0, 0, long, high * .27, .45);
+};
+var barrier = (p) => {
+	p.box(0, 0, 0, 2.4, .3, .7, "#b9b2a2");
+	p.box(0, .3, 0, 2.4, .65, .34, "#b9b2a2");
+	for (const x of [
+		-.8,
+		0,
+		.8
+	]) p.box(x, .6, .175, .5, .2, .01, "#d9a13b");
+	p.solid(0, 0, 0, 2.4, .95, .5);
+};
+var ammoCrate = (p) => {
+	p.box(0, 0, 0, 1, .42, .5, ARMY);
+	p.box(0, .42, 0, 1.04, .07, .54, ARMY_DARK);
+	p.box(0, .16, .255, .5, .14, .01, "#e8dcc0");
+	for (const x of [-.36, .36]) p.box(x, .3, .27, .08, .14, .03, BLACK$2);
+	p.solid(0, 0, 0, 1, .49, .54, { wood: true });
+};
+var crateStack = (p) => {
+	p.put(ammoCrate, 0, 0);
+	p.put(ammoCrate, .06, .02, 0, .49);
+	p.put(ammoCrate, 1.1, .05);
+};
+/** Half round tent over iron hoops, open at the front. */
+var armyTent = (wide, deep) => (p) => {
+	const high = 2.5;
+	for (const [part, y, h] of [
+		[
+			1,
+			0,
+			1.1
+		],
+		[
+			.94,
+			1.1,
+			.6
+		],
+		[
+			.78,
+			1.7,
+			.45
+		],
+		[
+			.5,
+			2.15,
+			.35
+		]
+	]) for (const side of [-1, 1]) p.box(side * (wide / 2) * part, y, 0, .09, h, deep, ARMY);
+	p.box(0, 2.48, 0, wide * .52, .08, deep, ARMY_DARK, { solid: true });
+	for (const [a, b, y] of [
+		[
+			1,
+			.94,
+			1.1
+		],
+		[
+			.94,
+			.78,
+			1.7
+		],
+		[
+			.78,
+			.5,
+			2.15
+		]
+	]) for (const side of [-1, 1]) p.box(side * (wide / 4) * (a + b), y - .04, 0, wide / 2 * (a - b) + .1, .08, deep, ARMY_DARK);
+	for (const x of [-1, 1]) p.box(x * wide * .36, 0, -deep / 2 + .05, wide * .28, 2, .06, ARMY_DARK);
+	p.box(0, 0, -deep / 2 + .05, wide * .46, high, .06, ARMY_DARK);
+	for (const side of [-1, 1]) p.solid(side * (wide / 2 - .05), 0, 0, .2, 2, deep);
+	p.solid(0, 0, -deep / 2 + .05, wide, 2.4, .12);
+	p.box(0, -.02, 0, wide - .1, .05, deep, "#5a5a48", { walk: true });
+};
+var jeep = (color = ARMY) => (p) => {
+	p.box(0, .55, 0, 1.75, .5, 3.9, color);
+	p.box(0, 1.05, 1.25, 1.55, .18, 1.3, color);
+	p.box(0, .7, 1.97, 1.3, .3, .04, BLACK$2);
+	for (const x of [-.66, .66]) p.box(x, .78, 1.98, .22, .2, .05, "#ffe9b5");
+	p.box(0, .45, 2.08, 1.85, .18, .16, STEEL$3);
+	p.box(0, 1.05, .5, 1.55, .65, .05, GLASS);
+	for (const x of [-.78, .78]) for (const z of [
+		.5,
+		-.75,
+		-1.85
+	]) p.box(x, 1.05, z, .07, .8, .07, BLACK$2);
+	p.box(0, 1.83, -.7, 1.7, .08, 2.5, ARMY_DARK);
+	for (const x of [-.4, .4]) {
+		p.box(x, .95, -.4, .5, .15, .5, BLACK$2);
+		p.box(x, 1.1, -.65, .5, .5, .1, BLACK$2);
+	}
+	p.put((q) => {
+		q.box(0, -.35, 0, .7, .7, .18, RUBBER);
+		q.box(0, -.12, .04, .25, .25, .2, STEEL$3);
+	}, 0, -2.05, 0, 1.05);
+	for (const x of [-.82, .82]) for (const z of [-1.25, 1.3]) wheel(p, x, .4, z, .8, .26);
+	p.solid(0, 0, 0, 1.8, 1.1, 4.1);
+	p.solid(0, 1.1, -.7, 1.7, .8, 2.5);
+};
+var truck = (p) => {
+	p.box(0, .75, 2.2, 2.2, 1.35, 1.7, ARMY);
+	p.box(0, 2.1, 2.05, 2.1, .12, 1.45, ARMY_DARK);
+	p.box(0, 1.45, 3.06, 1.9, .6, .03, GLASS);
+	for (const x of [-1.11, 1.11]) p.box(x, 1.45, 2.3, .03, .55, .9, GLASS);
+	p.box(0, .8, 3.07, 1.5, .45, .05, BLACK$2);
+	for (const x of [-.85, .85]) p.box(x, .85, 3.08, .25, .22, .05, "#ffe9b5");
+	p.box(0, .55, 3.15, 2.3, .25, .2, STEEL$3);
+	p.box(0, .85, -.9, 2.3, .18, 4.3, ARMY_DARK, { walk: true });
+	for (const x of [-1.12, 1.12]) p.box(x, 1.03, -.9, .07, .6, 4.3, ARMY);
+	for (const x of [-1.1, 1.1]) p.box(x, 1.63, -.9, .05, 1.1, 4.3, "#5f6b48");
+	p.box(0, 2.7, -.9, 2.25, .07, 4.35, "#5f6b48");
+	p.box(0, 1.03, 1.22, 2.2, 1.7, .06, "#5f6b48");
+	for (const x of [-1, 1]) for (const z of [
+		2.3,
+		-1.3,
+		-2.4
+	]) wheel(p, x, .52, z, 1.04, .32);
+	p.solid(0, 0, 2.2, 2.3, 2.2, 1.9);
+	for (const x of [-1.12, 1.12]) p.solid(x, 0, -.9, .12, 2.7, 4.3);
+	p.solid(0, 0, -.9, 2.2, 1.03, 4.3);
+	p.solid(0, 1, 1.22, 2.2, 1.7, .1);
+};
+var helicopter = (color = ARMY) => (p) => {
+	p.box(0, .75, .4, 2, 1.7, 3.8, color);
+	p.box(0, .9, 2.5, 1.7, 1.1, .7, GLASS);
+	p.box(0, .8, 2.95, 1.3, .55, .5, color);
+	p.box(0, 2.45, 0, 1.1, .5, 2.4, ARMY_DARK);
+	p.box(0, 1.6, -3.6, .5, .55, 4.6, color);
+	p.box(0, 1.7, -5.9, .14, 1.7, .7, color);
+	p.box(0, 2.2, -5.6, 1.5, .08, .5, ARMY_DARK);
+	p.box(.14, 2.8, -5.95, .05, 1.5, .14, BLACK$2);
+	p.box(.14, 3.48, -5.95, .05, .14, 1.5, BLACK$2);
+	p.box(0, 2.95, 0, .18, .4, .18, STEEL$3);
+	p.box(0, 3.35, 0, .32, .06, 10.4, BLACK$2);
+	p.box(0, 3.36, 0, 10.4, .06, .32, BLACK$2);
+	for (const x of [-1.01, 1.01]) {
+		p.box(x, 1.1, .1, .03, 1.1, 1.5, BLACK$2);
+		p.box(x, 1.4, 1.55, .03, .6, .8, GLASS);
+	}
+	for (const x of [-.95, .95]) {
+		p.box(x, .06, .4, .12, .1, 3.8, STEEL$3);
+		for (const z of [-.8, 1.6]) p.box(x * .9, .12, z, .08, .7, .08, STEEL$3);
+	}
+	for (const x of [-1.5, 1.5]) p.box(x, .95, .3, .4, .4, 1.4, ARMY_DARK);
+	p.solid(0, .1, .4, 2.1, 2.7, 4.6);
+	p.solid(0, 1.6, -3.6, .5, .6, 4.6);
+};
+var radar = (p) => {
+	p.box(0, 0, 0, 2.6, .5, 2.6, "#8d8a86", { solid: true });
+	p.box(0, .5, 0, .7, 2.6, .7, STEEL$3, { solid: true });
+	p.box(0, 3.1, 0, 1.2, .5, .9, STEEL$3);
+	for (const [w, h, z] of [
+		[
+			4.6,
+			1,
+			.6
+		],
+		[
+			4,
+			2,
+			.5
+		],
+		[
+			3,
+			2.8,
+			.4
+		],
+		[
+			1.6,
+			3.2,
+			.3
+		]
+	]) p.box(0, 4.4 - h / 2, z, w, h, .09, "#d5d8d8");
+	p.box(0, 4.35, 1.1, .1, .1, 1.2, BLACK$2);
+	p.box(0, 4.25, 1.7, .3, .3, .2, BLACK$2);
+};
+var generator = (p) => {
+	p.box(0, .15, 0, 2.4, 1.3, 1.1, "#d9a13b");
+	p.box(0, 0, 0, 2.5, .15, 1.2, BLACK$2);
+	for (let i = 0; i < 5; i++) p.box(-.8 + i * .22, .45, .56, .1, .7, .02, BLACK$2);
+	p.box(.75, .8, .56, .5, .4, .02, "#59636b");
+	p.box(.6, .95, .575, .08, .08, .01, "#5aff8c", { light: 6 });
+	p.box(-.9, 1.45, -.2, .14, .6, .14, STEEL$3);
+	p.solid(0, 0, 0, 2.5, 1.45, 1.2);
+};
+var fuelTank = (p) => {
+	for (const [h, d] of [
+		[1.6, .7],
+		[1.3, 1.2],
+		[.7, 1.6]
+	]) p.box(0, .45 + (1.6 - h) / 2, 0, 3.6, h, d, "#d5d8d8");
+	for (const x of [-1.2, 1.2]) p.box(x, 0, 0, .3, .6, 1.2, STEEL$3);
+	p.box(0, 1, .81, .9, .5, .02, "#c7543f");
+	p.solid(0, 0, 0, 3.6, 2.05, 1.5);
+};
+var gunRack = (p) => {
+	p.box(0, 0, -.12, 2.2, 2, .08, TIMBER_DARK$1);
+	p.box(0, 0, .05, 2.2, .2, .4, TIMBER$1);
+	p.box(0, 1.15, 0, 2.2, .08, .16, TIMBER$1);
+	for (let i = 0; i < 6; i++) {
+		if (i === 2 || i === 4) continue;
+		const x = -.9 + i * .36;
+		p.box(x, .2, .06, .06, .4, .1, "#9a6b43");
+		p.box(x, .6, .06, .05, .5, .08, BLACK$2);
+		p.box(x, 1.1, .06, .025, .5, .025, BLACK$2);
+	}
+	p.solid(0, 0, 0, 2.2, 2, .42);
+};
+var lockers = (count) => (p) => {
+	for (let i = 0; i < count; i++) {
+		const x = (i - (count - 1) / 2) * .52;
+		p.box(x, 0, 0, .5, 1.95, .5, i % 2 ? "#5f6b48" : "#6a7652");
+		p.box(x + .15, .95, .26, .04, .16, .02, BLACK$2);
+		for (const y of [
+			1.5,
+			1.6,
+			1.7
+		]) p.box(x, y, .255, .28, .03, .01, BLACK$2);
+	}
+	p.solid(0, 0, 0, count * .52, 1.95, .5);
+};
+var campBed = (p) => {
+	p.box(0, .32, 0, .8, .1, 1.95, SAND);
+	p.box(0, .42, .25, .82, .08, 1.3, ARMY);
+	p.box(0, .42, -.72, .55, .12, .34, "#e9e4d8");
+	for (const z of [
+		-.85,
+		0,
+		.85
+	]) for (const x of [-.36, .36]) p.box(x, 0, z, .05, .32, .05, BLACK$2);
+	p.solid(0, 0, 0, .82, .5, 1.95);
+};
+var radioDesk = (p) => {
+	p.box(0, .7, 0, 2.2, .06, .8, STEEL$3);
+	for (const x of [-1, 1]) p.box(x, 0, 0, .08, .7, .7, BLACK$2);
+	for (const [x, w, h] of [
+		[
+			-.7,
+			.6,
+			.5
+		],
+		[
+			0,
+			.6,
+			.7
+		],
+		[
+			.7,
+			.6,
+			.45
+		]
+	]) {
+		p.box(x, .76, -.12, w, h, .4, ARMY_DARK);
+		p.box(x - .12, .76 + h * .5, .085, .24, h * .32, .01, "#5aff8c", { light: 3 });
+		for (const y of [.12, .24]) p.box(x + .16, .76 + y, .09, .07, .07, .02, "#d9a13b");
+	}
+	p.box(.25, .76, .28, .12, .08, .1, BLACK$2);
+	p.solid(0, 0, 0, 2.2, .76, .8);
+	p.solid(0, .76, -.12, 2, .6, .4);
+};
+/** The whole valley, carved in wood, with little flags. */
+var mapTable = (p) => {
+	p.box(0, .72, 0, 2.6, .1, 2, TIMBER_DARK$1);
+	for (const x of [-1.1, 1.1]) for (const z of [-.8, .8]) p.box(x, 0, z, .12, .72, .12, TIMBER_DARK$1);
+	p.box(0, .82, 0, 2.4, .02, 1.8, "#6f8f54");
+	p.box(0, .83, 0, 1, .02, .8, "#4da3bd", { light: 1.4 });
+	p.box(0, .84, 0, .4, .04, .36, "#6f8f54");
+	for (const [x, z, c] of [
+		[
+			-.95,
+			-.7,
+			"#d9a13b"
+		],
+		[
+			.95,
+			-.7,
+			"#4f8f45"
+		],
+		[
+			-.95,
+			.7,
+			"#c7543f"
+		],
+		[
+			.95,
+			.7,
+			"#3f6f8f"
+		],
+		[
+			0,
+			0,
+			"#c7543f"
+		]
+	]) {
+		p.box(x, .84, z, .02, .22, .02, BLACK$2);
+		p.box(x + .06, .98, z, .12, .08, .01, c, { light: 1.6 });
+	}
+	p.solid(0, 0, 0, 2.6, .84, 2);
+};
+var campfire = (p) => {
+	for (let i = 0; i < 8; i++) p.box(Math.sin(i * .785) * .55, 0, Math.cos(i * .785) * .55, .26, .18, .26, "#8d8a86");
+	p.box(0, .05, 0, .8, .12, .14, TIMBER_DARK$1);
+	p.box(0, .12, 0, .14, .12, .8, TIMBER_DARK$1);
+	p.box(0, .2, 0, .3, .36, .3, "#ff8a1f", { light: 5 });
+	p.box(.06, .3, -.04, .16, .42, .16, "#ffd25e", { light: 7 });
+	p.lamp(0, .9, 0, "lantern");
+	p.smoke("camp", 0, .7, 0);
+};
+var smallTent = (color) => (p) => {
+	for (let i = 0; i < 7; i++) for (const side of [-1, 1]) p.box(side * (1.05 - i * .16), i * .2, 0, .18, .22, 2.2, i % 3 ? color : "#e8dfc9");
+	p.box(0, 0, -1.08, 1.6, .9, .04, color);
+	p.box(0, .01, 0, 1.9, .04, 2.1, "#59636b");
+	p.box(.3, .05, 0, .6, .12, 1.7, "#4d7f8f");
+	for (const side of [-1, 1]) p.solid(side * .95, 0, 0, .25, .7, 2.2, { wood: true });
+};
+// src/valley/furniture.ts
+var WOOD$1 = "#a97c50";
+var DARK_WOOD$1 = "#5d4330";
+var WHITE$1 = "#f1f0ec";
+var BLACK$1 = "#24272b";
+var STEEL$2 = "#b9bfc5";
+var GREEN$1 = "#4f8f45";
+var sofa = (color, wide = 2.4) => (p) => {
+	p.box(0, .1, 0, wide, .32, .95, color);
+	p.box(0, .42, -.36, wide, .42, .22, color);
+	for (const side of [-1, 1]) p.box(side * (wide / 2 - .1), .42, .05, .2, .2, .84, color);
+	const seats = Math.round(wide / .95);
+	for (let i = 0; i < seats; i++) {
+		const width = (wide - .44) / seats;
+		p.box(-wide / 2 + .22 + width * (i + .5), .42, .1, width - .04, .1, .72, "#dcd8cf");
+	}
+	p.box(-wide / 2 + .45, .52, -.16, .4, .36, .14, "#d98d3c");
+	p.box(wide / 2 - .45, .52, -.16, .4, .36, .14, "#4d7f8f");
+	p.solid(0, 0, 0, wide, .5, .95);
+	p.solid(0, .5, -.36, wide, .34, .24);
+};
+var armchair = (color) => sofa(color, 1);
+var rug = (color, edge, wide, deep) => (p) => {
+	p.box(0, .005, 0, wide, .015, deep, edge);
+	p.box(0, .01, 0, wide - .3, .018, deep - .3, color);
+};
+var coffeeTable = (p) => {
+	p.box(0, .34, 0, 1.2, .06, .65, WOOD$1);
+	p.box(0, .12, 0, 1.05, .04, .5, WOOD$1);
+	for (const x of [-.52, .52]) for (const z of [-.26, .26]) p.box(x, 0, z, .05, .34, .05, BLACK$1);
+	p.box(.25, .4, .05, .3, .04, .22, "#c7543f");
+	p.box(.25, .44, .05, .26, .03, .2, "#e8dcc0");
+	p.box(-.3, .4, 0, .12, .14, .12, WHITE$1);
+	p.box(-.3, .54, 0, .16, .14, .16, GREEN$1);
+	p.solid(0, 0, 0, 1.2, .4, .65);
+};
+/** Television on the wall with a low cabinet and speakers. */
+var tvWall = (p) => {
+	p.box(0, .18, .02, 2.4, .34, .42, WHITE$1);
+	for (const x of [
+		-.8,
+		0,
+		.8
+	]) p.box(x, .2, .235, .76, .3, .02, "#dedcd5");
+	p.box(0, .95, -.15, 1.75, 1, .06, BLACK$1);
+	p.box(0, .99, -.115, 1.67, .92, .02, "#3f7fae", { light: 4 });
+	p.box(-.35, 1.02, -.1, .8, .3, .01, "#5aa05c", { light: 4 });
+	p.box(1, .52, 0, .18, .34, .2, BLACK$1);
+	p.box(-1, .52, 0, .18, .34, .2, BLACK$1);
+	p.solid(0, 0, .02, 2.4, .52, .42);
+};
+var plant = (p) => {
+	p.box(0, 0, 0, .36, .38, .36, WHITE$1);
+	p.box(0, .38, 0, .3, .02, .3, DARK_WOOD$1);
+	p.box(0, .4, 0, .06, .4, .06, DARK_WOOD$1);
+	p.box(0, .75, 0, .6, .45, .6, GREEN$1);
+	p.box(.16, 1.1, .1, .4, .35, .4, "#63a552");
+	p.box(-.18, 1, -.14, .38, .4, .38, "#437a3b");
+	p.solid(0, 0, 0, .36, 1.2, .36);
+};
+var floorLamp = (p) => {
+	p.box(0, 0, 0, .32, .03, .32, BLACK$1);
+	p.box(0, .03, 0, .04, 1.45, .04, BLACK$1);
+	p.box(0, 1.42, 0, .36, .3, .36, "#ffe9b5", { light: 5 });
+};
+var hangingLamp = (height, shines = true) => (p) => {
+	p.box(0, height - .75, 0, .03, .75, .03, BLACK$1);
+	p.box(0, height - .95, 0, .42, .2, .42, BLACK$1);
+	p.box(0, height - .97, 0, .32, .03, .32, "#ffeec4", { light: 6 });
+	if (shines) p.lamp(0, height - 1.05, 0, "ceiling");
+};
+var ceilingLight = (height, shines = true) => (p) => {
+	p.box(0, height - .05, 0, .9, .05, .22, "#fff6dd", { light: 6 });
+	if (shines) p.lamp(0, height - .15, 0, "ceiling");
+};
+var painting = (a, b, c, wide = 1.1) => (p) => {
+	p.box(0, 1.25, 0, wide, .75, .04, BLACK$1);
+	p.box(0, 1.3, .025, wide - .1, .65, .02, a);
+	p.box(-wide * .14, 1.36, .04, wide * .42, .3, .01, b);
+	p.box(wide * .2, 1.5, .04, wide * .25, .32, .01, c);
+};
+var diningSet = (chairs) => (p) => {
+	const wide = .7 * chairs + .3;
+	p.box(0, .7, 0, wide, .06, .95, WOOD$1);
+	for (const x of [-wide / 2 + .12, wide / 2 - .12]) for (const z of [-.38, .38]) p.box(x, 0, z, .08, .7, .08, BLACK$1);
+	p.box(0, .76, 0, .3, .09, .3, WHITE$1);
+	p.box(0, .83, 0, .2, .09, .2, "#d9a13b");
+	for (let i = 0; i < chairs; i++) {
+		const x = -wide / 2 + .15 + .7 * (i + .5);
+		for (const side of [-1, 1]) {
+			const z = side * .68;
+			p.box(x, .42, z, .44, .05, .44, "#e4e1da");
+			p.box(x, .47, z + side * .2, .44, .45, .05, "#e4e1da");
+			for (const lx of [-.18, .18]) for (const lz of [-.18, .18]) p.box(x + lx, 0, z + lz, .04, .42, .04, WOOD$1);
+		}
+		p.box(x, .76, .3, .24, .015, .24, WHITE$1);
+		p.box(x, .76, -.3, .24, .015, .24, WHITE$1);
+	}
+	p.solid(0, 0, 0, wide, .76, 1.5);
+};
+/** A row of kitchen units against the wall: fridge, sink, stove, cupboards. */
+var kitchen = (wide, front) => (p) => {
+	const left = -wide / 2;
+	p.box(left + .4, 0, 0, .8, 2.05, .68, STEEL$2);
+	p.box(left + .4, .9, .35, .78, .02, .02, BLACK$1);
+	p.box(left + .72, 1.05, .37, .03, .5, .03, BLACK$1);
+	const units = left + .8;
+	const length = wide - .8;
+	p.box(units + length / 2, .08, -.02, length, .8, .58, front);
+	p.box(units + length / 2, .88, 0, length, .05, .66, "#3b3f45");
+	p.box(units + length / 2, .93, -.32, length, .55, .02, "#dfe5e6");
+	for (let x = units + .6; x < units + length - .1; x += .6) p.box(x, .1, .275, .02, .74, .01, BLACK$1);
+	const stove = units + length - .7;
+	p.box(stove, .93, 0, .6, .015, .5, BLACK$1);
+	for (const x of [-.14, .14]) for (const z of [-.12, .12]) p.box(stove + x, .945, z, .18, .006, .18, "#8c3a2e", { light: 1.1 });
+	p.box(stove, .2, .28, .54, .5, .02, BLACK$1);
+	p.box(stove, 1.6, -.12, .6, .12, .42, STEEL$2);
+	p.box(stove, 1.72, -.2, .26, .9, .26, STEEL$2);
+	const sink = units + .7;
+	p.box(sink, .93, 0, .55, .012, .42, STEEL$2);
+	p.box(sink, .93, -.24, .04, .32, .04, STEEL$2);
+	p.box(sink, 1.22, -.14, .04, .04, .22, STEEL$2);
+	p.box(units + (length - 1.3) / 2, 1.5, -.16, length - 1.4, .65, .34, front);
+	p.box(sink + .75, .93, -.1, .24, .24, .2, "#c7543f");
+	p.solid(left + .4, 0, 0, .8, 2.05, .68);
+	p.solid(units + length / 2, 0, 0, length, .93, .66);
+};
+var kitchenIsland = (p) => {
+	p.box(0, 0, -.1, 2.2, .88, .7, "#4a5560");
+	p.box(0, .88, 0, 2.4, .06, 1, "#efeeea");
+	for (const x of [
+		-.7,
+		0,
+		.7
+	]) {
+		p.box(x, .62, .72, .36, .06, .36, DARK_WOOD$1);
+		p.box(x, 0, .72, .06, .62, .06, BLACK$1);
+		p.box(x, 0, .72, .34, .03, .34, BLACK$1);
+	}
+	p.box(-.6, .94, 0, .35, .03, .25, WOOD$1);
+	p.box(-.6, .97, 0, .18, .08, .1, "#d9b36a");
+	p.solid(0, 0, 0, 2.4, .94, 1);
+};
+var bed = (blanket, wide = 1.8) => (p) => {
+	p.box(0, .08, 0, wide + .1, .24, 2.1, WOOD$1);
+	p.box(0, .08, -1.02, wide + .3, 1.05, .1, DARK_WOOD$1);
+	p.box(0, .32, .02, wide, .22, 2, WHITE$1);
+	p.box(0, .5, .42, wide + .06, .08, 1.24, blanket);
+	p.box(0, .58, .8, wide + .06, .02, .34, "#e9e4d8");
+	const pillows = wide > 1.2 ? [-wide / 4, wide / 4] : [0];
+	for (const x of pillows) p.box(x, .54, -.68, .66, .14, .42, "#ffffff");
+	p.solid(0, 0, 0, wide + .1, .56, 2.1);
+};
+var nightstand = (p) => {
+	p.box(0, .1, 0, .46, .4, .4, WOOD$1);
+	p.box(0, .28, .205, .4, .02, .01, BLACK$1);
+	p.box(0, .5, 0, .1, .18, .1, BLACK$1);
+	p.box(0, .66, 0, .24, .2, .24, "#ffe6ad", { light: 5 });
+	p.lamp(0, .95, .2, "garden");
+	p.solid(0, 0, 0, .46, .5, .4);
+};
+var wardrobe = (wide = 2) => (p) => {
+	p.box(0, 0, 0, wide, 2.2, .6, WHITE$1);
+	const doors = Math.round(wide / .55);
+	for (let i = 1; i < doors; i++) p.box(-wide / 2 + wide / doors * i, .05, .301, .015, 2.1, .01, "#8d8a83");
+	for (let i = 0; i < doors; i++) p.box(-wide / 2 + wide / doors * (i + .85), 1, .315, .025, .25, .025, BLACK$1);
+	p.solid(0, 0, 0, wide, 2.2, .6);
+};
+var desk = (p) => {
+	p.box(0, .7, 0, 1.6, .05, .72, WOOD$1);
+	p.box(-.55, 0, 0, .4, .7, .62, WHITE$1);
+	p.box(.74, 0, 0, .06, .7, .66, WHITE$1);
+	p.box(.1, .75, -.2, .2, .12, .12, BLACK$1);
+	p.box(.1, .86, -.2, .85, .46, .05, BLACK$1);
+	p.box(.1, .89, -.17, .79, .4, .02, "#356b9c", { light: 4.5 });
+	p.box(.1, .75, .12, .44, .02, .15, BLACK$1);
+	p.box(.45, .75, .12, .07, .03, .1, BLACK$1);
+	p.box(-.6, .75, -.1, .3, .24, .05, "#c7543f");
+	p.box(.1, .44, .75, .5, .08, .5, BLACK$1);
+	p.box(.1, .52, .99, .46, .62, .07, BLACK$1);
+	p.box(.1, .08, .75, .07, .36, .07, STEEL$2);
+	p.box(.1, .03, .75, .5, .05, .08, BLACK$1);
+	p.box(.1, .03, .75, .08, .05, .5, BLACK$1);
+	p.solid(0, 0, 0, 1.6, .75, .72);
+};
+var bookshelf = (p) => {
+	const books = [
+		"#c7543f",
+		"#3f6f8f",
+		"#d9a13b",
+		"#4f8f45",
+		"#7b5a86",
+		"#e4e1da"
+	];
+	p.box(0, 0, -.13, 1.4, 2, .04, DARK_WOOD$1);
+	for (const x of [-.68, .68]) p.box(x, 0, 0, .04, 2, .32, DARK_WOOD$1);
+	for (let row = 0; row < 6; row++) {
+		p.box(0, row * .392, 0, 1.36, .035, .3, DARK_WOOD$1);
+		if (row === 5) break;
+		for (let i = 0; i < 5; i++) {
+			const height = .2 + (row * 3 + i * 5) % 4 * .03;
+			p.box(-.52 + i * .21 + (row + i) % 3 * .02, row * .392 + .035, 0, .16, height, .2, books[(row * 2 + i) % 6]);
+		}
+	}
+	p.solid(0, 0, 0, 1.4, 2, .32);
+};
+var toilet = (p) => {
+	p.box(0, .36, -.24, .42, .42, .18, WHITE$1);
+	p.box(0, 0, .06, .3, .36, .44, WHITE$1);
+	p.box(0, .36, .1, .4, .06, .5, "#ffffff");
+	p.solid(0, 0, 0, .42, .45, .7);
+};
+var washbasin = (p) => {
+	p.box(0, .4, 0, 1, .38, .48, WOOD$1);
+	p.box(0, .78, 0, 1.04, .1, .52, WHITE$1);
+	p.box(0, .88, .02, .6, .004, .32, "#c8d6da");
+	p.box(0, .88, -.2, .04, .16, .04, STEEL$2);
+	p.box(0, 1.02, -.14, .04, .03, .14, STEEL$2);
+	p.box(0, 1.2, -.25, .95, .75, .03, BLACK$1);
+	p.box(0, 1.23, -.232, .89, .69, .01, "#cfe4ec", { light: 1.15 });
+	p.solid(0, .3, 0, 1.04, .6, .52);
+};
+var shower = (p) => {
+	p.box(0, 0, 0, 1.1, .05, 1.1, WHITE$1);
+	p.box(0, .05, 0, 1, .004, 1, "#8fa3aa");
+	p.box(0, .05, .53, 1.1, 2, .03, "#cfeaf4", { glass: true });
+	p.box(0, .9, -.5, .05, 1.25, .05, STEEL$2);
+	p.box(0, 2.1, -.32, .32, .03, .32, STEEL$2);
+};
+var bathtub = (p) => {
+	p.box(0, 0, 0, 1.75, .56, .8, WHITE$1);
+	p.box(0, .53, 0, 1.5, .035, .58, "#7fc4da");
+	p.box(.8, .56, 0, .05, .2, .05, STEEL$2);
+	p.solid(0, 0, 0, 1.75, .56, .8);
+};
+var washingMachine = (p) => {
+	p.box(0, 0, 0, .6, .86, .6, WHITE$1);
+	p.box(0, .24, .305, .38, .38, .02, "#59636b");
+	p.box(0, .74, .305, .5, .06, .01, BLACK$1);
+	p.solid(0, 0, 0, .6, .86, .6);
+};
+var coatRack = (p) => {
+	p.box(0, 1.6, -.02, 1.1, .1, .04, WOOD$1);
+	for (const [x, color] of [
+		[-.38, "#3f6f8f"],
+		[-.05, "#c7543f"],
+		[.32, "#59636b"]
+	]) p.box(x, .85, .08, .28, .75, .12, color);
+	p.box(0, 0, .1, 1.1, .4, .34, WOOD$1);
+	p.solid(0, 0, .1, 1.1, .4, .34);
+};
+var fireplace = (p) => {
+	p.box(0, 0, 0, 1.6, 2.8, .5, "#7d7a75");
+	p.box(0, .35, .251, 1, .62, .02, BLACK$1);
+	p.box(0, .38, .27, .8, .12, .05, DARK_WOOD$1);
+	p.box(-.12, .5, .27, .24, .26, .03, "#ff9b2e", { light: 6 });
+	p.lamp(0, .7, .6, "lantern");
+	p.box(.14, .5, .27, .18, .18, .03, "#ffd25e", { light: 7 });
+	p.box(0, 1.1, .08, 1.8, .08, .6, DARK_WOOD$1);
+	p.solid(0, 0, 0, 1.6, 2.8, .5);
+};
+var lounger = (p) => {
+	p.box(0, .24, .15, .68, .08, 1.4, WHITE$1);
+	p.box(0, .32, -.62, .68, .45, .1, WHITE$1);
+	p.box(0, .32, .2, .6, .06, 1.2, "#5aa7bd");
+	for (const x of [-.28, .28]) for (const z of [-.5, .75]) p.box(x, 0, z, .06, .24, .06, WOOD$1);
+	p.solid(0, 0, 0, .68, .36, 1.7);
+};
+var parasol = (p) => {
+	p.box(0, 0, 0, .5, .08, .5, "#59636b");
+	p.box(0, .08, 0, .06, 2.3, .06, WOOD$1);
+	p.box(0, 2.3, 0, 2.6, .08, 2.6, "#e8dfc9");
+	p.box(0, 2.38, 0, 1.6, .12, 1.6, "#e8dfc9");
+};
+var grill = (p) => {
+	p.box(0, .5, 0, 1, .4, .55, BLACK$1);
+	p.box(0, .9, -.05, .9, .22, .45, "#3b3f45");
+	p.box(.75, .82, 0, .5, .05, .5, STEEL$2);
+	for (const x of [-.42, .42]) for (const z of [-.2, .2]) p.box(x, 0, z, .06, .5, .06, BLACK$1);
+	p.solid(0, 0, 0, 1, 1.1, .55);
+};
+var planter = (wide) => (p) => {
+	p.box(0, 0, 0, wide, .45, .5, "#6b7078");
+	const flowers = [
+		"#e66f8a",
+		"#f2c14e",
+		"#ffffff"
+	];
+	for (let i = 0; i < wide / .35 - 1; i++) {
+		p.box(-wide / 2 + .3 + i * .35, .45, 0, .32, .28, .38, i % 2 ? GREEN$1 : "#63a552");
+		p.box(-wide / 2 + .3 + i * .35, .73, .05, .12, .08, .12, flowers[i % 3]);
+	}
+	p.solid(0, 0, 0, wide, .7, .5);
+};
+// src/valley/furnitureWork.ts
+var WOOD = "#a97c50", DARK_WOOD = "#5d4330", WHITE = "#f1f0ec", BLACK = "#24272b", STEEL$1 = "#b9bfc5", GREEN = "#4f8f45";
+var SCREEN = "#356b9c", CHART = "#5aa05c", RED$1 = "#c7543f", GOLD = "#d9a13b", TEAL = "#4d7f8f", GREY = "#59636b";
+var officeChair = (color = BLACK) => (p) => {
+	p.box(0, .44, 0, .5, .08, .5, color);
+	p.box(0, .52, -.23, .46, .6, .07, color);
+	p.box(0, .1, 0, .07, .34, .07, STEEL$1);
+	p.box(0, .03, 0, .52, .05, .08, BLACK);
+	p.box(0, .03, 0, .08, .05, .52, BLACK);
+};
+var monitor = (p, x, y, z, wide = .6, picture = SCREEN) => {
+	p.box(x, y, z, .18, .1, .12, BLACK);
+	p.box(x, y + .1, z, wide, wide * .58, .04, BLACK);
+	p.box(x, y + .125, z + .023, wide - .05, wide * .58 - .05, .01, picture, { light: 4 });
+};
+/** Two desks face to face, with a low wall between them. */
+var deskPair = (p) => {
+	p.box(0, .7, 0, 1.5, .05, 1.5, WHITE);
+	p.box(0, .75, 0, 1.5, .38, .05, TEAL);
+	for (const x of [-.7, .7]) p.box(x, 0, 0, .05, .7, 1.4, STEEL$1);
+	for (const side of [-1, 1]) p.put((q) => {
+		monitor(q, .1, .75, -.42);
+		q.box(.1, .75, .02, .42, .02, .15, BLACK);
+		q.box(-.5, .75, -.25, .22, .06, .3, side > 0 ? RED$1 : GOLD);
+		q.put(officeChair(), .05, .75, 180);
+	}, 0, side * .42, side > 0 ? 0 : 180);
+	p.solid(0, 0, 0, 1.5, .78, 1.5);
+};
+var bossDesk = (p) => {
+	p.box(0, 0, .32, 2.1, .72, .06, DARK_WOOD);
+	for (const x of [-.95, .95]) p.box(x, 0, 0, .12, .72, .8, DARK_WOOD);
+	p.box(0, .72, 0, 2.3, .07, 1, DARK_WOOD);
+	p.put((q) => monitor(q, .45, .79, 0, .7), 0, 0, 180);
+	p.box(.5, .79, .1, .34, .03, .25, WHITE);
+	p.box(.85, .79, .2, .08, .2, .08, GOLD);
+	p.put(officeChair(DARK_WOOD), 0, -.85);
+	p.solid(0, 0, 0, 2.3, .79, 1);
+};
+var meetingTable = (long) => (p) => {
+	p.box(0, .7, 0, long, .07, 1.25, WOOD);
+	for (const x of [-long / 2 + .5, long / 2 - .5]) p.box(x, 0, 0, .5, .7, .6, BLACK);
+	p.box(0, .77, 0, .35, .05, .35, BLACK);
+	const seats = Math.floor(long / .8);
+	for (let i = 0; i < seats; i++) for (const side of [-1, 1]) {
+		const x = -long / 2 + long / seats * (i + .5);
+		p.put(officeChair(TEAL), x, side * .95, side < 0 ? 0 : 180);
+		p.box(x, .77, side * .38, .22, .012, .3, WHITE);
+	}
+	p.solid(0, 0, 0, long, .77, 1.3);
+};
+var whiteboard = (p) => {
+	p.box(0, .95, 0, 2.2, 1.15, .05, STEEL$1);
+	p.box(0, 1, .03, 2.1, 1.05, .02, "#ffffff");
+	for (const [x, y, w, color] of [
+		[
+			-.6,
+			1.7,
+			.6,
+			TEAL
+		],
+		[
+			-.55,
+			1.5,
+			.7,
+			TEAL
+		],
+		[
+			.4,
+			1.3,
+			.12,
+			RED$1
+		],
+		[
+			.6,
+			1.3,
+			.12,
+			GOLD
+		],
+		[
+			.8,
+			1.3,
+			.12,
+			GREEN
+		]
+	]) p.box(x, y, .045, w, w < .2 ? .45 : .05, .01, color);
+};
+var wallScreen = (p) => {
+	p.box(0, .95, 0, 2.2, 1.25, .06, BLACK);
+	p.box(0, .99, .035, 2.12, 1.17, .01, SCREEN, { light: 3.6 });
+	p.box(-.45, 1.2, .045, .9, .6, .01, CHART, { light: 3.6 });
+	p.box(.6, 1.2, .045, .5, .3, .01, GOLD, { light: 3 });
+};
+var filingCabinet = (p) => {
+	p.box(0, 0, 0, .9, 1.35, .48, STEEL$1);
+	for (let i = 0; i < 4; i++) {
+		p.box(0, .04 + i * .33, .245, .84, .29, .01, "#d5d8d8");
+		p.box(0, .2 + i * .33, .26, .2, .025, .02, BLACK);
+	}
+	p.box(-.2, 1.35, 0, .36, .1, .3, RED$1);
+	p.solid(0, 0, 0, .9, 1.35, .48);
+};
+var printer = (p) => {
+	p.box(0, 0, 0, .75, .95, .65, WHITE);
+	p.box(0, .95, 0, .7, .14, .6, GREY);
+	p.box(.2, 1.1, .2, .22, .02, .14, SCREEN, { light: 4 });
+	p.box(-.45, .6, 0, .2, .04, .4, STEEL$1);
+	p.solid(0, 0, 0, .75, 1.1, .65);
+};
+var waterCooler = (p) => {
+	p.box(0, 0, 0, .36, .95, .36, WHITE);
+	p.box(0, .95, 0, .3, .42, .3, "#7fc4da");
+	p.box(0, .7, .19, .16, .1, .04, BLACK);
+	p.solid(0, 0, 0, .36, 1.35, .36);
+};
+var serverRack = (p) => {
+	p.box(0, 0, 0, .75, 2.1, .9, BLACK);
+	for (let i = 0; i < 9; i++) {
+		p.box(0, .12 + i * .21, .455, .66, .16, .01, GREY);
+		p.box(-.24, .18 + i * .21, .465, .04, .03, .01, i % 3 ? "#5aff8c" : "#ff9b2e", { light: 5 });
+		p.box(-.16, .18 + i * .21, .465, .04, .03, .01, "#5ab4ff", { light: i % 2 ? 5 : 1 });
+	}
+	p.solid(0, 0, 0, .75, 2.1, .9);
+};
+var vendingMachine = (color = RED$1) => (p) => {
+	p.box(0, 0, 0, 1, 1.95, .8, color);
+	p.box(-.1, .55, .405, .68, 1.25, .01, "#dfe5e6", { light: 2.6 });
+	for (let row = 0; row < 4; row++) for (let i = 0; i < 4; i++) p.box(-.35 + i * .17, .62 + row * .3, .42, .09, .18, .02, [
+		RED$1,
+		GOLD,
+		GREEN,
+		TEAL
+	][(row + i) % 4], { light: 1.8 });
+	p.box(.38, 1.1, .41, .14, .3, .02, BLACK);
+	p.box(-.1, .2, .41, .6, .22, .02, BLACK);
+	p.solid(0, 0, 0, 1, 1.95, .8);
+};
+var reception = (long) => (p) => {
+	p.box(0, 0, 0, long, 1.02, .6, DARK_WOOD);
+	p.box(0, .2, .31, long - .2, .6, .02, WOOD);
+	p.box(0, 1.02, .03, long + .1, .06, .76, "#efeeea");
+	p.box(-long / 2 + .5, 1.08, .1, .14, .09, .14, GOLD);
+	p.put((q) => monitor(q, 0, .9, 0, .5), .4, -.15, 180);
+	p.box(long / 2 - .4, 1.08, 0, .16, .16, .16, WHITE);
+	p.box(long / 2 - .4, 1.24, 0, .3, .26, .3, "#e66f8a");
+	p.solid(0, 0, 0, long, 1.08, .7);
+};
+var keyWall = (p) => {
+	p.box(0, .9, 0, 2, 1.2, .08, WOOD);
+	for (let row = 0; row < 4; row++) for (let i = 0; i < 7; i++) {
+		p.box(-.84 + i * .28, 1 + row * .27, .045, .22, .2, .01, DARK_WOOD);
+		if ((row * 3 + i) % 4) p.box(-.84 + i * .28, 1.04 + row * .27, .06, .04, .09, .02, GOLD);
+	}
+};
+var stool = (p) => {
+	p.box(0, .68, 0, .36, .07, .36, DARK_WOOD);
+	p.box(0, 0, 0, .06, .68, .06, STEEL$1);
+	p.box(0, 0, 0, .34, .03, .34, STEEL$1);
+};
+var bar = (long) => (p) => {
+	p.box(0, 0, -.95, long, .9, .45, DARK_WOOD);
+	p.box(0, .9, -1.15, long, 1.3, .05, "#cfe4ec");
+	for (let row = 0; row < 3; row++) {
+		p.box(0, .95 + row * .42, -1.02, long, .04, .24, WOOD);
+		for (let i = 0; i < long / .24 - 1; i++) {
+			const high = .2 + (row + i * 3) % 3 * .04;
+			p.box(-long / 2 + .24 + i * .24, .99 + row * .42, -1.02, .08, high, .08, [
+				GREEN,
+				GOLD,
+				RED$1,
+				TEAL,
+				"#7b5a86"
+			][(row * 2 + i) % 5]);
+		}
+	}
+	p.box(0, 0, .3, long, 1.02, .5, WOOD);
+	p.box(0, 1.02, .33, long + .12, .06, .68, DARK_WOOD);
+	p.box(0, .98, .56, long, .03, .02, "#ffd9a0", { light: 3 });
+	for (let x = -long / 2 + .5; x < long / 2; x += .85) p.put(stool, x, .98);
+	p.box(-.6, 1.08, .3, .07, .14, .07, "#cfe4ec");
+	p.box(.4, 1.08, .25, .3, .04, .2, STEEL$1);
+	p.solid(0, 0, -.95, long, 2.2, .5);
+	p.solid(0, 0, .3, long, 1.08, .66);
+};
+var bistroTable = (cloth = WHITE) => (p) => {
+	p.box(0, 0, 0, .45, .04, .45, BLACK);
+	p.box(0, .04, 0, .08, .68, .08, BLACK);
+	p.box(0, .7, 0, .92, .05, .92, cloth);
+	p.box(0, .75, 0, .07, .16, .07, "#7fc4da");
+	p.box(0, .9, 0, .14, .1, .14, "#e66f8a");
+	for (const turn of [0, 180]) p.put((q) => {
+		q.box(0, .42, 0, .42, .05, .42, WOOD);
+		q.box(0, .47, -.19, .42, .45, .04, WOOD);
+		for (const x of [-.17, .17]) for (const z of [-.17, .17]) q.box(x, 0, z, .04, .42, .04, DARK_WOOD);
+	}, 0, turn ? .75 : -.75, turn);
+	for (const z of [-.28, .28]) p.box(0, .75, z, .24, .015, .24, WHITE);
+	p.solid(0, 0, 0, .92, .75, .92);
+};
+var bench = (color, wide = 1.8) => (p) => {
+	p.box(0, .3, 0, wide, .14, .55, color);
+	p.box(0, .44, -.24, wide, .45, .1, color);
+	for (const x of [-wide / 2 + .12, wide / 2 - .12]) p.box(x, 0, 0, .06, .3, .45, STEEL$1);
+	p.solid(0, 0, 0, wide, .45, .55);
+};
+var piano = (p) => {
+	p.box(0, .55, 0, 1.5, .35, .65, BLACK);
+	p.box(0, .9, -.22, 1.5, .45, .22, BLACK);
+	p.box(0, .76, .35, 1.36, .03, .2, "#ffffff");
+	for (let i = 0; i < 9; i++) p.box(-.58 + i * .145, .79, .31, .05, .02, .11, BLACK);
+	for (const x of [-.7, .7]) p.box(x, 0, 0, .09, .55, .6, BLACK);
+	p.box(0, 0, .95, .8, .45, .35, DARK_WOOD);
+	p.solid(0, 0, 0, 1.5, 1.35, .7);
+};
+var poolTable = (p) => {
+	for (const x of [-1, 1]) for (const z of [-.45, .45]) p.box(x, 0, z, .16, .62, .16, DARK_WOOD);
+	p.box(0, .6, 0, 2.5, .22, 1.4, DARK_WOOD);
+	p.box(0, .8, 0, 2.2, .03, 1.1, "#2e7d5b");
+	for (const [x, z, color] of [
+		[
+			-.6,
+			0,
+			WHITE
+		],
+		[
+			.5,
+			0,
+			RED$1
+		],
+		[
+			.6,
+			.08,
+			GOLD
+		],
+		[
+			.6,
+			-.08,
+			TEAL
+		],
+		[
+			.1,
+			.3,
+			"#7b5a86"
+		]
+	]) p.box(x, .83, z, .07, .06, .07, color);
+	p.box(-.3, .84, -.35, 1.3, .025, .025, WOOD);
+	p.solid(0, 0, 0, 2.5, .85, 1.4);
+};
+var arcade = (color) => (p) => {
+	p.box(0, 0, 0, .72, 1.85, .75, color);
+	p.box(0, 1, .38, .58, .5, .02, "#7b5af0", { light: 3.4 });
+	p.box(-.1, 1.12, .395, .2, .2, .01, "#ffe14d", { light: 4 });
+	p.box(0, .84, .46, .66, .1, .25, BLACK);
+	p.box(0, 1.62, .385, .64, .16, .02, "#ff9b2e", { light: 4 });
+	p.solid(0, 0, 0, .72, 1.85, .85);
+};
+var aquarium = (p) => {
+	p.box(0, 0, 0, 1.5, .75, .5, DARK_WOOD);
+	p.box(0, .75, 0, 1.44, .62, .44, "#3f9bc4", { light: 2 });
+	p.box(0, .76, .225, 1.4, .1, .01, "#e0c390", { light: 1.6 });
+	for (const [x, y, color] of [
+		[
+			-.4,
+			1.1,
+			"#ff9b2e"
+		],
+		[
+			.2,
+			1.2,
+			"#ffe14d"
+		],
+		[
+			.5,
+			1,
+			RED$1
+		]
+	]) p.box(x, y, .228, .12, .06, .01, color, { light: 2.4 });
+	for (const x of [
+		-.6,
+		.05,
+		.62
+	]) p.box(x, .84, .226, .06, .3, .01, GREEN, { light: 1.6 });
+	p.box(0, 1.37, 0, 1.5, .08, .5, BLACK);
+	p.solid(0, 0, 0, 1.5, 1.45, .5);
+};
+var luggage = (p) => {
+	p.box(0, .12, 0, 1.1, .05, .6, GOLD);
+	for (const x of [-.5, .5]) p.box(x, .12, 0, .05, 1.5, .05, GOLD);
+	p.box(0, 1.6, 0, 1.05, .05, .05, GOLD);
+	p.box(-.25, .17, 0, .45, .6, .3, RED$1);
+	p.box(.25, .17, 0, .4, .45, .35, TEAL);
+	p.box(.2, .62, 0, .5, .28, .3, "#8a6a55");
+	p.solid(0, 0, 0, 1.1, .9, .6);
+};
+var shelf = (goods, wide = 1.6) => (p) => {
+	for (const x of [-wide / 2 + .03, wide / 2 - .03]) p.box(x, 0, 0, .05, 2, .42, STEEL$1);
+	for (let row = 0; row < 5; row++) {
+		p.box(0, .1 + row * .44, 0, wide, .035, .42, STEEL$1);
+		for (let i = 0; i < wide / .27 - 1; i++) {
+			const k = (row * 5 + i * 3) % goods.length;
+			if ((row * 7 + i * 5) % 9 === 0) continue;
+			p.box(-wide / 2 + .22 + i * .27, .135 + row * .44, .02, .2, .16 + (row + i) % 3 * .06, .28, goods[k]);
+		}
+	}
+	p.solid(0, 0, 0, wide, 2, .42);
+};
+var food = [
+	RED$1,
+	GOLD,
+	GREEN,
+	"#e8dcc0",
+	TEAL,
+	"#d98d3c"
+];
+var medicine = [
+	WHITE,
+	"#7fc4da",
+	RED$1,
+	"#d6e2e6",
+	GREEN
+];
+var linen = [
+	WHITE,
+	"#d6e2e6",
+	"#e9e4d8",
+	"#7f97a3"
+];
+var treadmill = (p) => {
+	p.box(0, .05, .1, .75, .16, 1.75, BLACK);
+	p.box(0, .21, .15, .5, .02, 1.5, GREY);
+	for (const x of [-.34, .34]) p.box(x, .2, -.6, .06, 1, .06, STEEL$1);
+	p.box(0, 1.15, -.62, .8, .3, .1, BLACK);
+	p.box(0, 1.19, -.56, .4, .2, .01, CHART, { light: 4 });
+	p.solid(0, 0, .1, .75, .22, 1.75);
+	p.solid(0, .2, -.6, .8, 1.2, .14);
+};
+var weightBench = (p) => {
+	p.box(0, .38, .1, .36, .1, 1.3, RED$1);
+	for (const z of [-.4, .6]) p.box(0, 0, z, .3, .38, .08, BLACK);
+	for (const x of [-.55, .55]) p.box(x, 0, -.55, .07, 1.15, .07, STEEL$1);
+	p.box(0, 1.1, -.5, 1.9, .045, .045, STEEL$1);
+	for (const x of [
+		-.85,
+		-.76,
+		.76,
+		.85
+	]) p.box(x, .9, -.5, .06, .44, .44, BLACK);
+	p.solid(0, 0, 0, 1.2, .5, 1.5);
+};
+var dumbbells = (p) => {
+	p.box(0, .35, 0, 1.8, .05, .35, BLACK);
+	p.box(0, .75, -.05, 1.8, .05, .35, BLACK);
+	for (const x of [-.85, .85]) p.box(x, 0, 0, .06, .85, .5, BLACK);
+	for (let i = 0; i < 6; i++) for (const y of [.4, .8]) {
+		p.box(-.7 + i * .28, y, 0, .07, .13, .13, GREY);
+		p.box(-.58 + i * .28, y, 0, .07, .13, .13, GREY);
+	}
+	p.solid(0, 0, 0, 1.8, .9, .5);
+};
+var punchingBag = (height) => (p) => {
+	p.box(0, height - .6, 0, .03, .6, .03, STEEL$1);
+	p.box(0, .75, 0, .36, height - 1.35, .36, RED$1);
+	p.solid(0, .75, 0, .36, 1.4, .36);
+};
+var yogaMat = (color) => (p) => p.box(0, .005, 0, .65, .02, 1.8, color);
+var hospitalBed = (p) => {
+	p.box(0, .3, 0, .95, .12, 2, STEEL$1);
+	p.box(0, .42, 0, .9, .16, 1.95, "#ffffff");
+	p.box(0, .56, .35, .94, .05, 1.2, "#7fc4da");
+	p.box(0, .58, -.72, .6, .12, .36, WHITE);
+	p.box(0, .3, -1.02, .95, .75, .05, WHITE);
+	p.box(0, .3, 1.02, .95, .5, .05, WHITE);
+	for (const x of [-.4, .4]) for (const z of [-.85, .85]) p.box(x, 0, z, .07, .3, .07, BLACK);
+	p.box(.62, 0, -.8, .03, 1.75, .03, STEEL$1);
+	p.box(.62, 1.45, -.8, .14, .24, .05, "#d6e2e6");
+	p.solid(0, 0, 0, .95, .6, 2.1);
+};
+var vitalsMonitor = (p) => {
+	p.box(0, 0, 0, .4, .05, .4, BLACK);
+	p.box(0, .05, 0, .05, 1.05, .05, STEEL$1);
+	p.box(0, 1.1, 0, .5, .4, .14, WHITE);
+	p.box(0, 1.14, .075, .42, .31, .01, "#12301f", { light: 1.6 });
+	p.box(0, 1.3, .085, .36, .02, .01, "#5aff8c", { light: 5 });
+	p.box(.05, 1.3, .085, .02, .13, .01, "#5aff8c", { light: 5 });
+};
+var curtain = (long, height) => (p) => {
+	p.box(0, height - .12, 0, long, .04, .05, STEEL$1);
+	for (let i = 0; i < long / .22; i++) p.box(-long / 2 + .11 + i * .22, .25, i % 2 ? .03 : -.03, .22, height - .4, .04, i % 2 ? "#9fc6c9" : "#8fb9bd");
+};
+var operatingTable = (height) => (p) => {
+	p.box(0, 0, 0, .5, .75, .7, STEEL$1);
+	p.box(0, .75, 0, .75, .12, 2, TEAL);
+	p.box(0, .87, -.75, .45, .08, .3, WHITE);
+	p.box(0, height - .7, 0, .06, .7, .06, STEEL$1);
+	p.box(0, height - .85, 0, .9, .16, .9, WHITE);
+	p.box(0, height - .875, 0, .7, .03, .7, "#eaf6ff", { light: 7 });
+	p.lamp(0, height - .95, 0, "ceiling");
+	p.solid(0, 0, 0, .75, .9, 2);
+};
+var medicalCart = (p) => {
+	p.box(0, .12, 0, .7, .7, .45, RED$1);
+	for (let i = 0; i < 3; i++) p.box(0, .16 + i * .22, .23, .62, .18, .01, WHITE);
+	p.box(0, .82, 0, .74, .03, .49, STEEL$1);
+	p.box(-.18, .85, 0, .16, .14, .12, WHITE);
+	p.box(.12, .85, .05, .1, .18, .1, "#7fc4da");
+	p.solid(0, 0, 0, .7, .85, .45);
+};
+var xrayMachine = (height) => (p) => {
+	p.box(0, .6, 0, 2.1, .12, .8, WHITE);
+	p.box(0, 0, 0, .7, .6, .6, STEEL$1);
+	p.box(.3, height - .35, -.2, .3, .35, .3, STEEL$1);
+	p.box(.3, 1.35, -.05, .16, height - 1.7, .16, STEEL$1);
+	p.box(.3, 1.1, 0, .45, .32, .4, WHITE);
+	p.box(.3, 1.08, 0, .25, .02, .25, "#ffe9b5", { light: 4 });
+	p.solid(0, 0, 0, 2.1, .75, .8);
+};
+/** Pictures of bones on a bright wall. */
+var lightBox = (p) => {
+	p.box(0, 1.1, 0, 1.7, .85, .06, WHITE);
+	p.box(0, 1.14, .035, 1.62, .77, .01, "#d6ecff", { light: 3 });
+	for (const x of [
+		-.5,
+		.05,
+		.55
+	]) {
+		p.box(x, 1.2, .045, .42, .62, .01, "#16222e");
+		for (let i = 0; i < 4; i++) p.box(x, 1.3 + i * .12, .055, .26, .035, .01, "#bcd3e6", { light: 1.8 });
+		p.box(x, 1.24, .056, .04, .54, .01, "#bcd3e6", { light: 1.8 });
+	}
+};
+var labTable = (long) => (p) => {
+	p.box(0, 0, 0, long, .86, .66, WHITE);
+	p.box(0, .86, 0, long, .05, .72, BLACK);
+	p.box(-long / 2 + .4, .91, 0, .16, .32, .2, STEEL$1);
+	p.box(-long / 2 + .4, 1.2, .06, .08, .14, .18, BLACK);
+	for (let i = 0; i < 5; i++) p.box(-.1 + i * .09, .91, .05, .05, .2, .05, [
+		RED$1,
+		GREEN,
+		GOLD,
+		TEAL,
+		"#7b5a86"
+	][i], { light: 1.4 });
+	p.put((q) => monitor(q, 0, .91, 0, .5, CHART), long / 2 - .5, 0);
+	p.solid(0, 0, 0, long, .91, .7);
+};
+var examCouch = (p) => {
+	p.box(0, 0, 0, .55, .62, 1.7, WOOD);
+	p.box(0, .62, 0, .72, .12, 1.95, TEAL);
+	p.box(0, .74, -.7, .6, .1, .35, TEAL);
+	p.box(0, .745, .2, .5, .01, 1.4, "#ffffff");
+	p.solid(0, 0, 0, .72, .74, 1.95);
+};
+var redCross = (p) => {
+	p.box(0, 1.35, 0, .7, .7, .03, WHITE);
+	p.box(0, 1.61, .02, .5, .18, .02, RED$1, { light: 1.6 });
+	p.box(0, 1.45, .021, .18, .5, .02, RED$1, { light: 1.6 });
+};
+// src/valley/rooms.ts
+var PARQUET = "#b98d5f", TILE = "#d5d8d8", CARPET = "#59636b", LIGHT = "#d9d2c3";
+var box = (x, y, z, a, b, c, color, light) => (p) => p.box(x, y, z, a, b, c, color, { light });
+var living = ({ back, left, right, mid, floor, lights, loot, wide, style, p }) => {
+	floor(PARQUET);
+	mid(rug(LIGHT, style.blanket, 3.6, 2.6), 0, .2);
+	right(tvWall, 0, .45);
+	mid(sofa(style.sofa, 2.6), wide / 2 - 3.9, 0, 270);
+	mid(coffeeTable, wide / 2 - 2.5, 0, 90);
+	back(bookshelf, wide / 2 - 1.1, .34);
+	back(painting("#e8dcc0", style.accent, "#3f6f8f", 1.5), .4, .05);
+	back(floorLamp, wide / 2 - 2.4, .4);
+	left(armchair(style.sofa), 1.6, .95);
+	left(aquarium, -.2, .5);
+	mid(plant, -wide / 2 + .5, 2.8);
+	lights("hanging");
+	loot("home", wide / 2 - 2.5, .41, .3);
+	p.box(0, 0, 0, .01, .001, .01, PARQUET);
+};
+var kitchenDining = ({ right, mid, back, floor, lights, loot, wide, style, left }) => {
+	floor(TILE);
+	right(kitchen(4.4, style.kitchen), -.9, .68);
+	mid(kitchenIsland, wide / 2 - 2.6, -.9, 90);
+	mid(diningSet(3), -1.2, 1, 90);
+	mid(hangingLamp(2.8), -1.2, .4);
+	mid(hangingLamp(2.8, false), -1.2, 1.7);
+	back(painting("#d6e2e6", "#c7543f", "#d9a13b"), 0, .05);
+	back(plant, 1, .5);
+	left(shelf(food, 1.4), .4, .42);
+	left(plant, 2.8, .5);
+	lights();
+	loot("home", -1.2, .78, .2);
+};
+var bedroom = ({ back, left, right, floor, lights, loot, mid, wide, style }) => {
+	floor(PARQUET);
+	mid(rug("#c9c3b5", "#a39d8f", 2.8, 2.2), wide / 2 - 1.5, .7);
+	right(bed(style.blanket), .3, 2.1);
+	right(nightstand, -1, .42);
+	right(nightstand, 1.6, .42);
+	back(wardrobe(2.2), wide / 2 - 1.3, .6);
+	left(painting("#24272b", "#d9a13b", "#e4e1da", 1.2), .4, .05);
+	left(desk, 1.4, .72);
+	lights();
+	loot("home", -wide / 2 + .55, .78, 1.9);
+};
+var kids = ({ back, left, right, floor, lights, loot, mid, wide }) => {
+	floor(PARQUET);
+	mid(rug("#d98d3c", "#4d7f8f", 2.4, 2.4), .1, .4);
+	right((p) => {
+		for (const y of [0, 1.15]) p.put(bed(y ? "#c7543f" : "#4d7f8f", .95), 0, 0, 0, y);
+		for (const x of [-.5, .5]) for (const z of [-1, 1]) p.box(x, 0, z, .07, 1.95, .07, "#a97c50");
+		p.box(-.55, 0, .55, .05, 1.7, .05, "#a97c50");
+	}, .4, 2.1);
+	back(wardrobe(1.6), wide / 2 - 1, .6);
+	left(bookshelf, 0, .32);
+	left(desk, 2, .72);
+	mid((p) => {
+		for (const [x, y, z, c] of [
+			[
+				0,
+				0,
+				0,
+				"#c7543f"
+			],
+			[
+				.22,
+				0,
+				.05,
+				"#d9a13b"
+			],
+			[
+				.1,
+				.2,
+				.02,
+				"#4f8f45"
+			],
+			[
+				.5,
+				0,
+				-.3,
+				"#4d7f8f"
+			]
+		]) p.box(x, y + .02, z, .2, .2, .2, c);
+		p.box(-.6, .02, .4, .26, .26, .26, "#e66f8a");
+		p.box(-.5, .02, -.5, .16, .5, .16, "#f1f0ec");
+		p.box(-.5, .52, -.5, .1, .14, .1, "#c7543f");
+	}, .1, .8);
+	back(painting("#ffffff", "#5aa7bd", "#d9a13b"), -.1, .05);
+	lights();
+	loot("home", 0, .03, 1.8);
+};
+var bathroom = ({ back, left, right, floor, lights, loot, mid, wide }) => {
+	floor(TILE);
+	right(bathtub, 1.8, .8);
+	right(shower, -.4, 1.12);
+	back(washbasin, .3, .52);
+	back(washbasin, 1.5, .52);
+	left(toilet, .6, .7);
+	left(washingMachine, 2, .6);
+	mid(rug("#7f97a3", "#dcd8cf", 1.4, .9), .6, 1);
+	left(shelf(linen, 1), -.6, .42);
+	mid(plant, -wide / 2 + .5, 2.9);
+	lights();
+	loot("home", .4, .03, .2);
+};
+var study = ({ back, left, right, floor, lights, loot, mid, wide, style }) => {
+	floor(PARQUET);
+	mid(rug("#8f5a4a", "#d9d2c3", 2.6, 2), .2, .5);
+	mid(bossDesk, .4, .9, 180);
+	right(bookshelf, -1.4, .32);
+	right(bookshelf, .05, .32);
+	right(bookshelf, 1.5, .32);
+	back(sofa(style.sofa, 1.8), wide / 2 - 1.2, .95);
+	back(painting("#d6e2e6", "#64785a", "#c7543f", 1.4), wide / 2 - 1.2, .05, .25);
+	left(filingCabinet, .2, .48);
+	left(floorLamp, 1.6, .4);
+	lights();
+	loot("home", 0, .8, .9);
+};
+var gameRoom = ({ left, right, mid, back, floor, lights, loot, wide }) => {
+	floor(CARPET);
+	mid(poolTable, -.6, .6, 0);
+	mid(hangingLamp(2.8), -1.2, .6);
+	mid(hangingLamp(2.8, false), 0, .6);
+	right(arcade("#7b5a86"), -2.2, .85);
+	right(arcade("#c7543f"), -1.3, .85);
+	right(arcade("#4d7f8f"), -.4, .85);
+	back(vendingMachine(), .6, .8);
+	back(sofa("#8a6a55", 2), 2.4, .95);
+	left(bench("#c7543f"), .6, .55);
+	left(painting("#24272b", "#e66f8a", "#ffe14d", 1.4), .6, .05, .25);
+	mid(plant, -wide / 2 + .5, 2.9);
+	loot("home", -.6, .86, .3);
+	lights();
+};
+var music = ({ left, right, back, mid, floor, lights, loot, style, wide }) => {
+	floor(PARQUET);
+	mid(rug("#8f5a4a", "#e8dfc9", 2.6, 2.2), .2, .6);
+	right(piano, .2, .7);
+	back(bookshelf, wide / 2 - 1, .32);
+	left(sofa(style.sofa, 1.9), 1, .95);
+	left(painting("#e8dcc0", "#7b5a86", "#c7543f", 1.3), 1, .05, .25);
+	mid((p) => {
+		p.box(0, .12, 0, .36, .42, .1, "#9a6b43");
+		p.box(0, .5, 0, .26, .2, .1, "#9a6b43");
+		p.box(0, .7, 0, .06, .6, .04, "#5d4330");
+		p.box(0, 0, 0, .3, .12, .25, "#24272b");
+	}, wide / 2 - .6, 2.2);
+	right(box(0, 0, 0, .45, 1, .4, "#24272b"), -1.4, .4);
+	lights("hanging");
+	loot("home", .3, .03, .6);
+};
+var lobby = ({ back, right, left, mid, floor, lights, loot, wide }) => {
+	floor("#eceae4");
+	back((p) => {
+		p.put(keyWall, 0, -.75);
+		p.put(reception(3.2), 0, .55);
+	}, 1.2, 1.9);
+	mid(rug("#8f5a4a", "#d9a13b", 4.4, 2.4), 0, 1.5);
+	mid(sofa("#8a6a55", 2.2), -1.3, 1.5, 270);
+	mid(sofa("#8a6a55", 2.2), 1.3, 1.5, 90);
+	mid(coffeeTable, 0, 1.5, 90);
+	right(luggage, -1.6, .6);
+	right(fireplace, 1, .5);
+	left(aquarium, .6, .5);
+	mid(plant, -wide / 2 + .5, 2.9);
+	mid(plant, wide / 2 - 2.6, 2.9);
+	lights("hanging");
+	loot("home", 0, .41, 1.2);
+};
+var hotelRoom = ({ p, back, left, right, mid, floor, lights, loot, wide, deep, high }) => {
+	floor(CARPET);
+	const [x0, z1] = [wide / 2 - 2.7, -deep / 2 + 2.4];
+	p.wall("z", -deep / 2, z1, x0, 0, high, "#ece9e2", [{
+		kind: "door",
+		at: -deep / 2 + 1.5,
+		width: 1.1,
+		top: 2.1
+	}], .1);
+	p.wall("x", x0, wide / 2, z1, 0, high, "#ece9e2", [], .1);
+	p.box((x0 + wide / 2) / 2, .004, -deep / 2 + 1.2, 2.6, .012, 2.3, TILE);
+	mid(shower, wide / 2 - .65, -deep / 2 + .65);
+	mid(toilet, wide / 2 - 1.75, -deep / 2 + .4);
+	mid(washbasin, wide / 2 - .32, -deep / 2 + 1.8, 90);
+	mid(ceilingLight(high), wide / 2 - 1.3, -deep / 2 + 1.3);
+	right(bed("#7f97a3", 1.7), 1.3, 2.1);
+	right(nightstand, 0, .42);
+	left(desk, .9, .72);
+	left(painting("#d6e2e6", "#50707f", "#d9a13b", 1.2), .9, .05, .35);
+	left(armchair("#c9b79a"), 2.6, .95);
+	back(coatRack, -.35, .3);
+	lights();
+	loot("home", -wide / 2 + .6, .78, 1.4);
+};
+var restaurant = ({ back, right, mid, left, floor, lights, loot, wide }) => {
+	floor(PARQUET);
+	for (const [x, z] of [
+		[-2.4, .2],
+		[-.4, .2],
+		[1.6, .2],
+		[-2.4, 2.3],
+		[-.4, 2.3]
+	]) mid(bistroTable("#ffffff"), x, z, 0);
+	right(shelf([
+		"#4f8f45",
+		"#7b5a86",
+		"#c7543f",
+		"#d9a13b"
+	], 2), -.6, .42);
+	back(planter(2.4), .6, .5);
+	back(painting("#e8dcc0", "#8f4a35", "#64785a", 1.6), 2.4, .05);
+	left(painting("#24272b", "#d9a13b", "#c7543f", 1.5), 1, .05);
+	mid(hangingLamp(2.8), -1.4, 1.2);
+	mid(hangingLamp(2.8, false), 1.4, 1.2);
+	mid(plant, wide / 2 - .5, 1.2);
+	lights();
+	loot("home", 1.6, .76, .05);
+};
+var cookery = ({ back, left, right, mid, floor, lights, loot, wide }) => {
+	floor(TILE);
+	right(kitchen(4.6, "#b9bfc5"), .4, .68);
+	back(shelf(food, 2), wide / 2 - 1.3, .42);
+	mid((p) => {
+		p.box(0, .82, 0, 2.2, .06, .8, "#b9bfc5");
+		for (const x of [-1, 1]) for (const z of [-.34, .34]) p.box(x, 0, z, .06, .82, .06, "#8b9096");
+		p.box(0, .25, 0, 2, .04, .7, "#8b9096");
+		p.box(-.6, .88, 0, .4, .03, .28, "#a97c50");
+		p.box(-.6, .91, .02, .2, .08, .1, "#c7543f");
+		p.box(.3, .29, 0, .36, .26, .36, "#24272b");
+		p.box(.6, .88, 0, .3, .2, .3, "#8b9096");
+		p.solid(0, 0, 0, 2.2, .88, .8);
+	}, -.5, .5, 90);
+	left(shelf(food, 1.6), 1.6, .42);
+	lights();
+	loot("home", -.5, .92, .9);
+};
+var barRoom = ({ right, back, left, mid, floor, lights, loot, wide }) => {
+	floor("#8a5a37");
+	right(bar(4.4), .2, 2.3);
+	back(sofa("#7a4d45", 2.4), 1, .95);
+	mid(coffeeTable, 1, -1.5);
+	mid(bistroTable("#5d4330"), -1.8, 1.4, 90);
+	left(piano, .4, .7);
+	back(painting("#24272b", "#e66f8a", "#4d7f8f", 1.6), 1, .05, .3);
+	mid(floorLamp, -wide / 2 + .5, 2.8);
+	lights("hanging");
+	loot("home", 1, .41, -1.6);
+};
+var spa = ({ p, back, left, right, mid, floor, lights, loot, wide }) => {
+	floor("#dfe5e6");
+	mid((q) => {
+		q.box(0, 0, 0, 2.6, .6, 2.4, "#eceae4", { solid: true });
+		q.box(0, .56, 0, 2.2, .05, 2, "#6fd0ec", { light: 1.6 });
+		q.box(.4, .6, .3, .5, .02, .4, "#ffffff", { light: 1.3 });
+		q.box(-.5, .6, -.4, .4, .02, .4, "#ffffff", { light: 1.3 });
+	}, wide / 2 - 1.5, 1.2);
+	left(lounger, 1, 1.7);
+	left(lounger, 2.1, 1.7);
+	back(shelf(linen, 1.8), wide / 2 - 1.2, .42);
+	right(painting("#d6e2e6", "#7fc4da", "#64785a", 1.4), -1.6, .05);
+	mid(plant, .2, -1.6);
+	p.lamp(wide / 2 - 1.5, .9, 1.2, "garden");
+	lights();
+	loot("home", .2, .03, 2.6);
+};
+var gym = ({ back, right, left, mid, floor, lights, loot }) => {
+	floor("#3b3f45");
+	for (const x of [
+		-2.9,
+		-1.8,
+		-.7
+	]) mid(treadmill, x, 2.1, 180);
+	right(weightBench, -1.3, 1.5);
+	right(weightBench, .8, 1.5);
+	back(dumbbells, .4, .5);
+	back(box(0, .3, 0, 3.4, 1.9, .03, "#cfe4ec", 1.1), .9, .05);
+	mid(punchingBag(2.8), 1.4, 1.6);
+	mid(yogaMat("#7b5a86"), -.6, -.6);
+	mid(yogaMat("#4d7f8f"), -1.6, -.6);
+	left(waterCooler, .4, .36);
+	lights();
+	loot("home", .4, .03, .4);
+};
+var waiting = ({ back, left, right, mid, floor, lights, loot, wide }) => {
+	floor(TILE);
+	back((p) => {
+		p.put(redCross, 0, -.75);
+		p.put(reception(2.8), 0, .5);
+	}, 1.4, 1.8);
+	for (const x of [-2.4, -.4]) {
+		mid(bench("#4d7f8f"), x, .9, 0);
+		mid(bench("#4d7f8f"), x, 1.65, 180);
+	}
+	right(vendingMachine("#4d7f8f"), -.6, .8);
+	right(waterCooler, .6, .36);
+	left(painting("#ffffff", "#7fc4da", "#4f8f45", 1.4), .4, .05);
+	mid(plant, -wide / 2 + .5, 2.9);
+	mid(plant, wide / 2 - .5, 1.4);
+	lights();
+	loot("clinic", 1.4, 1.09, -1.95);
+};
+var ward = ({ back, left, right, mid, floor, lights, loot, high }) => {
+	floor(TILE);
+	right(hospitalBed, -1.7, 2.1);
+	right(hospitalBed, 1.1, 2.1);
+	left(hospitalBed, 1.2, 2.1);
+	right(vitalsMonitor, -.75, .4);
+	right(vitalsMonitor, 2.05, .4);
+	left(vitalsMonitor, 2.2, .4);
+	mid(curtain(2.2, high), 2.9, -.35);
+	back(shelf(linen, 1.6), .4, .42);
+	mid(medicalCart, .2, .6);
+	back(redCross, 2, .05);
+	lights();
+	loot("clinic", .2, .86, .6);
+};
+var surgery = ({ back, left, right, mid, floor, lights, loot, high }) => {
+	floor("#cfe4ec");
+	mid(operatingTable(high), .2, .4, 0);
+	mid(vitalsMonitor, 1.1, -.6, 270);
+	mid(medicalCart, -.9, -.1, 90);
+	right(labTable(3), .3, .7);
+	back(shelf(medicine, 2), 1.4, .42);
+	left(washbasin, .8, .52);
+	left(washbasin, 2, .52);
+	back(serverRack, 3.2, .9);
+	lights();
+	loot("clinic", -.9, .86, -.1);
+};
+var exam = ({ back, left, right, floor, lights, loot, mid, wide }) => {
+	floor(TILE);
+	right(examCouch, .9, 2);
+	right(redCross, .9, .05, .25);
+	left(desk, 1.3, .72);
+	back(shelf(medicine, 1.6), wide / 2 - 1.1, .42);
+	back(washbasin, -.2, .52);
+	right(medicalCart, -.8, .45);
+	mid(officeChair("#4d7f8f"), .1, 1.3, 90);
+	lights();
+	loot("clinic", wide / 2 - .35, .86, -.8);
+};
+var xray = ({ left, back, right, mid, floor, lights, loot, high }) => {
+	floor("#d9dad6");
+	mid(xrayMachine(high), .5, .6);
+	left(lightBox, 1.2, .05);
+	back(serverRack, .6, .9);
+	back(filingCabinet, 1.7, .48);
+	right(labTable(1.8), 2, .7);
+	mid(officeChair(), -1.4, 1.6, 90);
+	lights();
+	loot("clinic", .1, .76, .6);
+};
+var lab = ({ left, back, right, mid, floor, lights, loot, wide }) => {
+	floor(TILE);
+	right(labTable(4), .4, .7);
+	left(labTable(2.4), 1.4, .7);
+	back(shelf(medicine, 1.8), wide / 2 - 1.2, .42);
+	back(box(0, 0, 0, .8, 1.9, .7, "#f1f0ec"), -.1, .7);
+	mid(officeChair("#4d7f8f"), wide / 2 - 1.3, .2, 90);
+	mid(officeChair("#4d7f8f"), -wide / 2 + 1.3, 1.4, 270);
+	lights();
+	loot("clinic", wide / 2 - .4, .93, 1.6);
+};
+var pharmacy = ({ left, back, right, mid, floor, lights, loot, wide }) => {
+	floor(TILE);
+	for (const z of [
+		-2,
+		0,
+		2
+	]) right(shelf(medicine, 1.8), z, .42);
+	back(shelf(medicine, 1.8), .6, .42);
+	mid(reception(2.2), -.6, 1.2, 180);
+	left(shelf(medicine, 1.6), 1.4, .42);
+	mid(redCross, -wide / 2 + .06, -.4, 270);
+	lights();
+	loot("clinic", -.2, 1.09, 1.2);
+	loot("clinic", .6, .03, -.6);
+};
+var openOffice = ({ back, left, right, mid, floor, lights, loot, wide }) => {
+	floor(CARPET);
+	mid(deskPair, -1.4, 1.2);
+	mid(deskPair, .7, 1.2);
+	mid(deskPair, 2.8, -.4, 90);
+	back(filingCabinet, .2, .48);
+	back(printer, 1.4, .65);
+	back(whiteboard, 3, .05);
+	left(shelf([
+		"#c7543f",
+		"#3f6f8f",
+		"#d9a13b",
+		"#4f8f45"
+	], 1.6), .6, .42);
+	right(plant, 1.6, .5);
+	mid(plant, -wide / 2 + .5, 2.9);
+	lights();
+	loot("office", -1.8, .76, 1.6);
+};
+var meeting = ({ back, left, right, mid, floor, lights, loot, wide }) => {
+	floor(CARPET);
+	mid(meetingTable(4), .2, .7);
+	right(wallScreen, .7, .06);
+	back(whiteboard, 1.2, .05);
+	back(waterCooler, 3, .36);
+	left(planter(1.8), 1.2, .5);
+	mid(hangingLamp(2.8), -.8, .7);
+	mid(hangingLamp(2.8), 1.2, .7);
+	mid(plant, wide / 2 - .5, -1.4);
+	loot("office", -1.2, .78, .7);
+	lights();
+};
+var boss = ({ back, left, right, mid, floor, lights, loot, wide }) => {
+	floor(PARQUET);
+	mid(rug("#7a4d45", "#d9a13b", 4, 2.8), .6, .8);
+	mid(bossDesk, 2, .7, 90);
+	right(bookshelf, 0, .32);
+	right(bookshelf, 1.5, .32);
+	back(sofa("#5d4330", 2.6), .8, .95);
+	back(painting("#d6e2e6", "#1f3b57", "#d9a13b", 2), .8, .05, .3);
+	mid(coffeeTable, .8, -1.6);
+	left(aquarium, .6, .5);
+	back(box(0, 0, 0, .7, .8, .6, "#24272b"), 3.4, .6);
+	mid(plant, -wide / 2 + .5, 2.9);
+	lights("hanging");
+	loot("safe", 3.4, .82, -2.85);
+};
+var servers = ({ back, right, left, floor, lights, loot, mid, p }) => {
+	floor("#3b3f45");
+	for (const z of [
+		-1.9,
+		-1.1,
+		-.3,
+		.5,
+		1.3,
+		2.1
+	]) right(serverRack, z, .9);
+	for (const x of [.1, .9]) back(serverRack, x, .9);
+	left(desk, 1.4, .72);
+	mid(box(0, 2.45, 0, .5, .12, 5, "#8b9096"), .6, 0);
+	p.lamp(.6, 1.4, .4, "garden");
+	lights();
+	loot("office", -.4, .03, .2);
+};
+var archive = ({ back, right, left, floor, lights, loot, mid }) => {
+	floor(CARPET);
+	const files = [
+		"#c7543f",
+		"#3f6f8f",
+		"#d9a13b",
+		"#4f8f45",
+		"#7b5a86"
+	];
+	for (const z of [
+		-1.9,
+		0,
+		1.9
+	]) right(shelf(files, 1.8), z, .42);
+	back(shelf(files, 1.6), .4, .42);
+	mid(shelf(files, 2), .2, 1.2, 90);
+	left(filingCabinet, .4, .48);
+	left(printer, 1.6, .65);
+	lights();
+	loot("office", .9, .03, .4);
+};
+var canteen = ({ back, right, left, mid, floor, lights, loot, style }) => {
+	floor(TILE);
+	right(kitchen(4, style.kitchen), -.9, .68);
+	for (const [x, z] of [
+		[-2, .6],
+		[.2, .6],
+		[-2, 2.3]
+	]) mid(bistroTable("#e4e1da"), x, z, 90);
+	back(vendingMachine(), .2, .8);
+	back(vendingMachine("#4d7f8f"), 1.4, .8);
+	left(bench("#d98d3c"), 1, .55);
+	left(painting("#ffffff", "#c7543f", "#4f8f45", 1.4), 1, .05, .3);
+	mid(hangingLamp(2.8), -1, 1.2);
+	lights();
+	loot("home", .2, .76, .55);
+};
+var lounge = ({ back, right, left, mid, floor, lights, loot, wide }) => {
+	floor(PARQUET);
+	mid(rug("#4d7f8f", "#dcd8cf", 4, 2.8), .2, .9);
+	mid(sofa("#d98d3c", 2.4), .2, -.4);
+	mid(sofa("#6d7f63", 2.4), .2, 2.4, 180);
+	mid(coffeeTable, .2, 1);
+	right(tvWall, .9, .45);
+	back(bookshelf, 1.2, .32);
+	back(bookshelf, 2.7, .32);
+	left(planter(2), 1, .5);
+	mid(floorLamp, wide / 2 - .5, -1.2);
+	lights();
+	loot("home", .3, .41, 1);
+};
+/** For the wide side and for the narrow side of the buildings. */
+var rooms$1 = {
+	living,
+	kitchenDining,
+	gameRoom,
+	lobby,
+	restaurant,
+	barRoom,
+	gym,
+	waiting,
+	ward,
+	surgery,
+	openOffice,
+	meeting,
+	boss,
+	canteen,
+	lounge,
+	bedroom,
+	kids,
+	bathroom,
+	study,
+	music,
+	hotelRoom,
+	cookery,
+	spa,
+	exam,
+	xray,
+	lab,
+	pharmacy,
+	servers,
+	archive
+};
+/** Fills one room. Its middle is at x, z; "turn" 180 = the door is in the front wall. */
+function furnish(plan, name, x, y, z, wide, deep, high, turn, style) {
+	plan.put((p) => {
+		const at = (back) => back / 2 + .03;
+		rooms$1[name]({
+			p,
+			wide,
+			deep,
+			high,
+			style,
+			back: (item, px, depth, py = 0) => p.put(item, px, -deep / 2 + at(depth), 0, py),
+			front: (item, px, depth, py = 0) => p.put(item, px, deep / 2 - at(depth), 180, py),
+			left: (item, pz, depth, py = 0) => p.put(item, -wide / 2 + at(depth), pz, 270, py),
+			right: (item, pz, depth, py = 0) => p.put(item, wide / 2 - at(depth), pz, 90, py),
+			mid: (item, px, pz, t = 0) => p.put(item, px, pz, t),
+			floor: (color) => p.box(0, .001, 0, wide, .012, deep, color),
+			lights(kind = "flat") {
+				const isWide = wide > 7;
+				const item = kind === "flat" ? ceilingLight(high, !isWide) : hangingLamp(high, !isWide);
+				if (isWide) for (const px of [-wide / 4, wide / 4]) p.put(item, px, -.2);
+				else p.put(item, 0, -.2);
+				if (isWide) p.lamp(0, high - .3, -.2, "room");
+			},
+			loot: (kind, px, py, pz) => p.loot(kind, px, py, pz)
+		});
+	}, x, z, turn, y);
+}
+// src/valley/base.ts
+var base = {
+	width: 72,
+	depth: 72,
+	pad: 51
+};
+var CONCRETE$1 = "#8d8a86", OLIVE = "#6a7652", OLIVE_DARK = "#4c5a3a", INNER$2 = "#d9cdb8", FLOOR = "#7d7a75";
+var style = {
+	wall: "#6a7652",
+	accent: "#4c5a3a",
+	sofa: "#5b6570",
+	blanket: "#64785a",
+	kitchen: "#8b9096"
+};
+function buildBase(p) {
+	p.box(0, -.75, 0, 68, .72, 68, "#8d8a86", {
+		walk: true,
+		solid: true
+	});
+	perimeter(p);
+	for (const [x, z, t] of [
+		[
+			-27.5,
+			27.5,
+			0
+		],
+		[
+			27.5,
+			27.5,
+			90
+		],
+		[
+			27.5,
+			-27.5,
+			270
+		],
+		[
+			-27.5,
+			-27.5,
+			270
+		]
+	]) p.put(watchTower, x, z, t);
+	p.put(headquarters, -17, -15);
+	p.put(hangar, 18, -19);
+	p.put(barracks, -21, 7);
+	p.put(barracks, -21, 18);
+	p.box(13, -.03, 8, 15, .06, 15, "#59636b", { walk: true });
+	for (const [x, z, a, b] of [
+		[
+			13,
+			14.6,
+			13.4,
+			.25
+		],
+		[
+			13,
+			1.4,
+			13.4,
+			.25
+		],
+		[
+			6.4,
+			8,
+			.25,
+			13.4
+		],
+		[
+			19.6,
+			8,
+			.25,
+			13.4
+		]
+	]) p.box(x, .03, z, a, .012, b, "#d9a13b", { light: 1.2 });
+	for (const [x, z] of [
+		[6, 1],
+		[20, 1],
+		[6, 15],
+		[20, 15]
+	]) p.box(x, 0, z, .24, .16, .24, "#5aff8c", { light: 6 });
+	p.put(helicopter(), 13, 9, 90);
+	p.put(armyTent(5, 6.4), 28, 3, 270);
+	p.put(armyTent(5, 6.4), 28, 13, 270);
+	for (const [x, z] of [[29.4, 1.6], [29.4, 4.3]]) p.put(campBed, x, z, 90);
+	p.put(medicalCart, 26.4, 5, 0);
+	p.put(crateStack, 29.6, 11.6, 90);
+	p.put(shelf(medicine, 1.8), 29.8, 14.2, 90);
+	p.put(radioDesk, 27.6, 15, 180);
+	p.loot("clinic", 26.4, .86, 5);
+	p.loot("army", 29.4, .52, 1.4);
+	p.loot("army", 29.6, 1, 11.6);
+	p.lamp(28, 2.1, 3, "lantern");
+	p.lamp(28, 2.1, 13, "lantern");
+	p.put(radar, 3, -28);
+	p.put(generator, -3.4, -27, 0);
+	p.put(fuelTank, 5.6, -20, 90);
+	p.put(fuelTank, 5.6, -14.6, 90);
+	p.put(truck, -5.6, 14, 180);
+	p.put(truck, -1.6, 15, 180);
+	p.put(jeep(), 9.5, 24, 90);
+	p.put(jeep("#a08a63"), 22, 25, 0);
+	p.loot("army", -5.6, 1.05, 15.6);
+	p.loot("army", 9.5, 1.92, 24.6);
+	for (const [x, z, t] of [
+		[
+			-10,
+			-4,
+			0
+		],
+		[
+			2,
+			-6,
+			90
+		],
+		[
+			24,
+			-6,
+			0
+		],
+		[
+			-28,
+			-2,
+			90
+		]
+	]) p.put(crateStack, x, z, t);
+	for (const x of [-9, 9]) {
+		p.put(sandbags(4, 4), x, 29.4);
+		for (const s of [-1, 1]) p.put(sandbags(2.4, 4), x + s * 2, 28.2, 90);
+		p.put(ammoCrate, x, 28.4);
+		p.loot("army", x, .5, 28.4);
+	}
+	p.put(barrier, -2.6, 27);
+	p.put(barrier, 2.6, 22.4);
+	p.put(sandbags(5, 3), -3, -3);
+	p.put(sandbags(5, 3), 22, 19);
+	p.box(0, 0, 1.5, 1.4, .5, 1.4, CONCRETE$1, { solid: true });
+	p.box(0, .5, 1.5, .1, 8, .1, "#b9bfc5");
+	p.box(.85, 7.2, 1.5, 1.6, 1.1, .04, "#4d7f8f");
+	p.box(.85, 7.55, 1.5, 1.61, .36, .05, "#f1f0ec");
+	p.put(campfire, 1.5, 20, 0);
+	for (const [x, z, t] of [
+		[
+			-8,
+			3,
+			0
+		],
+		[
+			8,
+			18.5,
+			270
+		],
+		[
+			23.5,
+			-4,
+			0
+		],
+		[
+			-29.6,
+			1.6,
+			270
+		],
+		[
+			6.4,
+			-25,
+			90
+		],
+		[
+			20,
+			30,
+			180
+		],
+		[
+			-11,
+			27,
+			180
+		]
+	]) p.post("flood", x, 0, z, t);
+	for (const [x, z] of [
+		[-3.4, 24],
+		[-10, 10],
+		[4, -10],
+		[22, 8],
+		[-14, 25],
+		[2, 30],
+		[-26, -25],
+		[24, -30]
+	]) p.spot(x, 0, z);
+}
+function perimeter(p) {
+	/** One straight piece of the wall, with wire on top. */
+	const piece = (x0, z0, x1, z1) => {
+		const alongX = z0 === z1;
+		const long = alongX ? x1 - x0 : z1 - z0;
+		const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+		const size = (a, b) => alongX ? [a, b] : [b, a];
+		const [a, b] = size(long, .35);
+		p.box(x, -.6, z, a, 3.3, b, CONCRETE$1, { solid: true });
+		const [c, d] = size(long, .5);
+		p.box(x, -.6, z, c, .9, d, "#7d7a75");
+		for (const y of [
+			2.85,
+			3.05,
+			3.25
+		]) p.box(x, y, z, ...[
+			size(long, .02)[0],
+			.02,
+			size(long, .02)[1]
+		], "#b9bfc5");
+		for (let t = 0; t <= long; t += 3.4) p.box(alongX ? x0 + t : x, -.6, alongX ? z : z0 + t, .42, 4, .42, "#7d7a75");
+	};
+	piece(-34, 34, -4.2, 34);
+	piece(4.2, 34, 34, 34);
+	piece(-34, -34, -16.4, -34);
+	piece(-11.6, -34, 34, -34);
+	piece(-34, -34, -34, 34);
+	piece(34, -34, 34, 34);
+	for (const x of [-4.2, 4.2]) {
+		p.box(x, -.6, 34, .9, 4.4, .9, CONCRETE$1, { solid: true });
+		p.post("lantern", x, 2.8, 34.47, 0);
+	}
+	p.box(0, 3.8, 34, 9.3, .5, .5, OLIVE_DARK, { solid: true });
+	for (let i = 0; i < 7; i++) p.box(-3.1, 1 + i * .4, 33, .12, .4, .1, i % 2 ? "#c7543f" : "#f1f0ec");
+	p.put((q) => {
+		q.wall("x", -1.4, 1.4, 1.3, 0, 2.5, OLIVE, [{
+			kind: "window",
+			at: 0,
+			width: 1.8,
+			bottom: 1,
+			top: 2.1
+		}], .12);
+		q.wall("x", -1.4, 1.4, -1.3, 0, 2.5, OLIVE, [{
+			kind: "door",
+			at: -.4,
+			width: 1.05,
+			top: 2.1
+		}], .12);
+		q.wall("z", -1.3, 1.3, -1.4, 0, 2.5, OLIVE, [{
+			kind: "window",
+			at: 0,
+			width: 1.5,
+			bottom: 1,
+			top: 2.1
+		}], .12);
+		q.wall("z", -1.3, 1.3, 1.4, 0, 2.5, OLIVE, [], .12);
+		q.box(0, 2.5, 0, 3.3, .16, 3.1, OLIVE_DARK, { solid: true });
+		q.put(desk, .2, .75, 180);
+		q.put(ceilingLight(2.5), 0, -.2);
+		q.loot("police", .6, .77, .7);
+	}, 6.8, 30.8);
+}
+function watchTower(p) {
+	const [S, H] = [1.7, 5.4];
+	for (const x of [-S, S]) for (const z of [-S, S]) p.box(x, -.4, z, .24, H + 3.1, .24, "#5d4330", { solid: x < 0 || z > 0 });
+	for (const y of [1.8, 3.6]) {
+		for (const z of [-S, S]) p.box(0, y, z, S * 2, .14, .1, "#6f5638");
+		p.box(-S, y, 0, .1, .14, S * 2, "#6f5638");
+	}
+	p.box(0, H - .16, 0, S * 2 + .5, .16, S * 2 + .5, "#9c7d57", {
+		walk: true,
+		solid: true
+	});
+	p.box(-.5, H, -S - .1, S * 2 - .6, 1, .12, OLIVE, { solid: true });
+	p.box(-S - .1, H, 0, .12, 1, S * 2 + .4, OLIVE, { solid: true });
+	p.box(0, H, S + .1, S * 2 + .4, 1, .12, OLIVE, { solid: true });
+	p.box(S + .1, H, .75, .12, 1, 2.3, OLIVE, { solid: true });
+	p.box(0, H + 2.5, 0, S * 2 + 1.2, .16, S * 2 + 1.2, OLIVE_DARK, { solid: true });
+	const steps = 13;
+	for (let i = 0; i < steps; i++) {
+		const rise = H / 2 / steps;
+		p.box(S + 2.3, rise * (i + 1) - .14, -2.3 + i * .27, 1.2, .14, .3, "#9c7d57", {
+			walk: true,
+			stair: true,
+			solid: true
+		});
+		p.box(S + .85, H / 2 + rise * (i + 1) - .14, .94 - i * .27, 1.2, .14, .3, "#9c7d57", {
+			walk: true,
+			stair: true,
+			solid: true
+		});
+	}
+	p.box(S + 1.57, H / 2 - .14, 1.5, 2.7, .14, 1.1, "#9c7d57", {
+		walk: true,
+		stair: true,
+		solid: true
+	});
+	p.box(S + .8, H - .14, -2.3, 1.7, .14, .9, "#9c7d57", {
+		walk: true,
+		stair: true,
+		solid: true
+	});
+	p.box(S + .15, H - .14, -1.3, .6, .14, 1.6, "#9c7d57", {
+		walk: true,
+		stair: true,
+		solid: true
+	});
+	for (const [x, z] of [
+		[S + 2.86, 1.98],
+		[S + .25, 1.98],
+		[S + 2.86, -2.3]
+	]) p.box(x, -.4, z, .14, z > 0 ? H / 2 + 1.4 : 1.4, .14, "#5d4330");
+	p.box(S + 2.92, H / 2, .4, .05, 1, 3, "#6f5638");
+	p.put(ammoCrate, -1, -1.1, 0, H);
+	p.box(1, H, 1.2, .4, .5, .4, OLIVE_DARK);
+	p.lamp(0, H + 2.2, 0, "garden");
+	p.box(0, H + 2.38, 0, .3, .12, .3, "#ffd9a0", { light: 5 });
+	p.loot("army", -1, H + .51, -1.1);
+	p.spot(0, H, .4);
+}
+function headquarters(p) {
+	const [W, D, H] = [
+		11,
+		6,
+		3
+	];
+	p.box(0, -.3, 0, W * 2, .32, D * 2, FLOOR, {
+		walk: true,
+		solid: true
+	});
+	const window = (at, width = 1.6) => ({
+		kind: "window",
+		at,
+		width,
+		bottom: 1.1,
+		top: 2.2
+	});
+	p.wall("x", -W, W, D - .12, 0, H, OLIVE, [
+		window(-8),
+		window(-5),
+		{
+			kind: "door",
+			at: 0,
+			width: 1.8,
+			top: 2.4
+		},
+		window(5),
+		window(8)
+	], .24);
+	p.wall("x", -W, W, -D + .12, 0, H, OLIVE, [
+		window(-7, 2.4),
+		{
+			kind: "door",
+			at: 0,
+			width: 1.3,
+			top: 2.3
+		},
+		window(7, 1)
+	], .24);
+	p.wall("z", -D, D, -W + .12, 0, H, OLIVE, [window(-2.5), window(2.5)], .24);
+	p.wall("z", -D, D, W - .12, 0, H, OLIVE, [window(3, 1.2)], .24);
+	p.box(0, H, 0, W * 2 + .5, .3, D * 2 + .5, OLIVE_DARK, {
+		walk: true,
+		solid: true
+	});
+	for (const z of [-D - .1, D + .1]) p.box(0, H + .3, z, W * 2 + .5, .7, .24, OLIVE, { solid: true });
+	for (const x of [-W - .1, W + .1]) p.box(x, H + .3, 0, .24, .7, D * 2 + .2, OLIVE, { solid: true });
+	for (const [x, z] of [[-7, -2], [6, 3]]) {
+		p.box(x, H + .3, z, .1, 5, .1, "#b9bfc5");
+		p.box(x, H + 5.3, z, .14, .14, .14, "#ff3b2a", { light: 8 });
+	}
+	p.post("lantern", 1.6, 2, D + .02, 0);
+	p.post("lantern", -1.6, 2, D + .02, 0);
+	for (const x of [-3, 3]) p.put(sandbags(2.4, 3), x, D + .7);
+	p.inside();
+	p.wall("z", -D + .24, D - .24, -2.6, 0, H, INNER$2, [{
+		kind: "door",
+		at: 1.2,
+		width: 1.3,
+		top: 2.2
+	}], .14);
+	p.wall("z", -D + .24, D - .24, 2.6, 0, H, INNER$2, [{
+		kind: "door",
+		at: 4.6,
+		width: 1.05,
+		top: 2.2
+	}, {
+		kind: "door",
+		at: -1.5,
+		width: 1.5,
+		top: 2.2
+	}], .14);
+	p.wall("x", 2.7, W - .24, -.2, 0, H, INNER$2, [], .14);
+	p.put(mapTable, -6.7, .4, 90);
+	p.put(hangingLamp(H), -6.7, -.4);
+	p.put(hangingLamp(H), -6.7, 1.4);
+	p.put(wallScreen, -10.7, 0, 270, .1);
+	p.put(radioDesk, -7, -5.2);
+	p.put(officeChair(), -7, -4.1, 180);
+	p.put(serverRack, -4.6, -5.2);
+	p.put(serverRack, -3.7, -5.2);
+	p.put(whiteboard, -6, 5.7, 180);
+	p.put(lockers(4), -9.4, 5.4, 180);
+	p.put(plant, -3.2, 5.2);
+	p.put(reception(2.6), -1.1, -2.2);
+	p.put(bench("#64785a"), -1.9, 3, 270);
+	p.put(bench("#64785a"), -1.9, -4, 270);
+	p.put(painting("#d6e2e6", "#4c5a3a", "#d9a13b", 1.4), .6, -5.7);
+	p.put(ceilingLight(H), 0, 2.6);
+	p.put(ceilingLight(H), 0, -4);
+	for (const x of [
+		4.3,
+		6.8,
+		9.3
+	]) p.put(gunRack, x, -5.4);
+	p.put(gunRack, 10.5, -3, 90);
+	p.put(crateStack, 7.2, -1.1, 180);
+	p.put(ammoCrate, 9.4, -1, 180);
+	p.put(ceilingLight(H), 6.8, -3);
+	furnish(p, "exam", 6.75, 0, 2.85, 5.6, 7.9, H, 270, style);
+	p.loot("armory", 4.4, .03, -4.5);
+	p.loot("armory", 6.8, .03, -4.4);
+	p.loot("armory", 9, .03, -4.4);
+	p.loot("armory", 7.2, 1, -1.1);
+	p.loot("armory", 9.4, .51, -1);
+	p.loot("army", -6.7, .88, 1.1);
+	p.loot("army", -.6, 1.1, -2.2);
+	p.spot(-4.4, 0, 2.6);
+	p.spot(0, 0, 1);
+	p.spot(4.6, 0, -2.9);
+	p.outside();
+}
+function hangar(p) {
+	const [W, D, H] = [
+		8.5,
+		7.5,
+		4.6
+	];
+	p.box(0, -.3, 0, W * 2, .31, D * 2, FLOOR, {
+		walk: true,
+		solid: true
+	});
+	p.wall("z", -D, D, -W + .12, 0, H, "#8b9096", [{
+		kind: "window",
+		at: 0,
+		width: 4,
+		bottom: 2.4,
+		top: 3.4
+	}], .24);
+	p.wall("z", -D, D, W - .12, 0, H, "#8b9096", [{
+		kind: "window",
+		at: 0,
+		width: 4,
+		bottom: 2.4,
+		top: 3.4
+	}], .24);
+	p.wall("x", -W, W, -D + .12, 0, H, "#8b9096", [{
+		kind: "door",
+		at: -6.4,
+		width: 1.2,
+		top: 2.2
+	}], .24);
+	for (const x of [-W + .9, W - .9]) p.box(x, 0, D - .12, 1.8, H, .24, "#8b9096", { solid: true });
+	p.box(0, H - .7, D - .12, W * 2, .7, .24, OLIVE_DARK, { solid: true });
+	p.roof({
+		x: 0,
+		y: H,
+		z: 0,
+		width: W * 2 + .8,
+		depth: D * 2 + .8,
+		height: 1.9,
+		color: "#5b6066",
+		gable: "#8b9096"
+	});
+	for (const x of [-6, 6]) p.post("lantern", x, 3.4, D + .02, 0);
+	p.inside();
+	p.put(helicopter("#5a5a48"), .6, .6, 180);
+	p.put(crateStack, -7, 4.6, 270);
+	p.put(shelf([
+		"#59636b",
+		"#c7543f",
+		"#d9a13b",
+		"#24272b"
+	], 2), -7.9, 1, 270);
+	p.put(shelf([
+		"#59636b",
+		"#c7543f",
+		"#d9a13b",
+		"#24272b"
+	], 2), -7.9, -1.4, 270);
+	p.put(lockers(5), 6.4, -6.9);
+	p.put(generator, 7.4, 3.6, 90);
+	for (const x of [-4, 4]) for (const z of [-3.5, 3.5]) p.put(hangingLamp(H + .3, false), x, z);
+	for (const x of [-4, 4]) p.lamp(x, H - .8, 0, "hall");
+	p.box(-3.4, 0, -6.3, 2.6, .9, .9, "#59636b", { solid: true });
+	p.box(-3.4, .9, -6.3, .5, .3, .4, "#c7543f");
+	p.loot("army", -3, .92, -6.2);
+	p.loot("armory", -6.8, 1, 4.6);
+	p.loot("army", 6.4, .03, -6);
+	p.spot(-4.6, 0, 3);
+	p.outside();
+}
+function barracks(p) {
+	const [W, D, H] = [
+		8,
+		3.8,
+		2.7
+	];
+	p.box(0, -.3, 0, W * 2, .32, D * 2, "#8a7350", {
+		walk: true,
+		solid: true
+	});
+	const windows = [
+		-5.6,
+		-2.8,
+		2.8,
+		5.6
+	].map((at) => ({
+		kind: "window",
+		at,
+		width: 1.3,
+		bottom: 1.1,
+		top: 2
+	}));
+	p.wall("x", -W, W, D - .1, 0, H, OLIVE, [...windows, {
+		kind: "door",
+		at: 0,
+		width: 1.4,
+		top: 2.2
+	}]);
+	p.wall("x", -W, W, -D + .1, 0, H, OLIVE, windows);
+	p.wall("z", -D, D, -W + .1, 0, H, OLIVE);
+	p.wall("z", -D, D, W - .1, 0, H, OLIVE, [{
+		kind: "door",
+		at: 0,
+		width: 1.2,
+		top: 2.1
+	}]);
+	p.roof({
+		x: 0,
+		y: H,
+		z: 0,
+		width: W * 2 + .8,
+		depth: D * 2 + .9,
+		height: 1.5,
+		color: "#4c5158",
+		gable: OLIVE
+	});
+	p.post("lantern", 1.1, 1.9, D + .02, 0);
+	p.inside();
+	for (const x of [
+		-6.9,
+		-4.6,
+		-2.3,
+		2.3,
+		4.6
+	]) p.put(campBed, x, -2.6);
+	for (const x of [
+		-6.9,
+		-4.6,
+		-2.3,
+		2.3,
+		4.6
+	]) p.put(campBed, x, 2.5, 180);
+	for (const x of [
+		-5.75,
+		-3.45,
+		3.45
+	]) for (const z of [-3.2, 3.2]) p.put(ammoCrate, x, z, z < 0 ? 0 : 180);
+	p.put(lockers(3), 6.7, -3.3);
+	p.put(lockers(3), 6.7, 3.3, 180);
+	p.put(rug("#64785a", "#4d7f8f", 3, 1), -4.6, 0);
+	p.put(coffeeTable, 0, -2.6);
+	p.put(painting("#d6e2e6", "#64785a", "#d9a13b", 1.2), 0, -3.55);
+	for (const x of [
+		-5,
+		0,
+		5
+	]) p.put(ceilingLight(H), x, 0);
+	p.loot("army", -5.75, .51, -3.2);
+	p.loot("army", 3.45, .51, 3.2);
+	p.loot("home", 0, .41, -2.7);
+	p.spot(0, 0, .4);
+	p.outside();
+}
+// src/valley/farms.ts
+var RED = "#8a3b2e", TRIM = "#e6e2d6", BEAM = "#6f5638", BOARD = "#a97c50";
+function buildFarm(p, index) {
+	p.put(barn, -8, -3);
+	p.put(silo, 5.5, -9);
+	p.put(silo, 9.6, -9);
+	p.put(windPump, 15, 10);
+	p.put(tractor, 8, 2, index % 2 ? 0 : 90);
+	p.put(trailer, 13, -1, 90);
+	p.put(trough, 5, 9);
+	p.put(woodPile, .6, 8, 90);
+	for (const [x, z, t] of [
+		[
+			3,
+			13,
+			0
+		],
+		[
+			6.2,
+			13.6,
+			90
+		],
+		[
+			-16.5,
+			9,
+			0
+		],
+		[
+			-14.6,
+			10.4,
+			90
+		]
+	]) p.put(hayRoll, x, z, t);
+	p.put(fence(12), 13, 15.5);
+	p.put(fence(9), 19, 11, 90);
+	p.put(fence(6), 16, 6.5);
+	p.put(fence(5), 7, 13, 90);
+	p.put(hayStack(3, 2), 16.5, 13.6, 180);
+	p.put(fence(16), -10, 16);
+	p.post("street", 2.5, 0, 6, 270);
+	p.loot("farm", 13, 1.35, -1);
+	p.loot("farm", .6, 1.12, 8);
+	p.spot(2, 0, 4);
+	p.spot(12, 0, 6);
+}
+function barn(p) {
+	const [W, D, H] = [
+		6.5,
+		9,
+		5.5
+	];
+	p.box(0, -.6, 0, W * 2, .62, D * 2, "#8a7350", {
+		walk: true,
+		solid: true
+	});
+	p.wall("x", -W, W, D - .1, 0, H, RED, [
+		{
+			kind: "window",
+			at: -4.8,
+			width: 1.1,
+			bottom: 1.3,
+			top: 2.3
+		},
+		{
+			kind: "door",
+			at: -1.3,
+			width: 2.5,
+			top: 3.1
+		},
+		{
+			kind: "door",
+			at: 1.3,
+			width: 2.5,
+			top: 3.1
+		},
+		{
+			kind: "window",
+			at: 4.8,
+			width: 1.1,
+			bottom: 1.3,
+			top: 2.3
+		}
+	]);
+	p.wall("x", -W, W, -D + .1, 0, H, RED, [{
+		kind: "door",
+		at: 0,
+		width: 1.6,
+		top: 2.3
+	}]);
+	for (const side of [-1, 1]) p.wall("z", -D, D, side * (W - .1), 0, H, RED, [
+		-5.5,
+		0,
+		5.5
+	].map((at) => ({
+		kind: "window",
+		at,
+		width: 1.2,
+		bottom: 1.5,
+		top: 2.4
+	})));
+	p.roof({
+		x: 0,
+		y: H,
+		z: 0,
+		width: D * 2 + 1.2,
+		depth: W * 2 + 1.2,
+		turn: 90,
+		height: 3.6,
+		color: "#4c5158",
+		gable: RED
+	});
+	for (const x of [-W, W]) for (const z of [-D, D]) p.box(x, 0, z, .28, H, .28, TRIM);
+	for (const y of [.1, 3.05]) p.box(0, y, D + .03, 5.4, .16, .06, TRIM);
+	p.post("lantern", 3.2, 2.6, D + .02, 0);
+	p.post("lantern", -1.4, 2, -D - .02, 180);
+	p.inside();
+	for (const x of [-3.2, 3.2]) for (const z of [
+		-5,
+		-.6,
+		4.4
+	]) p.box(x, 0, z, .24, H, .24, BEAM, { solid: true });
+	for (const z of [
+		-5,
+		-.6,
+		4.4
+	]) p.box(0, H - .3, z, W * 2 - .4, .24, .2, BEAM);
+	p.box(0, 2.9, -4.9, W * 2 - .4, .14, 7.8, BOARD, {
+		walk: true,
+		solid: true
+	});
+	p.box(-1.8, 3.04, -1.05, 9, .9, .08, BOARD, { solid: true });
+	for (let i = 0; i < 14; i++) p.box(5.4, .217 * (i + 1) - .16, 2.7 - i * .275, 1.5, .16, .3, "#9c7d57", {
+		walk: true,
+		stair: true,
+		solid: true
+	});
+	p.put(hayStack(4, 3), -3.9, -7.9, 180, 3.04);
+	p.put(hayBale, 1.4, -8.2, 0, 3.04);
+	p.put(hayBale, 2.6, -7.6, 90, 3.04);
+	p.put(hayRoll, 4.8, -7.6, 0, 3.04);
+	for (const z of [
+		-3.6,
+		-.4,
+		2.8
+	]) p.put(stall(3, 2.6), -4.9, z, 270);
+	p.put(hayStack(3, 3), 3.8, -7.6, 180);
+	p.put(hayRoll, -4.4, 6.6, 90);
+	p.put(hayRoll, -2.4, 7.2, 0);
+	p.box(5.7, .85, 5, 1, .08, 3, "#a97c50");
+	for (const z of [3.7, 6.3]) p.box(5.7, 0, z, .9, .85, .12, BEAM);
+	p.solid(5.7, 0, 5, 1, .93, 3);
+	for (const [z, c, h] of [
+		[
+			4,
+			"#c7543f",
+			.3
+		],
+		[
+			4.6,
+			"#59636b",
+			.18
+		],
+		[
+			5.8,
+			"#d9a13b",
+			.34
+		]
+	]) p.box(5.75, .93, z, .32, h, .36, c);
+	for (let i = 0; i < 4; i++) {
+		p.box(6.22, 1.35, 3.8 + i * .75, .05, 1.3, .06, "#9c7d57");
+		p.box(6.2, 2.55, 3.8 + i * .75, .05, .25, .32, "#8b9096");
+	}
+	p.put(hangingLamp(H - .3, false), 0, 4, 0);
+	p.lamp(0, H - 1.5, 4, "hall");
+	p.put(hangingLamp(2.85), 0, -4.5, 0);
+	p.put(hangingLamp(H - .3), 0, -5, 0);
+	p.put(shelf([
+		"#d9b44f",
+		"#8a6a55",
+		"#c7543f",
+		"#4f8f45"
+	], 1.8), 1.8, -8.55);
+	p.loot("farm", 5.7, .95, 5.2);
+	p.loot("farm", .6, 3.06, -6);
+	p.loot("home", 1.4, 3.56, -8.2);
+	p.spot(0, 0, 3);
+	p.spot(0, 3.04, -4);
+	p.spot(1, 0, -5);
+	p.outside();
+}
+// src/valley/houses.ts
+/** Each villa and house looks a bit different. */
+var villaStyles = [
+	{
+		wall: "#f3f2ee",
+		accent: "#9a6b43",
+		sofa: "#5b6570",
+		blanket: "#50707f",
+		kitchen: "#f0efe9"
+	},
+	{
+		wall: "#e9e6df",
+		accent: "#4b4f55",
+		sofa: "#8a6a55",
+		blanket: "#8f5a4a",
+		kitchen: "#4f5a63"
+	},
+	{
+		wall: "#f3f2ee",
+		accent: "#6f4e34",
+		sofa: "#6d7f63",
+		blanket: "#64785a",
+		kitchen: "#c9b79a"
+	}
+];
+var houseStyles = [
+	{
+		wall: "#efeae0",
+		accent: "#8a5a37",
+		roof: "#8f4a35",
+		sofa: "#5b6570",
+		blanket: "#b0553f"
+	},
+	{
+		wall: "#a97c50",
+		accent: "#6f4e34",
+		roof: "#4c5158",
+		sofa: "#8a6a55",
+		blanket: "#4d7f8f"
+	},
+	{
+		wall: "#dfe3e2",
+		accent: "#4b4f55",
+		roof: "#5b6066",
+		sofa: "#7a4d45",
+		blanket: "#64785a"
+	}
+];
+var ROOM$1 = 2.8;
+var SLAB$1 = .25;
+var UP$3 = 3.05;
+var FLOOR_WOOD = "#b98d5f";
+var FLOOR_TILE = "#d5d8d8";
+var INNER$1 = "#ece9e2";
+function buildVilla(p, index) {
+	const style = villaStyles[index % villaStyles.length];
+	const [w, d] = [9, 6.5];
+	p.box(0, -.6, 0, 18, .6, 13, FLOOR_WOOD, {
+		walk: true,
+		solid: true
+	});
+	p.wall("x", -w, w, d - .1, 0, ROOM$1, style.wall, [
+		{
+			kind: "window",
+			at: -6.6,
+			width: 3.6,
+			bottom: .1,
+			top: 2.5
+		},
+		{
+			kind: "door",
+			at: -3.4,
+			width: 1.8,
+			top: 2.5
+		},
+		{
+			kind: "window",
+			at: -.4,
+			width: 3.2,
+			bottom: .1,
+			top: 2.5
+		},
+		{
+			kind: "window",
+			at: 5.4,
+			width: 4.6,
+			bottom: .1,
+			top: 2.5
+		}
+	]);
+	p.wall("x", -w, w, -d + .1, 0, ROOM$1, style.wall, [
+		{
+			kind: "window",
+			at: -7.5,
+			width: 1.6,
+			bottom: 1
+		},
+		{
+			kind: "door",
+			at: 1.2,
+			width: 1.5
+		},
+		{
+			kind: "window",
+			at: 7.4,
+			width: 1,
+			bottom: 1.5
+		}
+	]);
+	p.wall("z", -d, d, -w + .1, 0, ROOM$1, style.wall, [{
+		kind: "window",
+		at: 1.5,
+		width: 4,
+		bottom: .5,
+		top: 2.4
+	}]);
+	p.wall("z", -d, d, w - .1, 0, ROOM$1, style.wall, [{
+		kind: "window",
+		at: 3.6,
+		width: 2.6,
+		bottom: 1
+	}]);
+	const steps = 16;
+	const tread = .28;
+	for (let i = 0; i < steps; i++) {
+		const height = UP$3 * (i + 1) / steps;
+		p.box(-.74 - i * tread, 0, -5.7, tread, height, 1.4, i % 2 ? "#caa06f" : "#bd9462", {
+			walk: true,
+			stair: true,
+			solid: true
+		});
+	}
+	const top = -.6 - steps * tread;
+	p.level(1);
+	const slab = (x0, x1, z0, z1) => p.box((x0 + x1) / 2, ROOM$1, (z0 + z1) / 2, x1 - x0, SLAB$1, z1 - z0, "#e2ded5", {
+		walk: true,
+		solid: true
+	});
+	slab(-w, w, -5, d + .6);
+	slab(-w, top, -d, -5);
+	slab(-1.4, w, -d, -5);
+	p.box(-3.24, ROOM$1, -d + .1, 3.68, SLAB$1, .2, style.wall, { solid: true });
+	p.wall("x", -w, 4.5, d - .1, UP$3, ROOM$1, style.wall, [{
+		kind: "window",
+		at: -5.6,
+		width: 5,
+		bottom: .3,
+		top: 2.4
+	}, {
+		kind: "window",
+		at: 1.4,
+		width: 3.4,
+		bottom: .6,
+		top: 2.3
+	}]);
+	p.wall("x", -w, 4.5, -d + .1, UP$3, ROOM$1, style.wall, [{
+		kind: "window",
+		at: -7.2,
+		width: 1.8,
+		bottom: .9
+	}, {
+		kind: "window",
+		at: 3,
+		width: .9,
+		bottom: 1.5
+	}]);
+	p.wall("z", -d, d, -w + .1, UP$3, ROOM$1, style.wall, [{
+		kind: "window",
+		at: 3,
+		width: 2.4,
+		bottom: .9
+	}]);
+	p.wall("z", -d, d, 4.4, UP$3, ROOM$1, style.wall, [{
+		kind: "door",
+		at: 2.4,
+		width: 1.5
+	}, {
+		kind: "window",
+		at: 4.9,
+		width: 1.6,
+		bottom: .4,
+		top: 2.3
+	}]);
+	p.box(-2.25, 5.85, 0, 14.7, .28, 14.2, style.accent, { solid: true });
+	p.box(-2.25, 6.13, 0, 14.3, .08, 13.8, "#8b9096", { solid: true });
+	p.box(-5, 6.21, -1, 3, .1, 1.8, "#23364f");
+	p.box(-1.4, 6.21, -1, 3, .1, 1.8, "#23364f");
+	for (let i = 0; i < 9; i++) p.box(3 - i * .22 + .2, 0, d + .02, .16, ROOM$1, .06, style.accent);
+	for (let i = 0; i < 12; i++) p.box(4.52, UP$3, -5.9 + i * .5, .06, ROOM$1, .3, i % 2 ? style.accent : style.wall);
+	p.box(8.9, UP$3, .3, .05, 1, 13.4, "#cfeaf4", { glass: true });
+	p.box(6.7, UP$3, d + .5, 4.4, 1, .05, "#cfeaf4", { glass: true });
+	p.box(6.7, UP$3, -d + .1, 4.4, 1, .1, style.wall, { solid: true });
+	p.put(sofa("#b9b2a2", 2), 7.9, 2.6, 90, UP$3);
+	p.put(coffeeTable, 6.5, 2.6, 90, UP$3);
+	p.put(planter(2.4), 6.8, -5.6, 0, UP$3);
+	p.put(plant, 5, 6, 0, UP$3);
+	p.level(0);
+	p.box(0, -.5, d + 1.6, 17, .46, 3.2, "#a98a63", {
+		walk: true,
+		solid: true
+	});
+	p.box(0, -.75, 11.7, 11, .71, 7, "#d9dad6", {
+		walk: true,
+		solid: true
+	});
+	p.box(0, -.04, 11.7, 8.3, .12, 4.3, "#eceae4", { solid: true });
+	p.box(0, .05, 11.7, 7.9, .05, 3.9, "#45b8dd", { light: 1.12 });
+	p.box(-2, .055, 11.2, 3, .05, 1.4, "#6fd0ec", { light: 1.12 });
+	p.put(lounger, -4.7, 9, 0);
+	p.put(lounger, 4.7, 9, 0);
+	p.put(parasol, 6.4, 8, 0, -.04);
+	p.put(grill, 7.4, 7.2, 0, -.04);
+	p.put(planter(3), -7, 7.8, 0, -.04);
+	p.inside();
+	p.box(6, 0, -4.4, 5.8, .012, 4, FLOOR_TILE);
+	p.box(5.5, 0, 3.4, 6.8, .012, 5.9, FLOOR_TILE);
+	p.wall("x", 3, w - .2, -2.4, 0, ROOM$1, INNER$1, [{
+		kind: "door",
+		at: 4.4,
+		width: 1.4,
+		top: 2.1
+	}], .12);
+	p.wall("z", -d + .2, -2.4, 3, 0, ROOM$1, INNER$1, [], .12);
+	p.put(shower, 8.2, -5.7);
+	p.put(washbasin, 5.7, -6);
+	p.put(toilet, 7, -5.95);
+	p.put(washingMachine, 8.45, -3.6, 90);
+	p.put(ceilingLight(ROOM$1), 6, -4.2);
+	p.put(rug("#d9d2c3", "#8d8f8c", 3.8, 2.8), -5.6, 1.4);
+	p.put(sofa(style.sofa, 2.9), -5.6, 3.1, 180);
+	p.put(armchair(style.sofa), -7.9, 1.3, 270);
+	p.put(coffeeTable, -5.6, 1.5);
+	p.put(tvWall, -5.6, -.95);
+	p.wall("x", -7.2, -4, -1.25, 0, ROOM$1, style.accent, [], .16);
+	p.put(floorLamp, -8.4, 3.4);
+	p.put(plant, -8.4, 5.8);
+	p.put(bookshelf, -8.6, -2.6, 270);
+	p.put(hangingLamp(ROOM$1), -5.6, 1.5);
+	p.put(painting("#e8dcc0", "#c7543f", "#3f6f8f"), -5.6, -1.4, 180);
+	p.put(diningSet(3), 5.6, 4.4, 0);
+	p.put(hangingLamp(ROOM$1), 5, 4.4);
+	p.put(hangingLamp(ROOM$1), 6.2, 4.4);
+	p.put(kitchen(3.5, style.kitchen), 6.95, -1.95);
+	p.put(kitchenIsland, 6.7, .5);
+	p.put(ceilingLight(ROOM$1), 6.7, .3);
+	p.put(plant, 8.4, 5.9);
+	p.put(coatRack, 2.75, -4.3, 90);
+	p.put(rug("#6b7078", "#3b3f45", 1.4, .9), 1.2, -5.4);
+	p.put(ceilingLight(ROOM$1), .8, -3.4);
+	p.put(painting("#d6e2e6", "#4d7f8f", "#e8a13b", 1.4), 2.92, -1, 90);
+	p.level(1);
+	const y = UP$3;
+	p.box(-2.3, y, .7, 13.2, .008, 11.3, FLOOR_WOOD);
+	p.box((top - w + .2) / 2, y, -5.65, top + w - .2, .008, 1.4, FLOOR_WOOD);
+	p.box(1.5, y, -5.65, 5.8, .008, 1.4, FLOOR_WOOD);
+	p.box(-2.3, 5.85 - .03, 0, 13.2, .03, 12.6, INNER$1);
+	p.box(-3.24, y, -4.95, 3.68, 1, .05, "#cfeaf4", { glass: true });
+	p.box(-1.4, y, -5.7, .05, 1, 1.4, "#cfeaf4", { glass: true });
+	p.wall("x", -w + .2, 4.4, -3.3, y, ROOM$1, INNER$1, [{
+		kind: "door",
+		at: -6.6,
+		width: 1.4,
+		top: 2.1
+	}, {
+		kind: "door",
+		at: -.4,
+		width: 1.4,
+		top: 2.1
+	}], .12);
+	p.wall("z", -3.3, d - .2, -2, y, ROOM$1, INNER$1, [], .12);
+	p.wall("z", -d + .2, -3.3, .9, y, ROOM$1, INNER$1, [{
+		kind: "door",
+		at: -4.2,
+		width: 1.4,
+		top: 2.1
+	}], .12);
+	p.put(rug("#c9c3b5", "#a39d8f", 3.4, 2.4), -5.6, 3.1, 0, y);
+	p.put(bed(style.blanket), -5.6, 2.2, 0, y);
+	p.put(nightstand, -7, 1.4, 0, y);
+	p.put(nightstand, -4.2, 1.4, 0, y);
+	p.wall("x", -7.4, -3.8, 1, y, 1.3, style.accent, [], .1);
+	p.put(wardrobe(2.6), -3.9, -2.9, 0, y);
+	p.put(armchair("#c9b79a"), -8.2, 5.3, 270, y);
+	p.put(plant, -2.5, 5.8, 0, y);
+	p.put(ceilingLight(ROOM$1), -5.6, 0, 0, y);
+	p.put(painting("#24272b", "#d9a13b", "#e4e1da", 1.3), -2.09, 3, 90, y);
+	p.put(desk, 1.4, 5.7, 180, y);
+	p.put(bookshelf, -1.76, 1, 270, y);
+	p.put(bed("#7b8a99", 1), 2.4, -2.1, 90, y);
+	p.put(rug("#7f97a3", "#56707d", 2.4, 1.8), 1, 1.8, 0, y);
+	p.put(ceilingLight(ROOM$1), 1.2, 1.8, 0, y);
+	p.box(2.65, y, -4.9, 3.3, .012, 3, FLOOR_TILE);
+	p.put(bathtub, 3.2, -5.85, 0, y);
+	p.put(washbasin, 2.8, -3.7, 180, y);
+	p.put(toilet, 1.5, -5.9, 0, y);
+	p.put(ceilingLight(ROOM$1), 2.6, -4.7, 0, y);
+	p.put(painting("#d6e2e6", "#64785a", "#c7543f"), -4, -3.4, 180, y);
+	p.put(ceilingLight(ROOM$1), -3.4, -4.2, 0, y);
+	p.loot("home", -5.6, .41, 1.4);
+	p.loot("home", 6.7, .93, .5);
+	p.loot("home", -4.2, 3.55, 1.4);
+	p.loot(index % 2 ? "police" : "safe", 1, 3.07, .6);
+	p.level(0);
+	p.outside();
+	for (const [x, up, z] of [
+		[
+			-3.4,
+			0,
+			1
+		],
+		[
+			2,
+			0,
+			3
+		],
+		[
+			1,
+			0,
+			-4
+		],
+		[
+			-7.4,
+			y,
+			-4.2
+		],
+		[
+			-3,
+			y,
+			1
+		],
+		[
+			1.2,
+			y,
+			2
+		],
+		[
+			6,
+			y,
+			0
+		]
+	]) p.spot(x, up, z);
+	p.post("lantern", 2.35, 1.95, -d - .02, 180);
+	p.post("lantern", -4.9, 1.95, d + .02);
+	for (const [x, z] of [
+		[-.2, -d - 2.6],
+		[2.7, -d - 2.6],
+		[w - 1, d + 1.4]
+	]) p.post("garden", x, -.1, z);
+}
+function buildSmallHouse(p, index) {
+	const style = houseStyles[index % houseStyles.length];
+	const [w, d] = [5, 4];
+	p.box(0, -.6, 0, 10, .6, 8, FLOOR_WOOD, {
+		walk: true,
+		solid: true
+	});
+	p.wall("x", -w, w, d - .1, 0, 2.6, style.wall, [
+		{
+			kind: "window",
+			at: -3.4,
+			width: 1.9,
+			bottom: .7,
+			top: 2.2
+		},
+		{
+			kind: "door",
+			at: -.6,
+			width: 1.5,
+			top: 2.15
+		},
+		{
+			kind: "window",
+			at: 3.1,
+			width: 1.7,
+			bottom: .8,
+			top: 2.2
+		}
+	]);
+	p.wall("x", -w, w, -d + .1, 0, 2.6, style.wall, [{
+		kind: "window",
+		at: -3.2,
+		width: 1.8,
+		bottom: 1.2,
+		top: 2.1
+	}, {
+		kind: "window",
+		at: 3.2,
+		width: .8,
+		bottom: 1.5,
+		top: 2.1
+	}]);
+	p.wall("z", -d, d, -w + .1, 0, 2.6, style.wall, [{
+		kind: "window",
+		at: 1.5,
+		width: 2,
+		bottom: .7,
+		top: 2.2
+	}]);
+	p.wall("z", -d, d, w - .1, 0, 2.6, style.wall, [{
+		kind: "window",
+		at: 1.9,
+		width: 1.5,
+		bottom: .8,
+		top: 2.2
+	}]);
+	p.box(0, 2.6, 0, 10, .2, 8, "#d9cdb8", { solid: true });
+	for (const x of [-w, w]) for (const z of [-d, d]) p.box(x, 0, z, .26, 2.6, .26, style.accent);
+	p.box(0, -.6, d + .9, 5, .52, 1.9, "#9c7d57", {
+		walk: true,
+		solid: true
+	});
+	for (const x of [-2.3, 2.3]) p.box(x, -.08, d + 1.65, .16, 2.6, .16, style.accent, { solid: true });
+	p.box(0, 2.45, d + 1, 5.4, .14, 2.2, style.roof, { solid: true });
+	p.put(planter(1.5), 3.4, d + .4, 0, -.15);
+	p.put(planter(1.5), -3.9, d + .4, 0, -.15);
+	p.box(3, 2.8, -1.6, .8, 2.2, .8, "#8d8a86", { solid: true });
+	p.inside();
+	p.wall("z", -d + .2, d - .2, 1.3, 0, 2.6, INNER$1, [{
+		kind: "door",
+		at: 2,
+		width: 1.4,
+		top: 2.1
+	}, {
+		kind: "door",
+		at: -2.4,
+		width: 1.4,
+		top: 2.1
+	}], .12);
+	p.wall("x", 1.3, w - .2, -.9, 0, 2.6, INNER$1, [], .12);
+	p.put(rug("#d9d2c3", style.blanket, 2.4, 1.8), -2.9, 1.5);
+	p.put(sofa(style.sofa, 2), -4.2, 1.4, 270);
+	p.put(coffeeTable, -2.9, 1.4, 90);
+	p.put(fireplace, .95, .1, 90);
+	p.put(kitchen(3.6, index % 2 ? "#e9e6df" : "#5e7480"), -2.9, -3.45);
+	p.put(diningSet(2), -2.6, -1.35);
+	p.put(hangingLamp(2.6), -2.6, -1.35);
+	p.put(floorLamp, -4.5, 3.4);
+	p.put(plant, -1.9, 3.4);
+	p.put(painting("#d6e2e6", "#64785a", "#d9a13b"), 1.22, -1, 90);
+	p.put(ceilingLight(2.6), -1.6, 1.6);
+	p.put(bed(style.blanket, 1.6), 3.7, .4, 0);
+	p.put(nightstand, 2.5, -.55);
+	p.put(wardrobe(1.5), 2.5, 3.45, 180);
+	p.put(ceilingLight(2.6), 3, 1.4);
+	p.put(painting("#24272b", "#c7543f", "#e4e1da", .9), 4.79, .1, 90);
+	p.box(3.1, 0, -2.4, 3.4, .012, 2.9, FLOOR_TILE);
+	p.put(shower, 4.2, -3.2);
+	p.put(washbasin, 2.3, -3.5);
+	p.put(toilet, 4.35, -1.6, 90);
+	p.put(ceilingLight(2.6), 3, -2.3);
+	p.loot("home", -2.9, .41, 1.4);
+	p.loot(index % 3 ? "home" : "police", 2.5, .5, -.5);
+	p.loot("farm", -1.2, .03, -2.6);
+	p.outside();
+	p.roof({
+		x: 0,
+		y: 2.8,
+		z: 0,
+		width: 11,
+		depth: 9,
+		height: 2.3,
+		color: style.roof,
+		gable: "#c9ab80"
+	});
+	for (const [x, z] of [
+		[-.6, 1.6],
+		[2.4, 1.9],
+		[.3, -2.4]
+	]) p.spot(x, 0, z);
+	p.post("lantern", .55, 1.75, d + .02);
+	p.post("garden", -1.9, -.1, d + 1.8);
+}
+// src/valley/places.ts
+var DARK = "#24272b", STEEL = "#8b9096", TIMBER = "#9c7d57", TIMBER_DARK = "#6f5638";
+var car = (color) => (p) => {
+	p.box(0, .35, 0, 1.75, .55, 4.1, color);
+	p.box(0, .9, -.25, 1.55, .55, 2.1, "#5f7f8c");
+	p.box(0, 1.45, -.25, 1.5, .07, 1.9, color);
+	for (const x of [-.76, .76]) for (const z of [
+		.78,
+		-.3,
+		-1.28
+	]) p.box(x, .9, z, .07, .56, .1, color);
+	for (const x of [-.62, .62]) {
+		p.box(x, .6, 2.05, .3, .16, .04, "#ffe9b5");
+		p.box(x, .6, -2.05, .3, .14, .04, "#c7543f");
+	}
+	for (const z of [-2.08, 2.08]) p.box(0, .38, z, 1.8, .16, .1, DARK);
+	for (const x of [-.8, .8]) for (const z of [-1.3, 1.3]) wheel(p, x, .34, z, .66, .22);
+	p.solid(0, 0, 0, 1.8, .9, 4.2);
+	p.solid(0, .9, -.25, 1.5, .62, 2);
+};
+function buildGasStation(p) {
+	p.box(0, -.6, 0, 26, .62, 20, "#6d6a64", {
+		walk: true,
+		solid: true
+	});
+	for (const x of [-6, 6]) p.box(x, 0, 4.4, .4, 4.2, .4, STEEL, { solid: true });
+	p.box(0, 4.2, 4.4, 16, .5, 7, "#f1f0ec", { solid: true });
+	p.box(0, 4.35, 7.92, 16.04, .2, .05, "#c7543f", { light: 3 });
+	p.box(0, 4.35, .88, 16.04, .2, .05, "#c7543f", { light: 3 });
+	for (const x of [-4, 4]) p.post("ceiling", x, 4.2, 4.4);
+	for (const x of [-3, 3]) {
+		p.box(x, 0, 4.4, 1.1, .16, 4, "#b9b2a2", {
+			walk: true,
+			solid: true
+		});
+		for (const z of [3.4, 5.4]) {
+			p.box(x, .16, z, .6, 1.5, .45, "#c7543f", { solid: true });
+			p.box(x, 1, z + .23, .42, .34, .01, "#1c3a22", { light: 1.4 });
+			p.box(x, 1.14, z + .24, .26, .1, .01, "#5aff8c", { light: 4 });
+			p.box(x + .33, .7, z, .06, .5, .1, DARK);
+		}
+	}
+	p.put(car("#3f6f8f"), .2, 4.8, 0);
+	p.put(car("#8a6a55"), 9.8, -4, 0);
+	const H = 3;
+	const wall = "#e9e6df";
+	p.wall("x", -6, 6, -1.4, 0, H, wall, [
+		{
+			kind: "window",
+			at: -3.6,
+			width: 3.6,
+			bottom: .4,
+			top: 2.5
+		},
+		{
+			kind: "door",
+			at: 0,
+			width: 1.6,
+			top: 2.4
+		},
+		{
+			kind: "window",
+			at: 3.6,
+			width: 3.6,
+			bottom: .4,
+			top: 2.5
+		}
+	]);
+	p.wall("x", -6, 6, -9, 0, H, wall, [{
+		kind: "door",
+		at: 4.6,
+		width: 1.1,
+		top: 2.1
+	}]);
+	p.wall("z", -9, -1.4, -5.9, 0, H, wall, [{
+		kind: "window",
+		at: -4,
+		width: 1.4,
+		bottom: 1.4,
+		top: 2.3
+	}]);
+	p.wall("z", -9, -1.4, 5.9, 0, H, wall);
+	p.box(0, H, -5.2, 12.8, .3, 8.4, "#4b4f55", {
+		walk: true,
+		solid: true
+	});
+	p.box(0, 2.75, -1.24, 12, .5, .06, "#c7543f");
+	for (const [x, c] of [
+		[-.6, "#ffe14d"],
+		[0, "#ffffff"],
+		[.6, "#ffe14d"]
+	]) p.box(x, 2.88, -1.2, .34, .24, .02, c, { light: 5 });
+	p.box(11.6, 0, 8.6, .3, 3, .3, STEEL, { solid: true });
+	p.box(11.6, 3, 8.6, 1.9, 2.2, .2, DARK);
+	for (let i = 0; i < 3; i++) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) p.box(11.2 + k * .26, 3.35 + i * .62, 8.6 + s * .11, .16, .3, .02, [
+		"#ff9b2e",
+		"#5aff8c",
+		"#ff9b2e"
+	][i], { light: 4 });
+	p.box(-9, 0, 7.4, 1.2, .5, 1.2, "#59636b", { solid: true });
+	p.box(-9, .5, 7.4, .5, 1.1, .4, "#c7543f");
+	p.put(fuelTank, -10, -5, 90);
+	p.inside();
+	p.box(0, .021, -5.2, 11.6, .012, 7.4, "#d5d8d8");
+	for (const x of [-3.4, -1.2]) for (const s of [0, 180]) p.put(shelf(food, 2.6), x + (s ? .21 : -.21), -5.4, s ? 270 : 90);
+	p.put(shelf(food, 2.2), -4.6, -8.6);
+	p.put(shelf(food, 2.2), -2.2, -8.6);
+	p.put(reception(2.6), 3.6, -4, 180);
+	p.put(shelf([
+		"#24272b",
+		"#c7543f",
+		"#d9a13b"
+	], 2), 3.6, -8.6);
+	p.put(vendingMachine(), 5.4, -6.4, 90);
+	p.put(vendingMachine("#4d7f8f"), -5.4, -2.6, 270);
+	p.put(hangingLamp(H), -2.4, -5.2);
+	p.put(ceilingLight(H), 3, -5.2);
+	p.loot("home", 3.4, 1.1, -4);
+	p.loot("farm", -2.3, .04, -3.2);
+	p.loot("home", 1.4, .04, -7.6);
+	p.spot(1.2, 0, -4.4);
+	p.outside();
+	p.loot("farm", -9, .52, 6.8);
+	p.spot(-8, 0, 0);
+	p.spot(6, 0, .4);
+}
+function buildCamp(p, index) {
+	const colors = [[
+		"#c7543f",
+		"#4d7f8f",
+		"#d9a13b"
+	], [
+		"#4f8f45",
+		"#7b5a86",
+		"#c7543f"
+	]][index % 2];
+	p.put(campfire, 0, 0);
+	p.put(smallTent(colors[0]), -3.6, -2.2, 90);
+	p.put(smallTent(colors[1]), .4, -4.4, 0);
+	p.put(smallTent(colors[2]), 4, -1.6, 270);
+	for (const [x, z, t] of [
+		[
+			0,
+			1.9,
+			0
+		],
+		[
+			-1.9,
+			.6,
+			90
+		],
+		[
+			2,
+			.8,
+			90
+		]
+	]) p.put((q) => {
+		q.box(0, 0, 0, 1.7, .36, .36, TIMBER);
+		for (const e of [-.86, .86]) q.box(e, .05, 0, .02, .26, .26, "#d8b98a");
+		q.solid(0, 0, 0, 1.7, .36, .36, { wood: true });
+	}, x, z, t);
+	p.put(grill, 3.6, 3.4, 180);
+	p.put(woodPile, -4, 3, 0);
+	p.put(shelf(food, 1.2), -5.4, 1, 270);
+	p.box(1.6, 0, 3.4, .7, .42, .45, "#4d7f8f", { solid: true });
+	p.box(1.6, .42, 3.4, .74, .07, .5, "#f1f0ec");
+	for (const x of [-5.6, -1.6]) p.box(x, 0, 5, .1, 1.9, .1, TIMBER_DARK);
+	p.box(-3.6, 1.8, 5, 4, .02, .02, "#e8dcc0");
+	for (const [x, c] of [
+		[-4.6, "#c7543f"],
+		[-3.8, "#f1f0ec"],
+		[-2.8, "#3f6f8f"]
+	]) p.box(x, 1.15, 5, .55, .65, .03, c);
+	p.loot("farm", 1.6, .5, 3.4);
+	p.loot("home", -3.6, .1, -1.9);
+	p.loot("farm", .6, .2, -4);
+	p.spot(1.4, 0, -1.6);
+}
+/** It came down a while ago, and something in it still burns. "crash.ts" makes the smoke. */
+function buildCrash(p) {
+	const [body, dark] = ["#4c5a3a", "#3a4331"];
+	p.box(0, -.5, 0, 9, .52, 7, "#3f3a33", { walk: true });
+	p.put((q) => {
+		q.box(0, .05, 0, 2, 1.5, 3.4, body, { solid: true });
+		q.box(0, 1.55, -.2, 1.7, .4, 2.2, dark, { solid: true });
+		q.box(0, .25, 2, 1.7, 1, .7, "#5f7f8c");
+		q.box(.5, .2, 2.4, .9, .5, .5, dark);
+		q.box(-1.02, .4, 0, .03, 1.1, 1.4, DARK);
+		q.box(.2, 1.95, 0, .2, .4, .2, STEEL);
+		q.box(1.4, 2.2, .6, 3.4, .06, .32, DARK);
+		q.box(-.5, 1.7, 1.9, .32, .06, 3.6, DARK);
+	}, -.5, 0, 90);
+	p.box(4.6, .3, -1.2, 3.4, .5, .5, body, { solid: true });
+	p.box(6.4, .2, -1.5, .7, 1.7, .14, body, { solid: true });
+	p.box(-4.6, 0, 2.4, 3.6, .08, .34, DARK);
+	p.box(3, 0, 3, .3, .06, 2.6, DARK);
+	for (const [x, z, a, b, c] of [
+		[
+			2.6,
+			1.8,
+			.7,
+			.3,
+			.5
+		],
+		[
+			-3.4,
+			-1.8,
+			.5,
+			.2,
+			.8
+		],
+		[
+			1.4,
+			3.6,
+			.4,
+			.2,
+			.4
+		],
+		[
+			-2,
+			3.4,
+			.8,
+			.12,
+			.5
+		],
+		[
+			5,
+			1.4,
+			.5,
+			.25,
+			.3
+		]
+	]) p.box(x, .02, z, a, b, c, dark);
+	p.box(.6, 1.5, -.6, .6, .5, .5, "#ff8a1f", { light: 5 });
+	p.box(.8, 1.7, -.5, .3, .5, .3, "#ffd25e", { light: 7 });
+	p.box(1.4, .02, -1.6, .5, .35, .4, "#ff8a1f", { light: 5 });
+	p.lamp(.7, 2.6, -.5, "lantern");
+	p.smoke("wreck", .7, 2, -.5);
+	p.put(crateStack, -3.2, .6, 0);
+	p.put(ammoCrate, 2.2, 2.6, 90);
+	p.loot("crash", -3.2, 1, .6);
+	p.loot("crash", 2.2, .52, 2.6);
+	p.loot("crash", -1.6, .04, 2.4);
+	p.spot(-2, 0, 2.6);
+}
+function buildStand(p) {
+	const [S, H] = [1.3, 3.6];
+	for (const x of [-S, S]) for (const z of [-S, S]) p.box(x, -.5, z, .18, H + 2.7, .18, TIMBER_DARK, {
+		solid: true,
+		wood: true
+	});
+	p.box(0, H - .14, 0, S * 2 + .3, .14, S * 2 + .3, TIMBER, {
+		walk: true,
+		solid: true,
+		wood: true
+	});
+	for (const [x, z, a, b] of [
+		[
+			0,
+			-S,
+			S * 2,
+			.08
+		],
+		[
+			-S,
+			0,
+			.08,
+			S * 2
+		],
+		[
+			0,
+			S,
+			S * 2,
+			.08
+		]
+	]) p.box(x, H, z, a, .95, b, TIMBER, {
+		solid: true,
+		wood: true
+	});
+	p.box(0, H + 2.1, 0, S * 2 + .9, .12, S * 2 + .9, "#4c5158", { solid: true });
+	for (let i = 0; i < 16; i++) p.box(S + .3 + (15 - i) * .28, H / 16 * (i + 1) - .12, 0, .32, .12, 1.1, TIMBER, {
+		walk: true,
+		stair: true,
+		solid: true,
+		wood: true
+	});
+	p.box(-.5, H, -.5, .45, .45, .45, TIMBER_DARK, {
+		solid: true,
+		wood: true
+	});
+	p.loot("farm", -.5, H + .47, -.5);
+	p.spot(.4, H, .4);
+}
+var RAIL = "#8b9096", PLANK = "#9c7d57", CONCRETE = "#8d8a86";
+/** The long bridge of concrete to the south gate of the base. Its deck is as high as
+*  the island. Along z, "half" metres each way. */
+function buildBridge(p) {
+	const half = 30;
+	p.box(0, -.5, 0, 6.4, .5, 60, CONCRETE, {
+		walk: true,
+		solid: true
+	});
+	p.box(0, .005, 0, 4.6, .012, 60, "#59636b");
+	for (let z = -28; z < half; z += 4) p.box(0, .018, z, .16, .012, 1.8, "#d9a13b");
+	for (const x of [-3.05, 3.05]) {
+		p.box(x, 0, 0, .3, .36, 60, CONCRETE, { solid: true });
+		for (const y of [.62, .96]) p.box(x, y, 0, .09, .09, 60, RAIL);
+		p.solid(x, .36, 0, .12, .7, 60);
+		for (let z = -30; z <= half; z += 3) p.box(x, .36, z, .12, .7, .12, RAIL);
+	}
+	for (const z of [
+		-20,
+		-7,
+		7,
+		20
+	]) {
+		for (const x of [-2.3, 2.3]) p.box(x, -7, z, .9, 6.5, 1.1, CONCRETE, { solid: true });
+		p.box(0, -1.1, z, 6.2, .6, 1.3, "#7d7a75", { solid: true });
+	}
+	for (const [x, z, turn] of [
+		[
+			-3.05,
+			-13,
+			90
+		],
+		[
+			3.05,
+			0,
+			270
+		],
+		[
+			-3.05,
+			13,
+			90
+		]
+	]) p.post("street", x, .3, z, turn);
+	p.put(barrier, -1.5, -20);
+	p.put(barrier, 1.5, -15.5);
+	p.put(car("#5a5a48"), 1.4, 9, 180);
+	p.put(sandbags(2.4, 3), 1.8, 22);
+	p.spot(-1, 0, -8);
+	p.spot(1, 0, 16);
+}
+/** The narrow way of planks to the back door of the base. */
+function buildFootbridge(p) {
+	const half = 30;
+	for (let z = -29.75; z < half; z += .5) p.box(Math.sin(z * 3) * .05, -.12, z, 2.1, .12, .44, Math.round(z * 2) % 3 ? PLANK : "#a98a63");
+	p.solid(0, -.12, 0, 2.1, .12, 60, { walk: true });
+	for (const x of [-.8, .8]) p.box(x, -.36, 0, .2, .24, 60, TIMBER_DARK);
+	for (const x of [-1, 1]) {
+		p.box(x, .92, 0, .09, .09, 60, TIMBER_DARK);
+		p.solid(x, 0, 0, .1, 1, 60, { wood: true });
+		for (let z = -30; z <= half; z += 2.5) p.box(x, -7 * (Math.abs(z) < 26 ? 1 : 0) - .36, z, .16, (Math.abs(z) < 26 ? 7 : 0) + 1.3, .16, TIMBER_DARK);
+	}
+	for (const [z, turn] of [
+		[-16, 0],
+		[0, 0],
+		[16, 0]
+	]) p.post("garden", .75, -.12, z, turn);
+	p.spot(0, 0, -6);
+}
+/** Planks into the lake, a rowing boat, and someone's fishing things. */
+function buildPier(p) {
+	p.box(0, -.12, 0, 2.4, .12, 15, PLANK, {
+		walk: true,
+		solid: true,
+		wood: true
+	});
+	p.box(0, -.12, 8.5, 6, .12, 3.4, PLANK, {
+		walk: true,
+		solid: true,
+		wood: true
+	});
+	for (const [x, z] of [
+		[-1.1, -6],
+		[1.1, -6],
+		[-1.1, 0],
+		[1.1, 0],
+		[-1.1, 5],
+		[1.1, 5],
+		[-2.9, 7],
+		[2.9, 7],
+		[-2.9, 10],
+		[2.9, 10]
+	]) p.box(x, -5, z, .2, 5.6, .2, TIMBER_DARK, {
+		solid: true,
+		wood: true
+	});
+	p.put((q) => {
+		q.box(0, -.5, 0, 1.2, .12, 3, "#8a6a55", {
+			walk: true,
+			solid: true
+		});
+		for (const x of [-.65, .65]) q.box(x, -.5, 0, .1, .5, 3, "#4d7f8f", { solid: true });
+		for (const z of [-1.55, 1.55]) q.box(0, -.5, z, 1.2, .56, .12, "#4d7f8f", { solid: true });
+		for (const z of [-.6, .7]) q.box(0, -.2, z, 1.2, .06, .3, PLANK);
+		q.box(.2, -.12, .1, .07, .05, 2.4, PLANK);
+	}, 2.3, 3);
+	p.put(lounger, -1.8, 8.6, 180);
+	p.box(.3, 0, 9.4, .4, .36, .4, "#c7543f");
+	p.box(1.5, 0, 9.7, .05, 1.4, .05, TIMBER_DARK);
+	p.box(1.5, 1.4, 10.4, .03, .03, 1.6, TIMBER_DARK);
+	p.post("garden", 1.05, 0, -6.4);
+	p.post("lantern", -2.75, .4, 6.9, 0);
+	p.box(-2.9, 0, 6.8, .16, 1.1, .16, TIMBER_DARK);
+	p.loot("farm", .9, .02, 8.4);
+	p.spot(0, 0, 6);
+}
+// src/valley/towers.ts
+var [W, D] = [13, 8];
+var ROOM = 2.8, SLAB = .25, UP$2 = 3.05;
+var INNER = "#ece9e2";
+var towers = {
+	hotel: {
+		name: "Hotel Edelweiss",
+		sign: "#d9a13b",
+		band: "#6f4e34",
+		roof: "pool",
+		style: {
+			wall: "#f3f2ee",
+			accent: "#9a6b43",
+			sofa: "#8a6a55",
+			blanket: "#7f97a3",
+			kitchen: "#c9b79a"
+		},
+		floors: [
+			{
+				north: [
+					"cookery",
+					"archive",
+					"study",
+					"bathroom"
+				],
+				south: [
+					"restaurant",
+					"lobby",
+					"barRoom"
+				]
+			},
+			{
+				north: [
+					"hotelRoom",
+					"hotelRoom",
+					"hotelRoom",
+					"hotelRoom"
+				],
+				south: [
+					"living",
+					"lounge",
+					"gym"
+				]
+			},
+			{
+				north: [
+					"hotelRoom",
+					"hotelRoom",
+					"spa",
+					"bathroom"
+				],
+				south: [
+					"gameRoom",
+					"living",
+					"lounge"
+				]
+			},
+			{
+				north: [
+					"hotelRoom",
+					"music",
+					"hotelRoom",
+					"hotelRoom"
+				],
+				south: [
+					"living",
+					"barRoom",
+					"living"
+				]
+			}
+		]
+	},
+	flats: {
+		name: "Park flats",
+		sign: "#4f8f45",
+		band: "#4b4f55",
+		roof: "garden",
+		style: {
+			wall: "#e9e6df",
+			accent: "#4b4f55",
+			sofa: "#5b6570",
+			blanket: "#64785a",
+			kitchen: "#4f5a63"
+		},
+		floors: [
+			{
+				north: [
+					"bathroom",
+					"archive",
+					"study",
+					"bedroom"
+				],
+				south: [
+					"gym",
+					"lobby",
+					"kitchenDining"
+				]
+			},
+			{
+				north: [
+					"bedroom",
+					"bathroom",
+					"kids",
+					"bedroom"
+				],
+				south: [
+					"living",
+					"kitchenDining",
+					"living"
+				]
+			},
+			{
+				north: [
+					"kids",
+					"bathroom",
+					"music",
+					"bedroom"
+				],
+				south: [
+					"kitchenDining",
+					"gameRoom",
+					"living"
+				]
+			},
+			{
+				north: [
+					"bedroom",
+					"spa",
+					"study",
+					"bedroom"
+				],
+				south: [
+					"living",
+					"lounge",
+					"kitchenDining"
+				]
+			}
+		]
+	},
+	clinic: {
+		name: "Alpine clinic",
+		sign: "#c7543f",
+		band: "#4d7f8f",
+		roof: "helipad",
+		style: {
+			wall: "#f3f2ee",
+			accent: "#4d7f8f",
+			sofa: "#4d7f8f",
+			blanket: "#50707f",
+			kitchen: "#f0efe9"
+		},
+		floors: [
+			{
+				north: [
+					"exam",
+					"pharmacy",
+					"exam",
+					"bathroom"
+				],
+				south: [
+					"canteen",
+					"waiting",
+					"ward"
+				]
+			},
+			{
+				north: [
+					"xray",
+					"lab",
+					"exam",
+					"archive"
+				],
+				south: [
+					"ward",
+					"surgery",
+					"ward"
+				]
+			},
+			{
+				north: [
+					"lab",
+					"bathroom",
+					"pharmacy",
+					"exam"
+				],
+				south: [
+					"surgery",
+					"ward",
+					"ward"
+				]
+			},
+			{
+				north: [
+					"study",
+					"bathroom",
+					"servers",
+					"bedroom"
+				],
+				south: [
+					"meeting",
+					"canteen",
+					"lounge"
+				]
+			}
+		]
+	},
+	office: {
+		name: "Summit offices",
+		sign: "#3f6f8f",
+		band: "#24272b",
+		roof: "terrace",
+		style: {
+			wall: "#e9e6df",
+			accent: "#24272b",
+			sofa: "#5b6570",
+			blanket: "#8f5a4a",
+			kitchen: "#4f5a63"
+		},
+		floors: [
+			{
+				north: [
+					"archive",
+					"servers",
+					"study",
+					"bathroom"
+				],
+				south: [
+					"canteen",
+					"lobby",
+					"openOffice"
+				]
+			},
+			{
+				north: [
+					"study",
+					"archive",
+					"bathroom",
+					"servers"
+				],
+				south: [
+					"openOffice",
+					"meeting",
+					"openOffice"
+				]
+			},
+			{
+				north: [
+					"servers",
+					"bathroom",
+					"music",
+					"study"
+				],
+				south: [
+					"openOffice",
+					"gym",
+					"meeting"
+				]
+			},
+			{
+				north: [
+					"study",
+					"spa",
+					"bathroom",
+					"archive"
+				],
+				south: [
+					"boss",
+					"meeting",
+					"boss"
+				]
+			}
+		]
+	}
+};
+var NORTH = [
+	[-10.15, 5.4],
+	[-4.65, 5.4],
+	[4.65, 5.4],
+	[10.15, 5.4]
+];
+var SOUTH = [
+	[-8.6, 8.5],
+	[0, 8.5],
+	[8.6, 8.5]
+];
+var [NZ, SZ, DEEP] = [
+	-4.55,
+	4.55,
+	6.5
+];
+var STAIRS = 1.85;
+function buildTower(p, kind) {
+	const { floors, style, band, sign, roof } = towers[kind];
+	p.box(0, -.7, 0, W * 2, .7, D * 2, "#8d8a86", {
+		walk: true,
+		solid: true
+	});
+	p.box(0, -.5, D + 2.6, 27, .47, 5.2, "#b9b2a2", {
+		walk: true,
+		solid: true
+	});
+	floors.forEach((floor, level) => {
+		const y = level * UP$2;
+		p.level(level);
+		p.outside();
+		shell(p, y, level, style, band);
+		p.inside();
+		inner(p, y);
+		floor.north.forEach((name, i) => furnish(p, name, NORTH[i][0], y, NZ, NORTH[i][1] - .12, DEEP, ROOM, 180, style));
+		floor.south.forEach((name, i) => furnish(p, name, SOUTH[i][0], y, SZ, SOUTH[i][1] - .12, DEEP, ROOM, 0, style));
+		corridor(p, y, level, style, sign);
+		stairs(p, y);
+		p.spot(-9, y, 0);
+		p.spot(9, y, 0);
+		p.spot(SOUTH[1][0] - 3, y, 1.9);
+		p.spot(SOUTH[2][0] - 3, y, 2);
+	});
+	p.level(4);
+	p.outside();
+	roofTop(p, UP$2 * 4, roof, style, band, sign);
+}
+/** Windows of one room. On the upper floors also a door to its balcony. */
+function frontOf(x, wide, level) {
+	if (level === 0 && x === 0) return [
+		{
+			kind: "window",
+			at: -2.9,
+			width: 2,
+			bottom: .3,
+			top: 2.5
+		},
+		{
+			kind: "door",
+			at: 0,
+			width: 1.9,
+			top: 2.5
+		},
+		{
+			kind: "window",
+			at: 2.7,
+			width: 2.2,
+			bottom: .3,
+			top: 2.5
+		}
+	];
+	return [{
+		kind: "window",
+		at: x - 1.4,
+		width: 4.4,
+		bottom: .7,
+		top: 2.5
+	}, {
+		kind: level === 0 ? "window" : "door",
+		at: x + wide / 2 - 1.3,
+		width: 1.2,
+		bottom: .7,
+		top: 2.4
+	}];
+}
+function shell(p, y, level, { wall }, band) {
+	const front = SOUTH.flatMap(([x, wide]) => frontOf(x, wide, level));
+	p.wall("x", -W, W, D - .12, y, ROOM, wall, front, .24);
+	p.wall("x", -W, W, -D + .12, y, ROOM, wall, [...NORTH.map(([x]) => ({
+		kind: "window",
+		at: x,
+		width: 2.8,
+		bottom: 1,
+		top: 2.4
+	})), {
+		kind: "window",
+		at: 0,
+		width: 1.6,
+		bottom: 1.2,
+		top: 2.4
+	}], .24);
+	for (const side of [-1, 1]) p.wall("z", -D, D, side * (W - .12), y, ROOM, wall, [
+		{
+			kind: "window",
+			at: -4.6,
+			width: 1.4,
+			bottom: 1.2,
+			top: 2.3
+		},
+		level === 0 ? {
+			kind: "door",
+			at: 0,
+			width: 1.4,
+			top: 2.3
+		} : {
+			kind: "window",
+			at: 0,
+			width: 1.5,
+			bottom: .8,
+			top: 2.4
+		},
+		{
+			kind: "window",
+			at: 4.2,
+			width: 3,
+			bottom: .7,
+			top: 2.5
+		}
+	], .24);
+	const top = y + ROOM;
+	const slab = (x0, x1, z0, z1) => p.box((x0 + x1) / 2, top, (z0 + z1) / 2, x1 - x0, SLAB, z1 - z0, level === 3 ? "#b9b2a2" : "#e2ded5", {
+		walk: true,
+		solid: true
+	});
+	slab(-W, -1.85, -D, D);
+	slab(STAIRS, W, -D, D);
+	slab(-1.85, STAIRS, -2.6, D);
+	for (const z of [-D - .03, D + .03]) p.box(0, top - .12, z, W * 2 + .12, .45, .08, band);
+	for (const x of [-W - .03, W + .03]) p.box(x, top - .12, 0, .08, .45, D * 2 + .12, band);
+	for (const x of [-4.3, 4.3]) for (let i = 0; i < 4; i++) p.box(x - .39 + i * .26, y, D + .05, .16, 2.6799999999999997, .08, band);
+	if (level === 0) {
+		p.box(0, 2.75, D + 1.5, 6, .18, 3, band, { solid: true });
+		for (const x of [-2.7, 2.7]) p.box(x, 0, D + 2.8, .18, 2.75, .18, "#8b9096", { solid: true });
+		p.post("ceiling", 0, 2.75, D + 1.6);
+		for (const x of [-5.5, 5.5]) p.put(planter(2.2), x, D + .6);
+		for (const x of [-9, 9]) p.post("garden", x, 0, D + 3.6);
+		p.put(bench("#a97c50"), -8.6, D + .7);
+		p.put(bench("#a97c50"), 8.6, D + .7);
+		return;
+	}
+	SOUTH.forEach(([x, wide], i) => {
+		const [b, z] = [wide - .5, D + 1.05];
+		p.box(x, y - SLAB, z, b, SLAB, 2.1, "#d9dad6", {
+			walk: true,
+			solid: true
+		});
+		p.box(x, y - SLAB - .06, z, b - .3, .06, 1.8, band);
+		p.box(x, y, D + 2.06, b, 1.05, .05, "#cfeaf4", {
+			glass: true,
+			pane: "clear"
+		});
+		p.box(x, y + 1.05, D + 2.06, b, .06, .08, "#24272b");
+		for (const side of [-1, 1]) {
+			p.box(x + side * (b / 2 - .03), y, z, .05, 1.05, 2, "#cfeaf4", {
+				glass: true,
+				pane: "clear"
+			});
+			p.box(x + side * (b / 2 - .03), y + 1.05, z, .08, .06, 2.1, "#24272b");
+		}
+		if ((i + level) % 3 === 0) {
+			p.put(lounger, x - 1.6, z - .1, 90, y);
+			p.put(plant, x - 3.4, z + .5, 0, y);
+		} else if ((i + level) % 3 === 1) {
+			p.put(bistroTable("#e8dfc9"), x - 1.8, z, 90, y);
+			p.put(planter(1.6), x - .1, D + 1.75, 0, y);
+		} else {
+			p.put(sofa("#b9b2a2", 1.8), x - 2, D + .6, 0, y);
+			p.put(grill, x + .2, D + .4, 0, y);
+			p.put(plant, x - 3.5, z + .5, 0, y);
+		}
+		if ((i + level) % 2) p.post("lantern", x + 1.6, y + 1.9, D + .02, 0);
+	});
+}
+function inner(p, y) {
+	const door = (at) => ({
+		kind: "door",
+		at,
+		width: 1.05,
+		top: 2.15
+	});
+	p.wall("x", -W + .24, W - .24, -1.24, y, ROOM, INNER, [...NORTH.map(([x, wide]) => door(x + wide / 2 - 1.16)), {
+		kind: "door",
+		at: 0,
+		width: 1.6,
+		top: 2.3
+	}], .12);
+	p.wall("x", -W + .24, W - .24, 1.24, y, ROOM, INNER, SOUTH.map(([x, wide]) => door(x - wide / 2 + 1.16)), .12);
+	for (const x of [
+		-7.4,
+		-1.85,
+		STAIRS,
+		7.4
+	]) p.wall("z", -D + .24, -1.3, x, y, ROOM, INNER, [], .12);
+	for (const x of [-4.3, 4.3]) p.wall("z", 1.3, D - .24, x, y, ROOM, INNER, [], .12);
+	p.box(0, y + .001, 0, W * 2 - .5, .01, 2.36, "#6b7078");
+	p.box(0, y + .004, 0, W * 2 - .6, .012, 1.5, "#8f5a4a");
+}
+function corridor(p, y, level, style, sign) {
+	for (const x of [
+		-9,
+		-5.5,
+		0,
+		5.5,
+		9
+	]) p.put(ceilingLight(ROOM, Math.abs(x) === 5.5), x, 0, 0, y);
+	p.put(painting("#d6e2e6", style.accent, "#d9a13b", 1.3), -6, -1.15, 0, y);
+	p.put(painting("#24272b", sign, "#e4e1da", 1.3), 6.4, -1.15, 0, y);
+	p.put(painting("#e8dcc0", "#64785a", "#c7543f", 1.3), 2.4, 1.15, 180, y);
+	p.put(plant, -12.4, .85, 0, y);
+	p.put(plant, 12.4, -.85, 0, y);
+	if (level > 0) p.put(bench(style.sofa, 1.4), 0, .9, 180, y);
+	for (let i = 0; i <= level; i++) p.box(1.2 + i * .16, y + 1.6, -1.16, .1, .24, .02, sign, { light: 1.6 });
+}
+/** Two flights with a landing in between, in the middle of the north side. */
+function stairs(p, y) {
+	const steps = 9;
+	const [near, far] = [-2.7, -6.3];
+	const tread = (near - far) / steps;
+	const rise = UP$2 / 2 / steps;
+	for (let i = 0; i < steps; i++) {
+		const color = i % 2 ? "#caa06f" : "#bd9462";
+		const thick = Math.min(.42, rise * (i + 1));
+		p.box(-.92, y + rise * (i + 1) - thick, near - tread * (i + .5), 1.72, thick, tread, color, {
+			walk: true,
+			stair: true,
+			solid: true
+		});
+		p.box(.92, y + UP$2 / 2 + rise * (i + 1) - .42, far + tread * (i + .5), 1.72, .42, tread, color, {
+			walk: true,
+			stair: true,
+			solid: true
+		});
+	}
+	p.box(0, y + UP$2 / 2 - .25, (far - D + .24) / 2, STAIRS * 2 - .12, .25, far + D - .24, "#d9dad6", {
+		walk: true,
+		solid: true
+	});
+	p.box(0, y, -4.5, .07, 3.3499999999999996, 3.4, "#cfeaf4", { glass: true });
+	p.put(plant, -1.4, -7.3, 0, y + UP$2 / 2);
+	p.put(ceilingLight(ROOM), 0, -1.95, 0, y);
+}
+function roofTop(p, y, kind, style, band, sign) {
+	for (const z of [-D + .12, D - .12]) p.box(0, y, z, W * 2, 1, .24, style.wall, { solid: true });
+	for (const x of [-W + .12, W - .12]) p.box(x, y, 0, .24, 1, D * 2 - .4, style.wall, { solid: true });
+	for (const z of [-D + .12, D - .12]) p.box(0, y + 1, z, W * 2 + .1, .08, .34, band);
+	for (const x of [-W + .12, W - .12]) p.box(x, y + 1, 0, .34, .08, D * 2, band);
+	p.wall("x", -2, 2, -1.3, y, 2.6, style.wall, [{
+		kind: "door",
+		at: 0,
+		width: 1.4,
+		top: 2.2
+	}], .2);
+	p.wall("x", -2, 2, -D + .12, y, 2.6, style.wall, [{
+		kind: "window",
+		at: 0,
+		width: 1.6,
+		bottom: 1.1,
+		top: 2.1
+	}], .2);
+	for (const x of [-1.95, 1.95]) p.wall("z", -D + .2, -1.2, x, y, 2.6, style.wall, [], .2);
+	p.box(0, y + 2.6, -4.7, 4.5, .2, 7.3, band, { solid: true });
+	p.post("lantern", 1.3, y + 1.8, -1.18, 0);
+	for (const x of [-10.8, -8.6]) {
+		p.box(x, y, -5.9, 1.7, 1.3, 1.3, "#b9bfc5", { solid: true });
+		p.box(x, y + .2, -5.24, 1.4, .9, .02, "#59636b");
+		p.box(x, y + 1.3, -5.9, 1, .05, 1, "#24272b");
+	}
+	p.box(-9.7, y + .15, -4.2, 5, .18, .18, "#8b9096");
+	p.box(11.4, y, -6.6, .12, 6, .12, "#8b9096", { solid: true });
+	for (const h of [
+		3,
+		4.2,
+		5.4
+	]) p.box(11.4, y + h, -6.6, 1.5 - h * .15, .05, .05, "#8b9096");
+	p.box(11.4, y + 6, -6.6, .16, .16, .16, "#ff3b2a", { light: 8 });
+	p.box(0, y + 1.25, D - .1, 9, 1.5, .12, "#24272b");
+	for (const x of [-3.5, 3.5]) p.box(x, y + 1, D - .1, .12, .5, .1, "#8b9096");
+	signs[kind](p, y + 1.42, D - .03, sign);
+	p.put(planter(3), -9, 6.9, 0, y);
+	p.put(planter(3), 9, 6.9, 0, y);
+	p.spot(-1, y, 4.8);
+	p.spot(7, y, 4.6);
+	if (kind === "pool") {
+		p.box(-6.5, y, 2.2, 8, .5, 5, "#eceae4", {
+			walk: true,
+			solid: true
+		});
+		p.box(-6.5, y + .46, 2.2, 7.4, .06, 4.4, "#6fd0ec", { light: 1.7 });
+		p.lamp(-6.5, y + 1.2, 2.2, "garden");
+		for (const x of [
+			1,
+			2.4,
+			3.8
+		]) p.put(lounger, x, 1.4, 0, y);
+		p.put(parasol, 6.4, 2, 0, y);
+		p.put(bar(3), 8.6, -3.4, 0, y);
+		p.put(bistroTable("#ffffff"), 9.6, 3, 90, y);
+	} else if (kind === "garden") {
+		for (const [x, z] of [
+			[-9, 0],
+			[-6, 0],
+			[-9, 2.8],
+			[-6, 2.8]
+		]) {
+			p.box(x, y, z, 2.2, .45, 1.6, "#a98a63", { solid: true });
+			p.box(x, y + .42, z, 2, .06, 1.4, "#5d4330");
+			for (let i = 0; i < 6; i++) p.box(x - .8 + i * .32, y + .46, z + (i % 2 ? .3 : -.3), .24, .3, .24, i % 3 ? "#4f8f45" : "#63a552");
+			for (let i = 0; i < 3; i++) p.box(x - .6 + i * .6, y + .7, z, .12, .12, .12, "#c7543f");
+		}
+		p.box(6.5, y, .6, .05, 2.3, 4, "#cfeaf4", {
+			glass: true,
+			pane: "clear"
+		});
+		p.box(10.5, y, .6, .05, 2.3, 4, "#cfeaf4", {
+			glass: true,
+			pane: "clear"
+		});
+		p.box(8.5, y, -1.4, 4, 2.3, .05, "#cfeaf4", {
+			glass: true,
+			pane: "clear"
+		});
+		p.box(8.5, y + 2.3, .6, 4.2, .08, 4.2, "#8b9096", { solid: true });
+		p.put(diningSet(2), 8.5, .6, 0, y);
+		p.put(hangingLamp(2.3), 8.5, .6, 0, y);
+		p.put(lounger, 0, 3.2, 0, y);
+		p.put(lounger, 1.4, 3.2, 0, y);
+	} else if (kind === "helipad") {
+		p.box(5, y, 2.8, 9.6, .12, 9.2, "#59636b", {
+			walk: true,
+			solid: true
+		});
+		for (const [x, z, a, b] of [
+			[
+				5,
+				6.6,
+				8.4,
+				.25
+			],
+			[
+				5,
+				-1,
+				8.4,
+				.25
+			],
+			[
+				.9,
+				2.8,
+				.25,
+				7.4
+			],
+			[
+				9.1,
+				2.8,
+				.25,
+				7.4
+			],
+			[
+				3.9,
+				2.8,
+				.5,
+				3.4
+			],
+			[
+				6.1,
+				2.8,
+				.5,
+				3.4
+			],
+			[
+				5,
+				2.8,
+				2,
+				.5
+			]
+		]) p.box(x, y + .12, z, a, .012, b, "#f1f0ec", { light: 1.3 });
+		for (const [x, z] of [
+			[.6, -1.4],
+			[9.4, -1.4],
+			[.6, 7],
+			[9.4, 7]
+		]) p.box(x, y + .12, z, .2, .14, .2, "#5aff8c", { light: 6 });
+		p.lamp(5, y + 2.4, 2.8, "garden");
+		p.put(medicalCart, -1.2, 1, 90, y);
+		p.put(hospitalBed, -3.4, 2, 0, y);
+		p.put(bench("#4d7f8f"), -8, 1, 0, y);
+		p.loot("clinic", -1.2, y + .86, 1);
+	} else {
+		p.box(-5.6, y, 2.4, 11, .08, 7, "#a98a63", {
+			walk: true,
+			solid: true
+		});
+		p.put(sofa("#b9b2a2", 2.6), -8.4, .2, 0, y + .08);
+		p.put(sofa("#b9b2a2", 2.6), -8.4, 3.4, 180, y + .08);
+		p.put(coffeeTable, -8.4, 1.8, 0, y + .08);
+		p.put(bistroTable("#ffffff"), -3.4, 1, 0, y + .08);
+		p.put(bistroTable("#ffffff"), -3.4, 4, 0, y + .08);
+		p.put(parasol, -1.6, 2.4, 0, y + .08);
+		p.put(grill, 1.2, .2, 0, y);
+		for (const x of [
+			6,
+			8,
+			10
+		]) p.put(planter(1.6), x, 0, 0, y);
+		for (const z of [2.4, 4.6]) for (const x of [6, 9]) p.box(x, y + .4, z, 2.6, .08, 1.6, "#23364f");
+		for (const z of [2.4, 4.6]) for (const x of [6, 9]) p.box(x, y, z, .1, .4, .1, "#8b9096");
+	}
+	p.loot(kind === "helipad" ? "clinic" : "safe", 1.4, y + .02, -.6);
+}
+var dots = (rows) => (p, y, z, color) => rows.forEach((row, i) => [...row].forEach((dot, k) => {
+	if (dot === "#") p.box(-row.length * .075 + k * .15, y + (rows.length - 1 - i) * .15, z, .14, .14, .03, color, { light: 5 });
+}));
+var word = (text) => dots(Array.from({ length: 7 }, (_, row) => [...text].map((letter) => letters[letter][row]).join(".")));
+var letters = {
+	H: [
+		"#...#",
+		"#...#",
+		"#...#",
+		"#####",
+		"#...#",
+		"#...#",
+		"#...#"
+	],
+	O: [
+		".###.",
+		"#...#",
+		"#...#",
+		"#...#",
+		"#...#",
+		"#...#",
+		".###."
+	],
+	T: [
+		"#####",
+		"..#..",
+		"..#..",
+		"..#..",
+		"..#..",
+		"..#..",
+		"..#.."
+	],
+	E: [
+		"#####",
+		"#....",
+		"#....",
+		"####.",
+		"#....",
+		"#....",
+		"#####"
+	],
+	L: [
+		"#....",
+		"#....",
+		"#....",
+		"#....",
+		"#....",
+		"#....",
+		"#####"
+	],
+	P: [
+		"####.",
+		"#...#",
+		"#...#",
+		"####.",
+		"#....",
+		"#....",
+		"#...."
+	],
+	A: [
+		".###.",
+		"#...#",
+		"#...#",
+		"#####",
+		"#...#",
+		"#...#",
+		"#...#"
+	],
+	R: [
+		"####.",
+		"#...#",
+		"#...#",
+		"####.",
+		"#.#..",
+		"#..#.",
+		"#...#"
+	],
+	K: [
+		"#...#",
+		"#..#.",
+		"#.#..",
+		"##...",
+		"#.#..",
+		"#..#.",
+		"#...#"
+	],
+	C: [
+		".###.",
+		"#...#",
+		"#....",
+		"#....",
+		"#....",
+		"#...#",
+		".###."
+	],
+	I: [
+		"###",
+		".#.",
+		".#.",
+		".#.",
+		".#.",
+		".#.",
+		"###"
+	],
+	N: [
+		"#...#",
+		"##..#",
+		"##..#",
+		"#.#.#",
+		"#..##",
+		"#..##",
+		"#...#"
+	],
+	S: [
+		".####",
+		"#....",
+		"#....",
+		".###.",
+		"....#",
+		"....#",
+		"####."
+	],
+	U: [
+		"#...#",
+		"#...#",
+		"#...#",
+		"#...#",
+		"#...#",
+		"#...#",
+		".###."
+	],
+	M: [
+		"#...#",
+		"##.##",
+		"#.#.#",
+		"#.#.#",
+		"#...#",
+		"#...#",
+		"#...#"
+	],
+	F: [
+		"#####",
+		"#....",
+		"#....",
+		"####.",
+		"#....",
+		"#....",
+		"#...."
+	],
+	G: [
+		".###.",
+		"#...#",
+		"#....",
+		"#.###",
+		"#...#",
+		"#...#",
+		".###."
+	],
+	".": [
+		"...",
+		"...",
+		"...",
+		"...",
+		"...",
+		"...",
+		"..."
+	]
+};
+var signs = {
+	pool: word("HOTEL"),
+	garden: word("PARK"),
+	helipad: word("CLINIC"),
+	terrace: word("SUMMIT")
+};
+// src/valley/kinds.ts
+var ISLAND = 1.7;
+var tower = (kind) => ({
+	build: (plan) => buildTower(plan, kind),
+	flat: [16, 14.5],
+	lift: .15
+});
+var kinds$1 = {
+	hotel: tower("hotel"),
+	flats: tower("flats"),
+	clinic: tower("clinic"),
+	office: tower("office"),
+	base: {
+		build: buildBase,
+		flat: [base.width / 2, base.depth / 2],
+		lift: .05,
+		height: ISLAND
+	},
+	farm: {
+		build: buildFarm,
+		flat: [21.5, 18.5],
+		lift: 0
+	},
+	villa: {
+		build: buildVilla,
+		flat: [11, 16],
+		lift: .15
+	},
+	house: {
+		build: buildSmallHouse,
+		flat: [6.5, 7],
+		lift: .15
+	},
+	gas: {
+		build: buildGasStation,
+		flat: [14, 11],
+		lift: .05
+	},
+	camp: {
+		build: buildCamp,
+		flat: [7.5, 7],
+		lift: .02
+	},
+	crash: {
+		build: buildCrash,
+		flat: [7, 6],
+		lift: 0
+	},
+	stand: {
+		build: buildStand,
+		flat: [6.8, 3],
+		lift: 0
+	},
+	bridge: {
+		build: buildBridge,
+		flat: null,
+		lift: .05,
+		height: ISLAND,
+		ends: [[
+			0,
+			32,
+			4,
+			4
+		]]
+	},
+	footbridge: {
+		build: buildFootbridge,
+		flat: null,
+		lift: .05,
+		height: ISLAND,
+		ends: [[
+			0,
+			-32,
+			3,
+			4
+		]]
+	},
+	pier: {
+		build: buildPier,
+		flat: null,
+		lift: 0,
+		height: .5
+	}
+};
+// src/valley/loot.ts
+var goods = Object.fromEntries(Object.entries({
+	home: "red-cap blue-beanie sunglasses flannel-shirt leather-jacket black-hoodie white-sneakers black-joggers backpack-1 bandana glock flashlight black-gloves orange-puffer",
+	office: "sunglasses black-boots black-gloves glock mini-dot flashlight leather-jacket backpack-1 glock-mag-33 smoke",
+	farm: "boonie-hat flannel-shirt brown-boots cargo-pants molotov backpack-2 ushanka flashlight scope-4x ak molotov bayonet",
+	clinic: "smoke flash gas-mask black-gloves flash smoke balaclava backpack-2 glock+flashlight",
+	police: "deagle tactical-vest army-helmet deagle-mag-12 flash glock+mini-dot",
+	safe: "deagle+pistol-scope awp backpack-3 scope-12x beret awp+awp-scope ak+holo",
+	crash: "ak+red-dot plate-carrier heavy-helmet impact backpack-3 ak-drum-75 combat-jacket",
+	army: "combat-jacket combat-pants army-helmet operator-helmet chest-rig tactical-gloves impact smoke ak-mag-45 ak+flashlight holo black-boots impact flash plate-carrier",
+	armory: "ak+scope-4x+ak-drum-75 awp+scope-12x+awp-mag-10 heavy-vest heavy-helmet ghillie-suit ghillie-hood deagle+holo+deagle-mag-12 ak+holo+ak-mag-45+flashlight backpack-3 impact awp+awp-scope combat-jacket combat-pants"
+}).map(([kind, text]) => [kind, text.split(" ")]));
+/** Goes through the list from a random start, so two places next to each other never
+*  have the same thing. */
+function chooseLoot(places, random) {
+	const next = /* @__PURE__ */ new Map();
+	return places.map(({ kind, at: [x, y, z] }) => {
+		const list = goods[kind];
+		const number = next.get(kind) ?? Math.floor(random() * list.length);
+		next.set(kind, number + 1);
+		return {
+			item: list[number % list.length],
+			at: {
+				x,
+				y,
+				z
+			}
+		};
+	});
+}
+// src/materials.ts
+var SIZE = 64;
+var wrap = (value, size = SIZE) => (value % size + size) % size;
+var four = (value) => Math.floor(value * 4) / 3;
+var RUST = [
+	112,
+	62,
+	36
+];
+var DARK_RUST = [
+	74,
+	42,
+	30
+];
+/** Paint that came off: rust in the middle, darker around it. */
+function rusty(x, y, { cloud, spot }, much) {
+	const worn = cloud(x, y, 8, 3) * .45 + cloud(x, y, 16, 9) * .35 + cloud(x, y, 32, 21) * .2 + (spot(x, y) - .5) * .12;
+	return worn > 1 - much ? RUST : worn > 1 - much * 1.12 ? DARK_RUST : void 0;
+}
+var names = Object.keys({
+	/** Only a line every metre: for new maps without their own look. */
+	grid: (x, y) => ({ shade: x % 32 === 0 || y % 32 === 0 ? .8 : 1 }),
+	/** Smooth paint, plastic, ceramic. Clean, with a few scuffs. */
+	smooth: (x, y, { random, cloud, spot }) => ({
+		shade: 1 - cloud(x, y, 4) * .05 - four(random()) * .02 - (spot(x >> 2, y) > .985 ? .07 : 0),
+		height: .5,
+		gloss: .4
+	}),
+	concrete: (x, y, { random, cloud, spot }) => {
+		const isGap = x % 32 === 0 || y % 32 === 0;
+		const hole = spot(x, y + 70) > .978;
+		const crack = Math.abs(cloud(x, y, 4, 5) - .5) < .012 && cloud(x, y, 2, 8) > .5;
+		return {
+			shade: 1 - cloud(x, y, 4) * .12 - cloud(x, y, 16, 2) * .07 - four(random()) * .06 - (isGap ? .2 : 0) - (hole ? .16 : 0) - (crack ? .2 : 0),
+			height: isGap || crack ? .1 : hole ? .25 : .55 + cloud(x, y, 16, 2) * .2,
+			gloss: .1
+		};
+	},
+	/** Corrugated steel of a container, with rust and scratches. */
+	metal: (x, y, tools) => {
+		const wave = [
+			1,
+			.97,
+			.82,
+			.7,
+			.74,
+			.86,
+			.95,
+			1
+		][x % 8];
+		const own = rusty(x, y >> 1, tools, .255);
+		const drip = tools.cloud(x, 0, 32, 4) > .74 && tools.cloud(x, y, 4, 6) > .45;
+		return {
+			shade: (own ? wave * 1.05 : wave) - four(tools.random()) * .04 - (drip ? .09 : 0) - (tools.spot(x >> 3, y) > .985 ? -.08 : 0),
+			height: [
+				.9,
+				1,
+				.8,
+				.35,
+				.1,
+				.1,
+				.35,
+				.8
+			][x % 8] - (own ? .12 : 0),
+			gloss: own ? .08 : .55,
+			own
+		};
+	},
+	/** Heavy steel plates with rivets, painted over and over: cranes, posts, frames. */
+	painted: (x, y, tools) => {
+		const { random, cloud, spot } = tools;
+		const [inX, inY] = [x % 32, y % 32];
+		const seam = inX === 0 || inY === 0;
+		const rivet = (inX === 3 || inX === 29) && inY % 7 === 3;
+		const under = (inX === 3 || inX === 29) && inY % 7 < 3 && spot(x, y >> 3) > .45;
+		const own = seam && cloud(x, y, 8, 7) > .45 ? DARK_RUST : rusty(x, y, tools, .27);
+		const scratch = cloud((x + y * 3) % SIZE, y, 32, 12) > .86;
+		return {
+			shade: 1 - cloud(x, y, 4) * .15 - four(random()) * .05 - (seam ? .3 : 0) + (rivet ? .1 : 0) - (under ? .2 : 0) + (scratch ? .09 : 0) - (inY === 31 ? -.05 : 0),
+			height: seam ? .05 : rivet ? 1 : own ? .4 : .55,
+			gloss: own ? .05 : .45,
+			own
+		};
+	},
+	/** Bare or black steel: tools, rails, lamp posts, handles. */
+	steel: (x, y, { random, cloud, spot }) => ({
+		shade: 1 - cloud(x, y, 8) * .12 - four(random()) * .06 + (spot(x >> 3, y) > .9 ? .09 : 0) - (spot(x, y + 9) > .98 ? .2 : 0),
+		height: .5 + (spot(x >> 3, y) > .9 ? .15 : 0),
+		gloss: .65
+	}),
+	/** An oil drum: two ribs, dents, rust from below. */
+	barrel: (x, y, tools) => {
+		const at = y % 32;
+		const rib = at === 10 || at === 20 || at >= 29;
+		const below = at === 9 || at === 19 || at === 28;
+		const own = at < 2 + tools.cloud(x, 0, 16, 3) * 5 ? DARK_RUST : rusty(x, y, tools, .29);
+		const band = at > 22 && at < 27;
+		return {
+			shade: 1 - tools.cloud(x, y, 8) * .14 - four(tools.random()) * .05 + (rib ? .12 : 0) - (below ? .3 : 0) - (band ? -.12 : 0),
+			height: rib ? 1 : below ? .1 : .4 + tools.cloud(x, y, 4, 2) * .3,
+			gloss: own ? .05 : .6,
+			own
+		};
+	},
+	/** Lines on the ground: worn off where people walk. */
+	line: (x, y, { random, cloud }) => {
+		const isGone = cloud(x, y, 16, 3) * .6 + cloud(x, y, 32, 5) * .4 > .62;
+		return {
+			shade: 1 - four(random()) * .1,
+			height: isGone ? .3 : .5,
+			gloss: .15,
+			own: isGone ? [
+				92,
+				88,
+				84
+			] : void 0
+		};
+	},
+	/** Rough planks: crates, bridges, ramps. */
+	wood: (x, y, { random, cloud, spot }) => {
+		const [board, inside] = [y >> 3, y % 8];
+		const end = (x + board * 23) % 64 === 0;
+		const grain = cloud((x >> 2) + board * 17, y * 2 + board * 5, 16, board) > .62;
+		const knot = Math.hypot(wrap(x - spot(board, 3) * 64 + 32) - 32, inside - 4) < 1.6;
+		const nail = (wrap(x + board * 23) === 2 || wrap(x + board * 23) === 62) && (inside === 2 || inside === 6);
+		return {
+			shade: .98 - spot(board, 7) * .16 - (inside === 0 || end ? .38 : 0) - (grain ? .1 : 0) - (knot ? .22 : 0) - (nail ? .3 : 0) - four(random()) * .05,
+			height: inside === 0 || end ? 0 : grain ? .45 : .65 + spot(board, 9) * .25,
+			gloss: .12
+		};
+	},
+	/** Fine wood: furniture and doors. The grain runs along the longest side. */
+	furniture: (x, y, { random, cloud }) => {
+		const ring = Math.sin((y + cloud(x, y, 4, 4) * 9) * 1.15) > .55;
+		const pore = cloud(x >> 2, y * 3, 16, 6) > .7;
+		return {
+			shade: 1 - (ring ? .1 : 0) - (pore ? .07 : 0) - cloud(x, y, 2) * .08 - four(random()) * .03,
+			height: pore ? .35 : .55,
+			gloss: .3
+		};
+	},
+	/** Wooden floor of small boards. */
+	parquet: (x, y, { random, cloud, spot }) => {
+		const row = Math.floor(y / 4);
+		const long = wrap(x + spot(row, 1) * 64) | 0;
+		const board = Math.floor(long / 21) + row * 3;
+		const gap = y % 4 === 0 || long % 21 === 0;
+		return {
+			shade: 1 - spot(board, 5) * .2 - (gap ? .24 : 0) - (cloud(x >> 1, y * 3, 16, 2) > .66 ? .06 : 0) - four(random()) * .03,
+			height: gap ? .1 : .6,
+			gloss: .45
+		};
+	},
+	/** Big worn blocks, every row moved by half a block. */
+	sandstone: (x, up, { random, cloud, spot }) => {
+		const y = 63 - up;
+		const row = Math.floor(y / 16);
+		const [inX, inY] = [(x + row % 2 * 16) % 32, y % 16];
+		const block = spot(Math.floor((x + row % 2 * 16) % 64 / 32), row);
+		const worn = cloud(x, y, 16, 3) > .68;
+		if (inX === 0 || inY === 0) return {
+			shade: .72 + four(random()) * .05,
+			height: 0,
+			gloss: 0
+		};
+		const edge = inX === 1 || inY === 1 ? .05 : inX === 31 || inY === 15 ? -.08 : 0;
+		return {
+			shade: .95 - block * .13 + edge - (worn ? .1 : 0) - cloud(x, y, 8) * .06 - four(random()) * .05,
+			height: worn ? .35 : .7 + block * .2,
+			gloss: .03
+		};
+	},
+	/** Plastered wall with stains and a few places where it came off. */
+	plaster: (x, y, { random, cloud, spot }) => {
+		const bare = cloud(x, y, 8, 5) * .7 + cloud(x, y, 16, 6) * .3 > .8;
+		return {
+			shade: 1 - cloud(x, y, 4) * .1 - (bare ? .15 : 0) - four(random()) * .035 - (spot(x, y) > .992 ? .1 : 0),
+			height: bare ? .2 : .6 + cloud(x, y, 32, 3) * .12,
+			gloss: .03
+		};
+	},
+	/** Clean painted wall inside a house: only the marks of the roller. */
+	wall: (x, y, { random, cloud }) => ({
+		shade: 1 - cloud(x, y, 4) * .05 - four(random()) * .03,
+		height: .5 + cloud(x, y, 32, 4) * .16,
+		gloss: .08
+	}),
+	sand: (x, y, { random, cloud, spot }) => {
+		const ripple = Math.sin((y + Math.round(Math.sin(x / 64 * Math.PI * 2) * 3)) / 64 * Math.PI * 16);
+		const stone = spot(x >> 1, (y >> 1) + 300);
+		return {
+			shade: .96 + ripple * .03 - cloud(x, y, 8) * .1 - (stone > .972 ? .17 : stone < .02 ? -.04 : 0) - four(random()) * .07,
+			height: stone > .972 ? 1 : .45 + ripple * .14,
+			gloss: 0
+		};
+	},
+	/** Boards with nails. The frame around it is drawn as real boxes. */
+	crate: (x, y, { random, cloud, spot }) => {
+		const board = Math.floor(x / 8);
+		const isNail = x % 8 === 4 && (y % 16 === 3 || y % 16 === 12);
+		const grain = cloud(x * 2, (y >> 2) + board * 7, 16, board) > .62;
+		return {
+			shade: .95 - spot(board, 400) * .13 - (x % 8 === 0 ? .34 : 0) - (grain ? .08 : 0) - (isNail ? .3 : 0) - four(random()) * .05,
+			height: x % 8 === 0 ? 0 : isNail ? .95 : .55 + spot(board, 8) * .25,
+			gloss: .08
+		};
+	},
+	tiles: (x, y, { random, cloud, spot }) => {
+		const gap = x % 16 === 0 || y % 16 === 0;
+		const isChipped = !gap && (x % 16 === 1 || y % 16 === 1) && spot(x, y) > .94;
+		return {
+			shade: 1 - (gap ? .26 : 0) - spot(x >> 4, (y >> 4) + 500) * .08 - cloud(x, y, 4) * .05 - (isChipped ? .15 : 0) - four(random()) * .03,
+			height: gap ? 0 : .7,
+			gloss: gap ? .05 : .7
+		};
+	},
+	/** Pointed foam that swallows sound. */
+	foam: (x, y, { random }) => {
+		const out = Math.max(Math.abs(x % 8 - 3.5), Math.abs(y % 8 - 3.5));
+		return {
+			shade: 1 - out * .13 - four(random()) * .05,
+			height: 1 - out / 4,
+			gloss: 0
+		};
+	},
+	brick: (x, y, { random, cloud, spot }) => {
+		const row = Math.floor(y / 4);
+		const moved = (x + row % 2 * 4) % 64;
+		if (moved % 8 === 0 || y % 4 === 0) return {
+			shade: .7 + four(random()) * .05,
+			height: 0,
+			gloss: 0
+		};
+		return {
+			shade: 1 - spot(moved >> 3, row + 600) * .19 - cloud(x, y, 8) * .06 - four(random()) * .05,
+			height: .6 + spot(moved >> 3, row) * .35,
+			gloss: .06
+		};
+	},
+	/** Woven cloth: sofas, beds, rugs, awnings. */
+	fabric: (x, y, { random, cloud }) => ({
+		shade: 1 - (x + y) % 2 * .09 - (x % 4 === 0 || y % 4 === 0 ? .05 : 0) - cloud(x, y, 4) * .09 - four(random()) * .04,
+		height: .35 + (x + y) % 2 * .3,
+		gloss: 0
+	}),
+	/** Shingles, each row over the one below. */
+	roof: (x, y, { random, cloud, spot }) => {
+		const row = Math.floor(y / 8);
+		const moved = (x + row % 2 * 5) % 64;
+		const gap = moved % 10 === 0;
+		const up = y % 8;
+		return {
+			shade: .98 - spot(Math.floor(moved / 10), row) * .2 - (up === 0 ? .36 : 0) - (gap ? .2 : 0) - cloud(x, y, 4) * .1 - four(random()) * .05,
+			height: gap ? .2 : 1 - up * .09,
+			gloss: .12,
+			own: cloud(x, y, 8, 14) > .8 ? [
+				70,
+				84,
+				48
+			] : void 0
+		};
+	},
+	bark: (x, y, { random, cloud }) => {
+		const groove = cloud(x * 2, y >> 2, 32, 5) > .58;
+		return {
+			shade: 1 - (groove ? .3 : 0) - cloud(x, y, 8) * .14 - four(random()) * .08,
+			height: groove ? .1 : .8,
+			gloss: 0
+		};
+	},
+	/** Leaves of the plants in the houses. */
+	leaves: (x, y, { random, cloud }) => {
+		const leaf = cloud(x, y, 16, 3);
+		return {
+			shade: .72 + Math.floor(leaf * 5) * .075 - four(random()) * .09,
+			height: leaf,
+			gloss: .12
+		};
+	},
+	stone: (x, y, { random, cloud }) => {
+		const crack = Math.abs(cloud(x, y, 8, 5) - .5) < .03;
+		return {
+			shade: 1 - cloud(x, y, 4) * .16 - cloud(x, y, 16, 3) * .12 - (crack ? .2 : 0) - four(random()) * .06,
+			height: crack ? 0 : .4 + cloud(x, y, 16, 3) * .5,
+			gloss: .04
+		};
+	}
+});
+/** The grain of these follows the longest side of a box. */
+var hasGrain = /* @__PURE__ */ new Set([
+	"wood",
+	"furniture",
+	"steel"
+]);
+/** The number a corner carries. "size" = of the box, for the way of the grain. */
+function surfaceNumber(surface, size) {
+	const kind = names.indexOf(surface) * 4;
+	if (!size || !hasGrain.has(surface)) return kind;
+	return kind + (size[0] >= size[1] && size[0] >= size[2] ? 1 : size[1] >= size[2] ? 2 : 3);
+}
+`${settings.light.glowFrom.toFixed(2)}${(1 / SIZE).toFixed(6)}${(1 / SIZE).toFixed(6)}`;
+// src/valley/nature.ts
+var toColors = (list) => list.map((hex) => new Color(hex));
+var barks = toColors([
+	"#6b4a30",
+	"#5f452f",
+	"#755438"
+]);
+var pineGreens = toColors([
+	"#3b7f49",
+	"#46904f",
+	"#357348",
+	"#528f49"
+]);
+var leafGreens = toColors([
+	"#7fbf4d",
+	"#8fca58",
+	"#6fae49",
+	"#a9c94f",
+	"#c9a63f"
+]);
+var bushGreens = toColors([
+	"#63a94c",
+	"#74b957",
+	"#549548"
+]);
+var berries = toColors(["#c8423d", "#4f62c4"]);
+var rockGreys = toColors([
+	"#a3a49f",
+	"#93959a",
+	"#b0aca2"
+]);
+var moss = new Color("#8fae5a");
+var logs = toColors(["#8a6442", "#7a5638"]);
+var cut = new Color("#d8b98a");
+function addPine({ plain, needles }, solids, x, z, heightAt) {
+	const random = createRandom(Math.round(x * 137 + z * 7919));
+	const ground = heightAt(x, z);
+	const size = .8 + random() * .65;
+	const turn = random() * Math.PI;
+	const green = pineGreens[Math.floor(random() * pineGreens.length)];
+	const bark = barks[Math.floor(random() * barks.length)];
+	plain.surface = surfaceNumber("bark");
+	plain.block(x, ground - .3, z, .46 * size, 5.6 * size, .14 * size, turn, bark);
+	const layers = 6;
+	for (let i = 0; i < layers; i++) {
+		const wide = (3.3 - i * .5) * size;
+		const low = ground + (1.55 + i * .88) * size;
+		const light = .72 + i * .075;
+		const last = i === 5;
+		needles.block(x, low, z, wide, (last ? 1.9 : 1.25) * size, last ? 0 : wide * .3, turn + i * .6, green, light);
+		if (!last) needles.block(x, low - .12 * size, z, wide * .78, .35 * size, wide * .72, turn + i * .6 + .4, green, light * .72);
+		if (i % 2) continue;
+		const half = wide * .33;
+		solids.push({
+			x0: x - half,
+			y0: low,
+			z0: z - half,
+			x1: x + half,
+			y1: low + 1.6 * size,
+			z1: z + half,
+			leaves: true
+		});
+	}
+	solids.push(post(x, z, ground, .2 * size, 5 * size));
+}
+function addLeafyTree({ plain, leaves }, solids, x, z, heightAt) {
+	const random = createRandom(Math.round(x * 151 + z * 6151));
+	const ground = heightAt(x, z);
+	const size = .85 + random() * .5;
+	const turn = random() * Math.PI;
+	const green = leafGreens[Math.floor(random() * leafGreens.length)];
+	const bark = barks[Math.floor(random() * barks.length)];
+	plain.surface = surfaceNumber("bark");
+	plain.block(x, ground - .3, z, .52 * size, 3 * size, .32 * size, turn, bark);
+	for (let i = 0; i < 3; i++) {
+		const way = turn + i * 2.1;
+		plain.block(x + Math.sin(way) * .3 * size, ground - .25, z + Math.cos(way) * .3 * size, .22 * size, .42 * size, .08, way, bark, .9);
+	}
+	const middle = ground + 3.5 * size;
+	leaves.block(x, middle - 1 * size, z, 1.9 * size, 2.1 * size, 1.6 * size, turn, green, .5);
+	const blobs = 11;
+	for (let i = 0; i < blobs; i++) {
+		const way = turn + i * 2.4;
+		const up = 1 - 2 * (i + .5) / blobs;
+		const out = Math.sqrt(1 - up * up) * 1.25 * size;
+		const wide = (1.35 + random() * .6) * size;
+		const [bx, by, bz] = [
+			x + Math.sin(way) * out,
+			middle + up * 1.15 * size,
+			z + Math.cos(way) * out
+		];
+		leaves.block(bx, by - wide * .42, bz, wide * .92, wide * .42, wide * 1.05, way, green, .72 + up * .16);
+		leaves.block(bx, by, bz, wide * 1.05, wide * .42, wide * .62, way, green, .86 + up * .16);
+	}
+	const half = 1.5 * size;
+	solids.push({
+		x0: x - half,
+		y0: middle - 1.3 * size,
+		z0: z - half,
+		x1: x + half,
+		y1: middle + 1.4 * size,
+		z1: z + half,
+		leaves: true
+	});
+	solids.push(post(x, z, ground, .22 * size, 3 * size));
+}
+function post(x, z, ground, half, height) {
+	return {
+		x0: x - half,
+		y0: ground - .5,
+		z0: z - half,
+		x1: x + half,
+		y1: ground + height,
+		z1: z + half,
+		wood: true
+	};
+}
+function addBush({ leaves, plain }, solids, x, z, heightAt) {
+	const random = createRandom(Math.round(x * 173 + z * 4421));
+	const green = bushGreens[Math.floor(random() * bushGreens.length)];
+	const size = .75 + random() * .55;
+	for (const [dx, dz, wide] of [
+		[
+			0,
+			0,
+			1.15
+		],
+		[
+			.5,
+			.25,
+			.8
+		],
+		[
+			-.4,
+			.35,
+			.75
+		],
+		[
+			.05,
+			-.5,
+			.7
+		]
+	]) {
+		const [bx, bz, w] = [
+			x + dx * size,
+			z + dz * size,
+			wide * size
+		];
+		const ground = heightAt(bx, bz) - .12;
+		const turn = random() * 3;
+		leaves.block(bx, ground, bz, w * .95, w * .5, w * 1.1, turn, green, .75);
+		leaves.block(bx, ground + w * .5, bz, w * 1.1, w * .4, w * .6, turn, green, .95);
+	}
+	if (random() < .35) {
+		plain.surface = surfaceNumber("smooth");
+		const color = berries[Math.floor(random() * 2)];
+		for (let i = 0; i < 7; i++) {
+			const way = random() * 6.28;
+			const [bx, bz] = [x + Math.sin(way) * .62 * size, z + Math.cos(way) * .62 * size];
+			plain.block(bx, heightAt(x, z) + (.25 + random() * .45) * size, bz, .07, .07, .07, way, color, 1.2);
+		}
+	}
+	const half = .6 * size;
+	const ground = heightAt(x, z);
+	solids.push({
+		x0: x - half,
+		y0: ground,
+		z0: z - half,
+		x1: x + half,
+		y1: ground + .95 * size,
+		z1: z + half,
+		leaves: true
+	});
+}
+function addRock({ stone, leaves }, solids, x, z, heightAt) {
+	stone.surface = surfaceNumber("stone");
+	const random = createRandom(Math.round(x * 191 + z * 3571));
+	const color = rockGreys[Math.floor(random() * rockGreys.length)];
+	const wide = 1.3 + random() * 1.7;
+	const high = .9 + random() * 1.3;
+	const turn = random() * .5 - .25;
+	const ground = heightAt(x, z) - .35;
+	stone.block(x, ground, z, wide * 1.08, high * .6 + .35, wide, turn, color);
+	stone.block(x, ground + high * .6 + .35, z, wide, high * .4, wide * .6, turn, color, 1.06);
+	stone.block(x + wide * .62, ground, z + wide * .3, wide * .55, high * .45 + .35, wide * .4, turn + .4, color, .94);
+	stone.block(x - wide * .5, ground, z + wide * .5, wide * .34, high * .28 + .35, wide * .22, turn + .9, color, .9);
+	if (random() < .6) {
+		leaves.block(x, ground + high + .33, z, wide * .64, .05, wide * .6, turn, moss, .9);
+		leaves.block(x - wide * .24, ground + high * .6 + .33, z + wide * .3, wide * .55, .08, wide * .5, turn, moss, .8);
+	}
+	const half = wide * .47;
+	solids.push({
+		x0: x - half,
+		y0: ground,
+		z0: z - half,
+		x1: x + half,
+		y1: ground + high * .86 + .35,
+		z1: z + half
+	});
+}
+function addLogPile({ plain: out }, solids, x, z, heightAt) {
+	const alongX = createRandom(Math.round(x * 211 + z * 2909))() < .5;
+	const long = 1.7;
+	const ground = Math.min(heightAt(x - 1, z), heightAt(x + 1, z), heightAt(x, z)) - .1;
+	for (let row = 0; row < 3; row++) for (let i = 0; i < 3 - row; i++) {
+		const across = (i - (2 - row) / 2) * .48;
+		const y = ground + row * .42;
+		const color = logs[(i + row) % 2];
+		const [hx, hz] = alongX ? [long, .23] : [.23, long];
+		const [cx, cz] = alongX ? [x, z + across] : [x + across, z];
+		out.surface = surfaceNumber("furniture", [
+			hx,
+			0,
+			hz
+		]);
+		out.box([
+			cx - hx,
+			y,
+			cz - hz
+		], [
+			cx + hx,
+			y + .42,
+			cz + hz
+		], color, 1, false);
+		for (const end of [-1, 1]) {
+			const [ex, ez] = alongX ? [cx + end * hx, cz] : [cx, cz + end * hz];
+			const [wx, wz] = alongX ? [.01, .16] : [.16, .01];
+			out.box([
+				ex - wx,
+				y + .07,
+				ez - wz
+			], [
+				ex + wx,
+				y + .35,
+				ez + wz
+			], cut);
+		}
+	}
+	const [hx, hz] = alongX ? [long, .72] : [.72, long];
+	solids.push({
+		x0: x - hx,
+		y0: ground,
+		z0: z - hz,
+		x1: x + hx,
+		y1: ground + 1.2,
+		z1: z + hz,
+		wood: true
+	});
+}
+// src/valley/looks.ts
+var lists = {
+	fabric: "#5b6570 #8a6a55 #6d7f63 #50707f #8f5a4a #64785a #b0553f #4d7f8f #7a4d45 #dcd8cf #d98d3c #d9d2c3 #8d8f8c #6b7078 #3b3f45 #c9c3b5 #a39d8f #7f97a3 #56707d #7b8a99 #e9e4d8 #e8dfc9 #7b5a86 #e66f8a #356b9c #59636b #4a5560",
+	furniture: "#a97c50 #5d4330 #9a6b43 #6f4e34 #8a5a37 #d9b36a #caa06f #bd9462",
+	wood: "#a98a63 #9c7d57",
+	parquet: "#b98d5f",
+	tiles: "#d5d8d8 #d9dad6 #eceae4 #dfe5e6 #cfe4ec",
+	plaster: "#efeae0 #dfe3e2",
+	wall: "#f3f2ee #e9e6df #ece9e2 #e2ded5 #d9cdb8",
+	leaves: "#4f8f45 #63a552 #437a3b #5aa05c",
+	steel: "#24272b #b9bfc5 #8b9096 #8fa3aa",
+	concrete: "#8d8a86 #b9b2a2 #7d7a75 #8d8a83",
+	roof: "#8f4a35 #4c5158 #5b6066"
+};
+var known = /* @__PURE__ */ new Map();
+for (const [surface, colors] of Object.entries(lists)) for (const color of colors.split(" ")) known.set(color, surface);
+/** What it sounds like. */
+function madeOf(color, isInside) {
+	const surface = known.get(color.toLowerCase());
+	if (surface === "steel" || !surface && !isInside) return "metal";
+	return surface && [
+		"concrete",
+		"tiles",
+		"plaster",
+		"wall",
+		"roof"
+	].includes(surface) ? "stone" : "wood";
+}
+/** "size" = width, height, depth on the map. "isInside" = furniture and rooms. */
+function materialOf(color, size, isInside) {
+	let surface = known.get(color.toLowerCase()) ?? "smooth";
+	if (surface === "furniture" && !isInside && Math.max(...size) > 1.6) surface = "wood";
+	return surfaceNumber(surface, size);
+}
+// src/valley/plan.ts
+var colors = /* @__PURE__ */ new Map();
+function toColor(hex) {
+	if (!colors.has(hex)) colors.set(hex, new Color(hex));
+	return colors.get(hex);
+}
+/** Walls in these colors are made of boards. */
+var woodColors = ["#a97c50"];
+function createPlan(originX, originY, originZ, houseTurn, condition = "good") {
+	const pieces = [];
+	const solids = [];
+	const lamps = [];
+	const doorways = [];
+	let layer = "outside";
+	let level = 0;
+	let hasPower = condition !== "ruined";
+	const loot = [];
+	const spots = [];
+	const posts = [];
+	const roofs = [];
+	const random = createRandom(Math.round(originX * 13 + originZ * 7) + 5);
+	let place = {
+		x: 0,
+		y: 0,
+		z: 0,
+		turn: 0
+	};
+	/** From house measurements to the map. */
+	function toMap(x, z) {
+		const [px, pz] = rotate(x, z, place.turn);
+		const [hx, hz] = rotate(px + place.x, pz + place.z, houseTurn);
+		return [originX + hx, originZ + hz];
+	}
+	/** A box: middle of its bottom, then width, height, depth. */
+	function box(x, y, z, width, height, depth, color, options = {}) {
+		const a = toMap(x - width / 2, z - depth / 2);
+		const b = toMap(x + width / 2, z + depth / 2);
+		const bottom = originY + place.y + y;
+		const low = [
+			Math.min(a[0], b[0]),
+			bottom,
+			Math.min(a[1], b[1])
+		];
+		const high = [
+			Math.max(a[0], b[0]),
+			bottom + height,
+			Math.max(a[1], b[1])
+		];
+		pieces.push({
+			low,
+			high,
+			color: toColor(color),
+			surface: materialOf(color, [
+				high[0] - low[0],
+				height,
+				high[2] - low[2]
+			], layer === "inside"),
+			light: (hasPower || (options.light ?? 1) <= 1 ? options.light : .8) ?? (layer === "inside" ? .94 : 1),
+			layer: options.glass ? "glass" : layer,
+			level,
+			pane: options.glass ? options.pane ?? glassInside() : void 0
+		});
+		if (options.solid || options.walk || options.glass) solid(x, y, z, width, height, depth, {
+			made: madeOf(color, layer === "inside"),
+			...options
+		});
+	}
+	/** Glass inside a building never has weather on it, but it can be cracked. */
+	const glassInside = () => random() < {
+		good: 0,
+		worn: .25,
+		ruined: .8
+	}[condition] ? "cracked" : "clear";
+	/** null = the pane is gone. */
+	function glassOutside() {
+		const luck = random();
+		if (condition === "good") return "window";
+		if (condition === "worn") return luck < .12 ? null : luck < .4 ? "crackedWindow" : "window";
+		return luck < .62 ? null : "crackedWindow";
+	}
+	/** A collision box you don't see: one for a whole sofa, for example. */
+	function solid(x, y, z, width, height, depth, options = {}) {
+		const a = toMap(x - width / 2, z - depth / 2);
+		const b = toMap(x + width / 2, z + depth / 2);
+		const bottom = originY + place.y + y;
+		solids.push({
+			x0: Math.min(a[0], b[0]),
+			y0: bottom,
+			z0: Math.min(a[1], b[1]),
+			x1: Math.max(a[0], b[0]),
+			y1: bottom + height,
+			z1: Math.max(a[1], b[1]),
+			walk: options.walk,
+			stair: options.stair,
+			glass: options.glass,
+			made: options.made,
+			wood: options.wood ?? (layer === "inside" && !options.walk)
+		});
+	}
+	/** The light of a lamp. What it looks like is in the furniture. */
+	function lamp(x, y, z, kind) {
+		if (!hasPower) return;
+		const [mapX, mapZ] = toMap(x, z);
+		const { color, strength, range } = settings.light.lamps[kind];
+		lamps.push({
+			at: new Vector3(mapX, originY + place.y + y, mapZ),
+			color: new Color(color),
+			strength,
+			range,
+			down: kind === "ceiling" || kind === "room" || kind === "hall"
+		});
+	}
+	/** Puts a piece of furniture somewhere. turn 0 = its back is towards -z. */
+	function put(item, x, z, turn = 0, y = 0) {
+		const before = place;
+		const hadPower = hasPower;
+		if (condition === "worn" && random() < .35) hasPower = false;
+		const [dx, dz] = rotate(x, z, before.turn);
+		place = {
+			x: before.x + dx,
+			y: before.y + y,
+			z: before.z + dz,
+			turn: before.turn + turn
+		};
+		item(plan);
+		place = before;
+		hasPower = hadPower;
+	}
+	/**
+	* A wall with doors and windows. It runs along x or z from "from" to "to",
+	* at "at" on the other axis. Windows get a frame and glass by themselves.
+	*/
+	function wall(along, from, to, at, bottom, height, color, openings = [], thick = .2) {
+		const part = (a, b, y, h, t, c, options) => {
+			if (b - a < .01 || h < .01) return;
+			if (along === "x") box((a + b) / 2, y, at, b - a, h, t, c, options);
+			else box(at, y, (a + b) / 2, t, h, b - a, c, options);
+		};
+		const isWood = woodColors.includes(color) || void 0;
+		let start = from;
+		for (const opening of [...openings].sort((a, b) => a.at - b.at)) {
+			const left = opening.at - opening.width / 2;
+			const right = opening.at + opening.width / 2;
+			const low = opening.kind === "door" ? 0 : opening.bottom ?? .9;
+			const high = Math.min(opening.top ?? 2.3, height);
+			part(start, left, bottom, height, thick, color, {
+				solid: true,
+				wood: isWood
+			});
+			part(left, right, bottom, low, thick, color, {
+				solid: true,
+				wood: isWood
+			});
+			part(left, right, bottom + high, height - high, thick, color, {
+				solid: true,
+				wood: isWood
+			});
+			const frame = "#2c3036";
+			const deep = thick + .06;
+			part(left, left + .07, bottom + low, high - low, deep, frame, {});
+			part(right - .07, right, bottom + low, high - low, deep, frame, {});
+			part(left, right, bottom + high - .07, .07, deep, frame, {});
+			if (opening.kind === "door") {
+				if (condition === "ruined" && random() < .5) {
+					start = right;
+					continue;
+				}
+				const at2 = (side) => along === "x" ? toMap(side, at) : toMap(at, side);
+				doorways.push({
+					hinge: at2(left + .08),
+					end: at2(right - .08),
+					floor: originY + place.y + bottom + .012,
+					height: high - .09,
+					color: layer === "inside" ? "#b98f62" : "#6f4a30"
+				});
+			}
+			if (opening.kind === "window") {
+				part(left, right, bottom + low, .06, deep, frame, {});
+				const pane = layer === "inside" ? glassInside() : glassOutside();
+				const [a, b, y, h] = [
+					left + .07,
+					right - .07,
+					bottom + low + .06,
+					high - low - .13
+				];
+				if (pane) part(a, b, y, h, .04, "#bfe3f2", {
+					glass: true,
+					pane
+				});
+				else for (let k = 0; k < 4; k++) {
+					const [w1, h1] = [.12 + random() * .25, .1 + random() * .35];
+					const from1 = k % 2 ? a : b - w1;
+					part(from1, from1 + w1, k < 2 ? y : y + h - h1, h1, .02, "#9fc3d1", { light: 1.1 });
+				}
+				for (let x = left + 1.6; x < right - .8; x += 1.6) part(x - .03, x + .03, bottom + low, high - low, deep, frame, {});
+			}
+			start = right;
+		}
+		part(start, to, bottom, height, thick, color, {
+			solid: true,
+			wood: isWood
+		});
+	}
+	/** Something to find. */
+	function lay(kind, x, y, z) {
+		const [mapX, mapZ] = toMap(x, z);
+		loot.push({
+			kind,
+			at: [
+				mapX,
+				originY + place.y + y,
+				mapZ
+			]
+		});
+	}
+	const smokes = [];
+	const plan = {
+		smokes,
+		/** A column of smoke that you see from far away. */
+		smoke(kind, x, y, z) {
+			const [mapX, mapZ] = toMap(x, z);
+			smokes.push({
+				kind,
+				at: [
+					mapX,
+					originY + place.y + y,
+					mapZ
+				]
+			});
+		},
+		pieces,
+		solids,
+		lamps,
+		doorways,
+		box,
+		solid,
+		lamp,
+		put,
+		wall,
+		toMap,
+		loot: lay,
+		foundLoot: loot,
+		spots,
+		posts,
+		roofs,
+		condition,
+		random,
+		/** A good place for bots to go. */
+		spot(x, y, z) {
+			const [mapX, mapZ] = toMap(x, z);
+			spots.push([
+				mapX,
+				originY + place.y + y,
+				mapZ
+			]);
+		},
+		/** A lamp of lampPosts.ts. "turn" = the way it faces, 0 = +z of the drawing. */
+		post(kind, x, y, z, turn = 0) {
+			if (!hasPower) return;
+			const [mapX, mapZ] = toMap(x, z);
+			posts.push({
+				kind,
+				at: [
+					mapX,
+					originY + place.y + y,
+					mapZ
+				],
+				turn: turn - houseTurn - place.turn
+			});
+		},
+		roof(roof) {
+			const [mapX, mapZ] = toMap(roof.x, roof.z);
+			roofs.push({
+				...roof,
+				x: mapX,
+				y: originY + place.y + roof.y,
+				z: mapZ,
+				turn: (roof.turn ?? 0) + place.turn + houseTurn
+			});
+		},
+		turn: houseTurn,
+		/** Everything after this is only drawn when you are near. */
+		inside: () => void (layer = "inside"),
+		outside: () => void (layer = "outside"),
+		level: (floor) => void (level = floor),
+		floorY: originY
+	};
+	return plan;
+}
+function rotate(x, z, turn) {
+	switch ((turn % 360 + 360) % 360) {
+		case 90: return [-z, x];
+		case 180: return [-x, -z];
+		case 270: return [z, -x];
+		default: return [x, z];
+	}
+}
+// src/valley/roads.ts
+var ROAD = 1.9;
+/** A smooth line through all points. */
+function curve(points) {
+	const result = [];
+	const [first, last] = [points[0], points[points.length - 1]];
+	const isRing = first[0] === last[0] && first[1] === last[1];
+	const at = (i) => isRing ? points[(i + points.length - 1) % (points.length - 1)] : points[Math.max(0, Math.min(points.length - 1, i))];
+	for (let i = 0; i < points.length - 1; i++) {
+		const [p0, p1, p2, p3] = [
+			at(i - 1),
+			at(i),
+			at(i + 1),
+			at(i + 2)
+		];
+		const steps = Math.max(4, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 5));
+		for (let step = 0; step < steps; step++) {
+			const t = step / steps;
+			const on = (k) => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t ** 3);
+			result.push([on(0), on(1)]);
+		}
+	}
+	result.push(last);
+	return result;
+}
+/** Metres to the nearest road on a grid of "cell" metres. Further than "reach" = 99. */
+function roadDistances(roads, half, count, reach) {
+	const near = new Float32Array(count * count).fill(99);
+	const metres = half * 2 / count;
+	const first = (value) => Math.max(0, Math.floor((value + half) / metres));
+	const last = (value) => Math.min(count - 1, Math.ceil((value + half) / metres));
+	for (const { points } of roads) {
+		const line = curve(points);
+		for (let i = 1; i < line.length; i++) {
+			const [a, b] = [line[i - 1], line[i]];
+			for (let row = first(Math.min(a[1], b[1]) - reach); row <= last(Math.max(a[1], b[1]) + reach); row++) for (let column = first(Math.min(a[0], b[0]) - reach); column <= last(Math.max(a[0], b[0]) + reach); column++) {
+				const distance = toSegment(column * metres - half, row * metres - half, a, b);
+				if (distance < near[row * count + column]) near[row * count + column] = distance;
+			}
+		}
+	}
+	return near;
+}
+function toSegment(x, z, a, b) {
+	const [dx, dz] = [b[0] - a[0], b[1] - a[1]];
+	const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+	return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}
+/** A street light every "apart" metres, on alternating sides of each lit road. */
+function streetLights(roads, half, apart, heightAt, solids, roadAt) {
+	const lights = [];
+	const isFree = (x, z) => roadAt(x, z) > 2.3 && solids.every((solid) => x < solid.x0 - 1 || x > solid.x1 + 1 || z < solid.z0 - 1 || z > solid.z1 + 1) && lights.every(({ at }) => Math.hypot(at[0] - x, at[2] - z) > apart * .7);
+	for (const { lit, points } of roads) {
+		if (!lit) continue;
+		const line = curve(points);
+		let since = apart * .6;
+		let side = 1;
+		for (let i = 1; i < line.length; i++) {
+			const [[ax, az], [bx, bz]] = [line[i - 1], line[i]];
+			const long = Math.hypot(bx - ax, bz - az);
+			since += long;
+			if (since < apart || Math.max(Math.abs(bx), Math.abs(bz)) > half - 6) continue;
+			for (const way of [side, -side]) {
+				const [x, z] = [bx - (bz - az) / long * 2.7 * way, bz + (bx - ax) / long * 2.7 * way];
+				if (!isFree(x, z)) continue;
+				const turn = Math.atan2(bx - x, bz - z) * 180 / Math.PI;
+				lights.push({
+					kind: "street",
+					at: [
+						x,
+						heightAt(x, z),
+						z
+					],
+					turn
+				});
+				since = 0;
+				side = -way;
+				break;
+			}
+		}
+	}
+	return lights;
+}
+// src/valley/solids.ts
+var SQUARE = 8;
+var REACH = .6;
+function createSolids(all, half) {
+	const width = Math.ceil(half * 2 / SQUARE);
+	const squares = Array.from({ length: width * width }, () => []);
+	const toSquare = (value) => Math.max(0, Math.min(width - 1, Math.floor((value + half) / SQUARE)));
+	all.forEach((solid, index) => {
+		for (let row = toSquare(solid.z0 - REACH); row <= toSquare(solid.z1 + REACH); row++) for (let column = toSquare(solid.x0 - REACH); column <= toSquare(solid.x1 + REACH); column++) squares[row * width + column].push(index);
+	});
+	const around = (x, z) => squares[toSquare(z) * width + toSquare(x)];
+	/** Can feet at this height ignore the box, by stepping onto it? */
+	function isSteppable(solid, feet) {
+		return solid.y1 <= feet + (solid.stair ? .8 : settings.movement.stepHeight);
+	}
+	/** Highest box top you can stand on here, or -Infinity. */
+	function floorAt(x, z, feet) {
+		let highest = -1e400;
+		for (const index of around(x, z)) {
+			const solid = all[index];
+			if (solid.leaves || solid.y1 <= highest || solid.y1 > feet + settings.movement.stepHeight) continue;
+			const toes = solid.walk ? .15 : .3;
+			if (x > solid.x0 - toes && x < solid.x1 + toes && z > solid.z0 - toes && z < solid.z1 + toes) highest = solid.y1;
+		}
+		return highest;
+	}
+	/** Lowest underside above the feet, or Infinity. */
+	function ceilingAt(x, z, feet) {
+		let lowest = 1e400;
+		for (const index of around(x, z)) {
+			const solid = all[index];
+			if (solid.leaves || solid.y0 >= lowest || solid.y0 < feet + .9) continue;
+			if (x > solid.x0 - .2 && x < solid.x1 + .2 && z > solid.z0 - .2 && z < solid.z1 + .2) lowest = solid.y0;
+		}
+		return lowest;
+	}
+	function pushOut(body) {
+		const radius = settings.player.bodyRadius;
+		for (let round = 0; round < 2; round++) {
+			const head = body.y + body.eyeHeight + settings.stance.headAboveEyes;
+			for (const index of around(body.x, body.z)) {
+				const solid = all[index];
+				if (solid.leaves || solid.y0 >= head || isSteppable(solid, body.y)) continue;
+				push(body, solid, radius);
+			}
+		}
+	}
+	function push(body, solid, radius) {
+		const nearX = Math.max(solid.x0, Math.min(solid.x1, body.x));
+		const nearZ = Math.max(solid.z0, Math.min(solid.z1, body.z));
+		let nx = body.x - nearX;
+		let nz = body.z - nearZ;
+		const distance = Math.hypot(nx, nz);
+		if (distance >= radius) return;
+		if (distance > 0) {
+			nx /= distance;
+			nz /= distance;
+			body.x = nearX + nx * radius;
+			body.z = nearZ + nz * radius;
+		} else {
+			const ways = [
+				body.x - solid.x0,
+				solid.x1 - body.x,
+				body.z - solid.z0,
+				solid.z1 - body.z
+			];
+			const side = ways.indexOf(Math.min(...ways));
+			[nx, nz] = [
+				[-1, 0],
+				[1, 0],
+				[0, -1],
+				[0, 1]
+			][side];
+			if (nx !== 0) body.x = (nx < 0 ? solid.x0 : solid.x1) + nx * radius;
+			else body.z = (nz < 0 ? solid.z0 : solid.z1) + nz * radius;
+		}
+		const into = body.speedX * nx + body.speedZ * nz;
+		if (into < 0) {
+			body.speedX -= into * nx;
+			body.speedZ -= into * nz;
+		}
+	}
+	/** Does a standing body fit here, with its feet at this height? */
+	function fits(x, z, feet, room) {
+		for (const index of around(x, z)) {
+			const solid = all[index];
+			if (solid.leaves || solid.y0 >= feet + 1.8 || isSteppable(solid, feet)) continue;
+			const awayX = Math.max(solid.x0 - x, 0, x - solid.x1);
+			const awayZ = Math.max(solid.z0 - z, 0, z - solid.z1);
+			if (awayX * awayX + awayZ * awayZ < room * room) return false;
+		}
+		return true;
+	}
+	/** Tops of floors and stairs at this spot, for the bots' map. */
+	function walkableAt(x, z) {
+		const tops = [];
+		for (const index of around(x, z)) {
+			const solid = all[index];
+			if (solid.walk && x >= solid.x0 && x <= solid.x1 && z >= solid.z0 && z <= solid.z1) tops.push(solid.y1);
+		}
+		return tops;
+	}
+	/** The boxes near a spot. */
+	function near(x, y, z, reach) {
+		const found = /* @__PURE__ */ new Set();
+		for (const cx of [x - reach, x + reach]) for (const cz of [z - reach, z + reach]) for (const index of around(cx, cz)) {
+			const solid = all[index];
+			if (!solid.leaves && solid.x0 < x + reach && solid.x1 > x - reach && solid.y0 < y + reach && solid.y1 > y - reach && solid.z0 < z + reach && solid.z1 > z - reach) found.add(solid);
+		}
+		return [...found];
+	}
+	let lastHit = null;
+	const lastChecked = new Int32Array(all.length);
+	let check = 0;
+	/** First box on a line. "forEyes" = leaves count too. Returns the distance. */
+	function rayDistance(from, direction, most, forEyes, facing) {
+		check++;
+		let nearest = most;
+		let found = false;
+		const { x: dx, y: dy, z: dz } = direction;
+		let column = Math.floor((from.x + half) / SQUARE);
+		let row = Math.floor((from.z + half) / SQUARE);
+		const stepX = Math.sign(dx);
+		const stepZ = Math.sign(dz);
+		const perX = dx === 0 ? 1e400 : Math.abs(SQUARE / dx);
+		const perZ = dz === 0 ? 1e400 : Math.abs(SQUARE / dz);
+		let nextX = dx === 0 ? 1e400 : ((column + (stepX > 0 ? 1 : 0)) * SQUARE - half - from.x) / dx;
+		let nextZ = dz === 0 ? 1e400 : ((row + (stepZ > 0 ? 1 : 0)) * SQUARE - half - from.z) / dz;
+		for (let entered = 0; entered < nearest;) {
+			if (column >= 0 && row >= 0 && column < width && row < width) for (const index of squares[row * width + column]) {
+				if (lastChecked[index] === check) continue;
+				lastChecked[index] = check;
+				const s = all[index];
+				if (s.glass || s.leaves && !forEyes) continue;
+				const distance = distanceToBox(from.x - s.x0, from.y - s.y0, from.z - s.z0, dx, dy, dz, s.x1 - s.x0, s.y1 - s.y0, s.z1 - s.z0);
+				if (distance >= nearest) continue;
+				nearest = distance;
+				found = true;
+				lastHit = s;
+				facing?.set(0, 0, 0).setComponent(hitSide, -Math.sign(direction.getComponent(hitSide)));
+			}
+			else if (column < 0 && stepX <= 0 || row < 0 && stepZ <= 0 || column >= width && stepX >= 0 || row >= width && stepZ >= 0) break;
+			if (nextX < nextZ) {
+				entered = nextX;
+				nextX += perX;
+				column += stepX;
+			} else {
+				entered = nextZ;
+				nextZ += perZ;
+				row += stepZ;
+			}
+			if (entered === 1e400) break;
+		}
+		return found ? nearest : 1e400;
+	}
+	/** What stands or lies here, or null = only the ground. */
+	function materialAt(x, y, z) {
+		let under = null;
+		for (const index of around(x, z)) {
+			const { x0, y0, z0, x1, y1, z1, leaves, glass, made = "wood" } = all[index];
+			if (leaves || glass || y < y0 - .05 || y > y1 + .06) continue;
+			if (x > x0 - .05 && x < x1 + .05 && z > z0 - .05 && z < z1 + .05) return made;
+			if (Math.abs(y - y1) < .06 && x > x0 - .36 && x < x1 + .36 && z > z0 - .36 && z < z1 + .36) under = made;
+		}
+		return under;
+	}
+	const placed = ({ x0, y0, z0, x1, y1, z1 }, from, { x, y, z }) => [
+		from.x - x0,
+		from.y - y0,
+		from.z - z0,
+		x,
+		y,
+		z,
+		x1 - x0,
+		y1 - y0,
+		z1 - z0
+	];
+	/** See GameMap in map.ts. */
+	function woodEnd(from, direction, distance) {
+		const near = .01;
+		close.copy(from).addScaledVector(direction, distance - near);
+		if (rayDistance(close, direction, near * 3, false) === 1e400 || !lastHit?.wood) return null;
+		return distance - near + endOfBox(...placed(lastHit, close, direction));
+	}
+	const close = new Vector3();
+	return {
+		near,
+		materialAt,
+		woodEnd,
+		floorAt,
+		ceilingAt,
+		pushOut,
+		fits,
+		walkableAt,
+		rayDistance
+	};
+}
+var valley_default = {
+	halfSize: 250,
+	lake: {
+		"at": [0, 0],
+		"size": [98, 88],
+		"deep": 4
+	},
+	island: {
+		"half": 44,
+		"height": 1.7
+	},
+	hills: [
+		{
+			"at": [-110, -60],
+			"height": 7,
+			"width": 26
+		},
+		{
+			"at": [118, 60],
+			"height": 6,
+			"width": 24
+		},
+		{
+			"at": [-130, 55],
+			"height": 8,
+			"width": 22
+		},
+		{
+			"at": [60, -215],
+			"height": 9,
+			"width": 28
+		},
+		{
+			"at": [-60, -215],
+			"height": 10,
+			"width": 30
+		},
+		{
+			"at": [-225, 140],
+			"height": 8,
+			"width": 22
+		},
+		{
+			"at": [230, 140],
+			"height": 9,
+			"width": 24
+		},
+		{
+			"at": [100, -120],
+			"height": 6,
+			"width": 18
+		},
+		{
+			"at": [120, 205],
+			"height": 8,
+			"width": 24
+		},
+		{
+			"at": [-110, 125],
+			"height": 6,
+			"width": 20
+		},
+		{
+			"at": [230, -150],
+			"height": 9,
+			"width": 20
+		},
+		{
+			"at": [-228, -150],
+			"height": 9,
+			"width": 20
+		},
+		{
+			"at": [45, 150],
+			"height": 5,
+			"width": 16
+		}
+	],
+	buildings: [
+		{
+			"kind": "base",
+			"name": "Island base",
+			"at": [0, 0],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "bridge",
+			"name": "Big bridge",
+			"at": [0, 72],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "footbridge",
+			"name": "Foot bridge",
+			"at": [-14, -71],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "hotel",
+			"name": "Hotel Edelweiss",
+			"at": [-185, -185],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "flats",
+			"name": "Park flats",
+			"at": [185, -185],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "clinic",
+			"name": "Alpine clinic",
+			"at": [-185, 185],
+			"turn": 180,
+			"condition": "good"
+		},
+		{
+			"kind": "office",
+			"name": "Summit offices",
+			"at": [185, 185],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "farm",
+			"name": "West farm",
+			"at": [-200, 0],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "farm",
+			"name": "East farm",
+			"at": [202, 10],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "farm",
+			"name": "South farm",
+			"at": [-62, 197],
+			"turn": 180,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "West farm house",
+			"at": [-203, 40],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "East farm house",
+			"at": [203, 50],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "South farm house",
+			"at": [-101, 196],
+			"turn": 180,
+			"condition": "good"
+		},
+		{
+			"kind": "villa",
+			"name": "Lake villa west",
+			"at": [-66, -150],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "villa",
+			"name": "Lake villa north",
+			"at": [62, -150],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "villa",
+			"name": "East villa",
+			"at": [163, -70],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "villa",
+			"name": "West villa",
+			"at": [-160, -75],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "villa",
+			"name": "South west villa",
+			"at": [-158, 98],
+			"turn": 270,
+			"condition": "worn"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [-19, 144],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [19, 148],
+			"turn": 90,
+			"condition": "worn"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [-19, 170],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [19, 175],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [19, 201],
+			"turn": 90,
+			"condition": "ruined"
+		},
+		{
+			"kind": "house",
+			"name": "South village",
+			"at": [-19, 214],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "North hamlet",
+			"at": [-20, -150],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "North hamlet",
+			"at": [20, -157],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "house",
+			"name": "North hamlet",
+			"at": [-20, -190],
+			"turn": 270,
+			"condition": "ruined"
+		},
+		{
+			"kind": "house",
+			"name": "North hamlet",
+			"at": [20, -190],
+			"turn": 90,
+			"condition": "worn"
+		},
+		{
+			"kind": "house",
+			"name": "Forest cabin",
+			"at": [-120, 160],
+			"turn": 0,
+			"condition": "worn"
+		},
+		{
+			"kind": "house",
+			"name": "Forest cabin",
+			"at": [118, -165],
+			"turn": 90,
+			"condition": "ruined"
+		},
+		{
+			"kind": "house",
+			"name": "Forest cabin",
+			"at": [152, 112],
+			"turn": 270,
+			"condition": "worn"
+		},
+		{
+			"kind": "gas",
+			"name": "Gas station",
+			"at": [110, 150],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "camp",
+			"name": "Camp",
+			"at": [-214, -98],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "camp",
+			"name": "Camp",
+			"at": [108, -212],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "crash",
+			"name": "Crash site",
+			"at": [214, -100],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [-112, -196],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [66, 190],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [-226, 100],
+			"turn": 0,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [226, -28],
+			"turn": 180,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [-104, -112],
+			"turn": 90,
+			"condition": "good"
+		},
+		{
+			"kind": "stand",
+			"name": "Hunting stand",
+			"at": [140, -22],
+			"turn": 180,
+			"condition": "good"
+		},
+		{
+			"kind": "pier",
+			"name": "Pier",
+			"at": [-96, 23],
+			"turn": 270,
+			"condition": "good"
+		},
+		{
+			"kind": "pier",
+			"name": "Pier",
+			"at": [80, -55],
+			"turn": 90,
+			"condition": "good"
+		}
+	],
+	roads: [
+		{
+			"lit": true,
+			"points": [
+				[127, 0],
+				[114.4, 50.3],
+				[79.2, 90.7],
+				[28.3, 113.1],
+				[-28.3, 113.1],
+				[-79.2, 90.7],
+				[-114.4, 50.3],
+				[-127, 0],
+				[-114.4, -50.3],
+				[-79.2, -90.7],
+				[-28.3, -113.1],
+				[28.3, -113.1],
+				[79.2, -90.7],
+				[114.4, -50.3],
+				[127, -0]
+			]
+		},
+		{
+			"lit": true,
+			"points": [
+				[0, 115],
+				[0, 150],
+				[1, 195],
+				[0, 250]
+			]
+		},
+		{
+			"lit": true,
+			"points": [
+				[0, -115],
+				[0, -150],
+				[-1, -190],
+				[0, -250]
+			]
+		},
+		{
+			"lit": true,
+			"points": [[0, 98], [0, 115]]
+		},
+		{
+			"lit": true,
+			"points": [[-14, -100], [-10, -114]]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-90, -82],
+				[-130, -125],
+				[-160, -165],
+				[-166, -185]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[90, -82],
+				[136, -128],
+				[165, -155],
+				[185, -166]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-90, 82],
+				[-132, 128],
+				[-165, 155],
+				[-185, 167]
+			]
+		},
+		{
+			"lit": true,
+			"points": [
+				[90, 82],
+				[133, 130],
+				[160, 165],
+				[168, 185]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-127, 0],
+				[-155, 4],
+				[-178, 0]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[127, 0],
+				[155, 8],
+				[180, 10]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[185, -166],
+				[188, -115],
+				[179, -72],
+				[186, -28],
+				[180, 10],
+				[188, 58],
+				[186, 120],
+				[168, 185]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-166, -185],
+				[-184, -130],
+				[-177, -75],
+				[-186, -30],
+				[-178, 0],
+				[-190, 52],
+				[-175, 98],
+				[-186, 140],
+				[-185, 167]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-178, 0],
+				[-181, -20],
+				[-215, -28],
+				[-250, -24]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[180, 10],
+				[181, 30],
+				[218, 33],
+				[250, 30]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[0, -171],
+				[-40, -171],
+				[-64, -163]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[0, -171],
+				[38, -171],
+				[60, -163]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[0, 190],
+				[-30, 190],
+				[-62, 176],
+				[-100, 184]
+			]
+		},
+		{
+			"lit": false,
+			"points": [
+				[-62, 176],
+				[-70, 150],
+				[-74, 95]
+			]
+		}
+	],
+	fields: [
+		{
+			"kind": "wheat",
+			"at": [-214, -54],
+			"size": [40, 30]
+		},
+		{
+			"kind": "hay",
+			"at": [-213, 72],
+			"size": [36, 34]
+		},
+		{
+			"kind": "wheat",
+			"at": [219, -60],
+			"size": [38, 34]
+		},
+		{
+			"kind": "hay",
+			"at": [219, 88],
+			"size": [40, 46]
+		},
+		{
+			"kind": "wheat",
+			"at": [-48, 142],
+			"size": [32, 42]
+		},
+		{
+			"kind": "hay",
+			"at": [-138, 216],
+			"size": [46, 38]
+		},
+		{
+			"kind": "wheat",
+			"at": [60, 222],
+			"size": [56, 34]
+		}
+	],
+	spawns: [
+		{
+			"at": [1, 240],
+			"facing": 0
+		},
+		{
+			"at": [-1, -240],
+			"facing": 180
+		},
+		{
+			"at": [-243, -25],
+			"facing": 270
+		},
+		{
+			"at": [243, 31],
+			"facing": 90
+		},
+		{
+			"at": [-150, -150],
+			"facing": 310
+		},
+		{
+			"at": [150, -142],
+			"facing": 40
+		},
+		{
+			"at": [-150, 142],
+			"facing": 230
+		},
+		{
+			"at": [146, 146],
+			"facing": 140
+		},
+		{
+			"at": [-127, 8],
+			"facing": 270
+		},
+		{
+			"at": [127, -8],
+			"facing": 90
+		},
+		{
+			"at": [60, -104],
+			"facing": 0
+		},
+		{
+			"at": [-60, -104],
+			"facing": 0
+		},
+		{
+			"at": [62, 104],
+			"facing": 180
+		},
+		{
+			"at": [-60, 103],
+			"facing": 180
+		},
+		{
+			"at": [182, -120],
+			"facing": 90
+		},
+		{
+			"at": [-181, -115],
+			"facing": 270
+		},
+		{
+			"at": [-184, 125],
+			"facing": 270
+		},
+		{
+			"at": [187, 100],
+			"facing": 90
+		},
+		{
+			"at": [-30, 190],
+			"facing": 0
+		},
+		{
+			"at": [38, -171],
+			"facing": 0
+		}
+	],
+	nature: {
+		"pines": 820,
+		"leafyTrees": 420,
+		"bushes": 420,
+		"rocks": 170,
+		"logPiles": 26
+	},
+	loot: []
+};
+// src/valley/shape.ts
+var GONE = -9999;
+function createValleyShape() {
+	const file = valley_default;
+	const { halfSize: half, fields } = file;
+	const { waterHeight, streetLightsApart } = settings.valley;
+	const padsOf = ({ kind, at, turn }) => {
+		const { flat, ends = [], height } = kinds$1[kind];
+		const turned = ([x, z]) => turn % 180 ? [z, x] : [x, z];
+		return [...flat ? [{
+			at,
+			half: turned(flat),
+			height
+		}] : [], ...ends.map(([x, z, a, b]) => {
+			const [dx, dz] = rotate(x, z, turn);
+			return {
+				at: [at[0] + dx, at[1] + dz],
+				half: turned([a, b]),
+				height
+			};
+		})];
+	};
+	const pads = file.buildings.flatMap(padsOf);
+	const terrain = createTerrain(file, pads);
+	const { heightAt } = terrain;
+	const buildings = file.buildings.map((entry, index) => {
+		const { build, lift, height } = kinds$1[entry.kind];
+		const plan = createPlan(entry.at[0], (height ?? heightAt(...entry.at)) + lift, entry.at[1], entry.turn, entry.condition);
+		build(plan, index);
+		return {
+			entry,
+			plan
+		};
+	});
+	const solids = [];
+	const panes = [];
+	buildings.forEach(({ plan }, building) => {
+		solids.push(...plan.solids);
+		const glass = plan.solids.filter((solid) => solid.glass);
+		let next = 0;
+		for (const piece of plan.pieces) if (piece.layer === "glass") panes.push({
+			solid: glass[next++],
+			building,
+			piece
+		});
+	});
+	const GRID = 1e3;
+	const near = roadDistances(file.roads, half, GRID, 8);
+	const roadAt = (x, z) => {
+		const [column, row] = [Math.round((x + half) / (half * 2) * GRID), Math.round((z + half) / (half * 2) * GRID)];
+		return column < 0 || row < 0 || column >= GRID || row >= GRID ? 99 : near[row * GRID + column];
+	};
+	const inField = (x, z, more = 0) => fields.find(({ at, size }) => Math.abs(x - at[0]) < size[0] / 2 + more && Math.abs(z - at[1]) < size[1] / 2 + more);
+	const toPad = (x, z) => pads.reduce((least, { at, half: size }) => Math.min(least, Math.hypot(Math.max(Math.abs(x - at[0]) - size[0], 0), Math.max(Math.abs(z - at[1]) - size[1], 0))), 99);
+	const freeAt = (x, z) => {
+		if (terrain.lakeDistance(x, z) < 1.12 || inField(x, z, 1)) return 0;
+		const road = roadAt(x, z) - ROAD + .6;
+		const pad = toPad(x, z);
+		return Math.min(road, pad < .1 ? 0 : pad + 1.4);
+	};
+	const steepAt = (x, z) => terrain.normalAt(x, z)[1] < .8;
+	const growth = growNature(file.nature, half, freeAt, steepAt);
+	growHay(fields, buildings, solids, heightAt);
+	/** Draws all nature, or only finds out what is hard: then "pilesAt" gives silent ones. */
+	function addNature(pilesAt, hard) {
+		for (const [x, z] of growth.pines) addPine(pilesAt(x, z), hard, x, z, heightAt);
+		for (const [x, z] of growth.leafyTrees) addLeafyTree(pilesAt(x, z), hard, x, z, heightAt);
+		for (const [x, z] of growth.bushes) addBush(pilesAt(x, z), hard, x, z, heightAt);
+		for (const [x, z] of growth.rocks) addRock(pilesAt(x, z), hard, x, z, heightAt);
+		for (const [x, z] of growth.logPiles) addLogPile(pilesAt(x, z), hard, x, z, heightAt);
+	}
+	const silent = new SilentBuilder();
+	addNature(() => ({
+		plain: silent,
+		leaves: silent,
+		needles: silent,
+		stone: silent
+	}), solids);
+	const posts = [...buildings.flatMap(({ plan }) => plan.posts), ...streetLights(file.roads, half, streetLightsApart, heightAt, solids, roadAt)];
+	const built = posts.map(buildLamp);
+	const lamps = [...buildings.flatMap(({ plan }) => plan.lamps), ...built.map(({ lamp }) => lamp)];
+	for (const { kind, at: [x, y, z] } of posts) if (kind === "street" || kind === "flood") solids.push({
+		x0: x - .1,
+		y0: y - .5,
+		z0: z - .1,
+		x1: x + .1,
+		y1: y + 4.8,
+		z1: z + .1,
+		made: "metal"
+	});
+	const hard = createSolids(solids, half + 8);
+	const edge = half - .6;
+	const line = new Vector3();
+	const floorAt = (x, z, feet) => Math.max(heightAt(x, z), hard.floorAt(x, z, feet));
+	function hit(from, direction, forEyes, most, facing) {
+		const solid = hard.rayDistance(from, direction, most, forEyes, facing);
+		const ground = terrain.rayDistance(from.x, from.y, from.z, direction.x, direction.y, direction.z, Math.min(solid, most));
+		if (ground >= solid) return solid;
+		facing?.set(...terrain.normalAt(from.x + direction.x * ground, from.z + direction.z * ground));
+		return ground;
+	}
+	const findHit = (from, direction, facing) => hit(from, direction, false, 600, facing);
+	const toPlace = ([x, z]) => ({
+		x,
+		y: floorAt(x, z, heightAt(x, z) + .2),
+		z
+	});
+	const waterAt = (x, z) => terrain.lakeDistance(x, z) < 1.2 && heightAt(x, z) < waterHeight ? waterHeight : null;
+	let onBreak = () => {};
+	function breakPane(pane) {
+		const { x0, y0, z0, x1, y1, z1 } = pane.solid;
+		pane.solid.y0 = pane.solid.y1 = GONE;
+		onBreak(pane);
+		return {
+			low: new Vector3(x0, y0, z0),
+			high: new Vector3(x1, y1, z1)
+		};
+	}
+	const isWhole = ({ solid }) => solid.y0 !== GONE;
+	function breakGlass(from, { x, y, z }, distance) {
+		return panes.filter((pane) => {
+			const { x0, y0, z0, x1, y1, z1 } = pane.solid;
+			return isWhole(pane) && distanceToBox(from.x - x0, from.y - y0, from.z - z0, x, y, z, x1 - x0, y1 - y0, z1 - z0) < distance;
+		}).map(breakPane);
+	}
+	function breakGlassAround(at, reach) {
+		return panes.filter((pane) => {
+			const { x0, y0, z0, x1, y1, z1 } = pane.solid;
+			const [ax, ay, az] = [
+				Math.max(x0 - at.x, 0, at.x - x1),
+				Math.max(y0 - at.y, 0, at.y - y1),
+				Math.max(z0 - at.z, 0, at.z - z1)
+			];
+			return isWhole(pane) && Math.hypot(ax, ay, az) < reach;
+		}).map(breakPane);
+	}
+	const loot = chooseLoot(buildings.flatMap(({ plan }) => plan.foundLoot), createRandom(77));
+	const rules = {
+		floorAt,
+		findHit,
+		woodEnd: hard.woodEnd,
+		waterAt,
+		spawns: file.spawns.map(({ at, facing }) => ({
+			at: toPlace(at),
+			facing
+		})),
+		botSpots: [...buildings.flatMap(({ plan }) => plan.spots.map(([x, y, z]) => ({
+			x,
+			y,
+			z
+		}))), ...file.spawns.map(({ at }) => toPlace(at))],
+		ceilingAt: hard.ceilingAt,
+		materialAt: (x, y, z) => hard.materialAt(x, y, z) ?? "grass",
+		isOnMap: (x, z) => Math.abs(x) <= half && Math.abs(z) <= half,
+		pushOut(body) {
+			hard.pushOut(body);
+			if (Math.abs(body.x) > edge) {
+				body.x = Math.sign(body.x) * edge;
+				body.speedX = 0;
+			}
+			if (Math.abs(body.z) > edge) {
+				body.z = Math.sign(body.z) * edge;
+				body.speedZ = 0;
+			}
+		},
+		canSee(from, to) {
+			line.copy(to).sub(from);
+			const distance = line.length();
+			return hit(from, line.divideScalar(distance), true, distance) >= distance;
+		},
+		surroundings(x, y, z, reach) {
+			const boxes = hard.near(x, y, z, reach);
+			return { touch(px, py, pz, radius, found) {
+				for (const { x0, y0, z0, x1, y1, z1 } of boxes) ballInBox(px, py, pz, radius, x0, y0, z0, x1, y1, z1, found);
+				const above = py - heightAt(px, pz);
+				if (above >= radius) return;
+				const [outX, outY, outZ] = terrain.normalAt(px, pz);
+				const deep = radius - above * outY;
+				if (deep > 0) found(outX, outY, outZ, deep);
+			} };
+		},
+		bounds: {
+			minX: -half + 2,
+			maxX: half - 2,
+			minZ: -half + 2,
+			maxZ: half - 2
+		},
+		standableAt(x, z, room) {
+			const floors = hard.walkableAt(x, z);
+			const ground = heightAt(x, z);
+			if (ground > waterHeight - .7 && !floors.some((floor) => floor > ground - .1 && floor < ground + 1)) floors.push(ground);
+			return floors.filter((floor) => hard.fits(x, z, floor, room));
+		}
+	};
+	return {
+		file,
+		terrain,
+		buildings,
+		solids,
+		panes,
+		lamps,
+		lampParts: built.flatMap(({ parts }) => parts),
+		growth,
+		addNature,
+		roadAt,
+		inField,
+		loot,
+		rules,
+		breakGlass,
+		breakGlassAround,
+		onBreak: (tell) => void (onBreak = tell),
+		materialOn: hard.materialAt
+	};
+}
+/** Rolls of hay all over the mown fields, each lying its own way, and a scarecrow in
+*  the wheat. */
+function growHay(fields, buildings, solids, heightAt) {
+	const random = createRandom(909);
+	for (const { kind, at, size } of fields) for (let x = at[0] - size[0] / 2 + 5; x < at[0] + size[0] / 2 - 3; x += 10) for (let z = at[1] - size[1] / 2 + 5; z < at[1] + size[1] / 2 - 3; z += 9) {
+		const isMiddle = Math.abs(x - at[0]) <= 5 && Math.abs(z - at[1]) <= 4.5;
+		if (kind === "hay" ? random() < .2 : !isMiddle) continue;
+		const [rx, rz] = [x + random() * 4 - 2, z + random() * 4 - 2];
+		const plan = createPlan(rx, heightAt(rx, rz) - .05, rz, random() < .5 ? 0 : 90);
+		(kind === "hay" ? hayRoll : scarecrow)(plan);
+		solids.push(...plan.solids);
+		let nearest = buildings[0];
+		const away = ({ entry }) => entry.kind === "farm" || entry.kind === "house" ? Math.hypot(entry.at[0] - rx, entry.at[1] - rz) : 999;
+		for (const building of buildings) if (away(building) < away(nearest)) nearest = building;
+		nearest.plan.pieces.push(...plan.pieces);
+	}
+}
+/** Takes everything and draws nothing. */
+var SilentBuilder = class extends MeshBuilder {
+	triangle() {}
+	litTriangle() {}
+	quad() {}
+	box() {}
+	block() {}
+};
 // src/clothes.ts
 var { about: _, ...rest } = {
 	about: [
@@ -25772,6 +39807,678 @@ var { about: _, ...rest } = {
 			"y": [-.31, -.27],
 			"color": "#3f3a30"
 		}]
+	},
+	"combat-jacket": {
+		"label": "Combat jacket",
+		"slot": "body",
+		"color": "#5b6650",
+		"pattern": {
+			"kind": "camo",
+			"colors": [
+				"#454f3c",
+				"#76805f",
+				"#2f362b"
+			],
+			"size": .05
+		},
+		"sleeve": "#4f5945",
+		"wrap": [
+			[
+				"Torso",
+				.04,
+				.62,
+				.016
+			],
+			[
+				"Hips",
+				0,
+				.08,
+				.02
+			],
+			[
+				"UpperArm_",
+				-.31,
+				.03,
+				.014
+			],
+			[
+				"Forearm_",
+				-.25,
+				0,
+				.014
+			]
+		],
+		"paint": [{
+			"on": "Torso",
+			"side": "front",
+			"x": [-.012, .012],
+			"color": "#2f362b"
+		}, {
+			"on": "Torso",
+			"y": [.56, .7],
+			"color": "#3b4434"
+		}],
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					-.085,
+					.4,
+					-.15
+				],
+				"size": [
+					.09,
+					.085,
+					.02
+				],
+				"color": "#4a533f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.085,
+					.4,
+					-.15
+				],
+				"size": [
+					.09,
+					.085,
+					.02
+				],
+				"color": "#4a533f"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.085,
+					.47,
+					-.155
+				],
+				"size": [
+					.06,
+					.025,
+					.012
+				],
+				"color": "#c9b46a"
+			}
+		]
+	},
+	"combat-pants": {
+		"label": "Combat pants with knee pads",
+		"slot": "legs",
+		"color": "#5b6650",
+		"pattern": {
+			"kind": "camo",
+			"colors": [
+				"#454f3c",
+				"#76805f",
+				"#2f362b"
+			],
+			"size": .05
+		},
+		"wrap": [
+			[
+				"Hips",
+				-.09,
+				.08,
+				.013
+			],
+			[
+				"Thigh_",
+				-.44,
+				.02,
+				.014
+			],
+			[
+				"Shin_",
+				-.33,
+				.01,
+				.014
+			]
+		],
+		"paint": [{
+			"on": "Hips",
+			"y": [.045, .1],
+			"color": "#24272b"
+		}],
+		"blocks": [
+			{
+				"on": "Shin_L",
+				"at": [
+					0,
+					0,
+					-.09
+				],
+				"size": [
+					.13,
+					.14,
+					.035
+				],
+				"color": "#2b2f2c"
+			},
+			{
+				"on": "Shin_R",
+				"at": [
+					0,
+					0,
+					-.09
+				],
+				"size": [
+					.13,
+					.14,
+					.035
+				],
+				"color": "#2b2f2c"
+			},
+			{
+				"on": "Thigh_R",
+				"at": [
+					.1,
+					-.2,
+					0
+				],
+				"size": [
+					.035,
+					.2,
+					.1
+				],
+				"color": "#2b2f2c"
+			}
+		]
+	},
+	"heavy-helmet": {
+		"label": "Heavy helmet with visor",
+		"slot": "head",
+		"color": "#3f4638",
+		"wrap": [[
+			"Head",
+			.17,
+			.37,
+			.034
+		]],
+		"paint": [{
+			"on": "Head",
+			"y": [.16, .2],
+			"color": "#2b2f2c"
+		}],
+		"blocks": [
+			{
+				"on": "Head",
+				"at": [
+					0,
+					.19,
+					-.18
+				],
+				"size": [
+					.27,
+					.13,
+					.014
+				],
+				"color": "#7f97a3"
+			},
+			{
+				"on": "Head",
+				"at": [
+					0,
+					.275,
+					-.175
+				],
+				"size": [
+					.29,
+					.04,
+					.03
+				],
+				"color": "#24272b"
+			},
+			{
+				"on": "Head",
+				"at": [
+					-.165,
+					.2,
+					0
+				],
+				"size": [
+					.03,
+					.1,
+					.12
+				],
+				"color": "#24272b"
+			},
+			{
+				"on": "Head",
+				"at": [
+					.165,
+					.2,
+					0
+				],
+				"size": [
+					.03,
+					.1,
+					.12
+				],
+				"color": "#24272b"
+			},
+			{
+				"on": "Head",
+				"at": [
+					0,
+					.41,
+					.03
+				],
+				"size": [
+					.05,
+					.02,
+					.2
+				],
+				"color": "#2b2f2c"
+			}
+		]
+	},
+	"heavy-vest": {
+		"label": "Heavy armor vest",
+		"slot": "vest",
+		"color": "#4a5340",
+		"wrap": [[
+			"Torso",
+			.05,
+			.56,
+			.042
+		]],
+		"paint": [
+			{
+				"on": "Torso",
+				"y": [.22, .24],
+				"color": "#2f362b"
+			},
+			{
+				"on": "Torso",
+				"y": [.36, .38],
+				"color": "#2f362b"
+			},
+			{
+				"on": "Torso",
+				"side": "back",
+				"x": [-.09, .09],
+				"y": [.42, .48],
+				"color": "#c9ccc4"
+			}
+		],
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					-.1,
+					.17,
+					-.2
+				],
+				"size": [
+					.08,
+					.14,
+					.05
+				],
+				"color": "#3b4434"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					0,
+					.17,
+					-.2
+				],
+				"size": [
+					.08,
+					.14,
+					.05
+				],
+				"color": "#3b4434"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.1,
+					.17,
+					-.2
+				],
+				"size": [
+					.08,
+					.14,
+					.05
+				],
+				"color": "#3b4434"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.1,
+					.42,
+					-.19
+				],
+				"size": [
+					.05,
+					.12,
+					.04
+				],
+				"color": "#24272b"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.2,
+					.57,
+					-.01
+				],
+				"size": [
+					.12,
+					.07,
+					.24
+				],
+				"color": "#3b4434"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.2,
+					.57,
+					-.01
+				],
+				"size": [
+					.12,
+					.07,
+					.24
+				],
+				"color": "#3b4434"
+			}
+		]
+	},
+	beret: {
+		"label": "Commander's beret",
+		"slot": "head",
+		"color": "#7a2230",
+		"wrap": [[
+			"Head",
+			.29,
+			.37,
+			.014
+		]],
+		"paint": [{
+			"on": "Head",
+			"y": [.28, .305],
+			"color": "#1d1f22"
+		}],
+		"blocks": [{
+			"on": "Head",
+			"at": [
+				.05,
+				.375,
+				0
+			],
+			"size": [
+				.33,
+				.045,
+				.31
+			],
+			"color": "#7a2230"
+		}, {
+			"on": "Head",
+			"at": [
+				-.08,
+				.33,
+				-.155
+			],
+			"size": [
+				.05,
+				.05,
+				.012
+			],
+			"color": "#c9b46a"
+		}]
+	},
+	"ghillie-suit": {
+		"label": "Ghillie suit",
+		"slot": "body",
+		"color": "#55683a",
+		"pattern": {
+			"kind": "camo",
+			"colors": [
+				"#6f8446",
+				"#3d4d2a",
+				"#7d7347"
+			],
+			"size": .035
+		},
+		"sleeve": "#4c5e34",
+		"wrap": [
+			[
+				"Torso",
+				.04,
+				.62,
+				.03
+			],
+			[
+				"Hips",
+				-.02,
+				.08,
+				.034
+			],
+			[
+				"UpperArm_",
+				-.31,
+				.03,
+				.026
+			],
+			[
+				"Forearm_",
+				-.25,
+				0,
+				.022
+			]
+		],
+		"blocks": [
+			{
+				"on": "Torso",
+				"at": [
+					-.17,
+					.6,
+					.03
+				],
+				"size": [
+					.13,
+					.09,
+					.2
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.17,
+					.6,
+					.03
+				],
+				"size": [
+					.13,
+					.09,
+					.2
+				],
+				"color": "#4c5e34"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.05,
+					.42,
+					.18
+				],
+				"size": [
+					.24,
+					.2,
+					.06
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.09,
+					.22,
+					.18
+				],
+				"size": [
+					.18,
+					.2,
+					.06
+				],
+				"color": "#3d4d2a"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					.1,
+					.25,
+					-.18
+				],
+				"size": [
+					.12,
+					.16,
+					.05
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "Torso",
+				"at": [
+					-.08,
+					.4,
+					-.18
+				],
+				"size": [
+					.14,
+					.14,
+					.05
+				],
+				"color": "#7d7347"
+			},
+			{
+				"on": "UpperArm_L",
+				"at": [
+					-.05,
+					-.1,
+					0
+				],
+				"size": [
+					.07,
+					.16,
+					.16
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "UpperArm_R",
+				"at": [
+					.05,
+					-.1,
+					0
+				],
+				"size": [
+					.07,
+					.16,
+					.16
+				],
+				"color": "#3d4d2a"
+			}
+		]
+	},
+	"ghillie-hood": {
+		"label": "Ghillie hood",
+		"slot": "head",
+		"color": "#55683a",
+		"pattern": {
+			"kind": "camo",
+			"colors": [
+				"#6f8446",
+				"#3d4d2a",
+				"#7d7347"
+			],
+			"size": .035
+		},
+		"wrap": [[
+			"Head",
+			.12,
+			.37,
+			.03
+		]],
+		"blocks": [
+			{
+				"on": "Head",
+				"at": [
+					0,
+					.4,
+					0
+				],
+				"size": [
+					.22,
+					.05,
+					.24
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "Head",
+				"at": [
+					-.14,
+					.34,
+					.04
+				],
+				"size": [
+					.08,
+					.13,
+					.16
+				],
+				"color": "#3d4d2a"
+			},
+			{
+				"on": "Head",
+				"at": [
+					.14,
+					.31,
+					-.02
+				],
+				"size": [
+					.08,
+					.14,
+					.18
+				],
+				"color": "#7d7347"
+			},
+			{
+				"on": "Head",
+				"at": [
+					.02,
+					.25,
+					.17
+				],
+				"size": [
+					.26,
+					.24,
+					.06
+				],
+				"color": "#6f8446"
+			},
+			{
+				"on": "Head",
+				"at": [
+					-.05,
+					.36,
+					-.17
+				],
+				"size": [
+					.16,
+					.05,
+					.05
+				],
+				"color": "#3d4d2a"
+			}
+		]
 	}
 };
 var garmentNames = Object.keys(rest);
@@ -25986,6 +40693,8 @@ var acts = [
 	"workBolt",
 	"light"
 ];
+// src/swimming.ts
+var { swimming: numbers$1 } = settings;
 // src/movement.ts
 function createBody() {
 	return {
@@ -26062,11 +40771,16 @@ function hitMotion(motion, from, line, out) {
 	return hitHuman(playerParts, from, line, feet, motion.yaw, out, tallnessAt(motion.eyeHeight), softLean * settings.lean.sideDistance);
 }
 // src/spawning.ts
-function chooseSpawn(spawns, others) {
-	const distances = spawns.map(({ at }) => Math.min(100, ...others.map((other) => Math.hypot(at.x - other.x, at.z - other.z))));
-	const enough = Math.max(...distances) * .7;
-	const good = spawns.filter((_, i) => distances[i] >= enough);
-	return good[Math.floor(Math.random() * good.length)];
+/** "range" = nearest and furthest metres to the next person. Only for big maps. */
+function chooseSpawn(spawns, others, range) {
+	const nearest = spawns.map(({ at }) => Math.min(range ? 1e400 : 100, ...others.map((other) => Math.hypot(at.x - other.x, at.z - other.z))));
+	const pick = (list) => list[Math.floor(Math.random() * list.length)];
+	if (range && others.length > 0) {
+		const good = spawns.filter((_, i) => nearest[i] >= range[0] && nearest[i] <= range[1]);
+		if (good.length > 0) return pick(good);
+	}
+	const enough = Math.max(...nearest) * .7;
+	return pick(spawns.filter((_, i) => nearest[i] >= enough || nearest[i] === 1e400));
 }
 // src/gunParts.ts
 var partKinds = [
@@ -26389,21 +41103,6 @@ var itemSizes_default = {
 		.033,
 		.074
 	],
-	laser: [
-		.026,
-		.024,
-		.055
-	],
-	"laser-green": [
-		.026,
-		.024,
-		.055
-	],
-	"light-laser": [
-		.032,
-		.039,
-		.075
-	],
 	"deagle-mag-12": [
 		.03,
 		.167,
@@ -26498,6 +41197,41 @@ var itemSizes_default = {
 		.304,
 		.11,
 		.143
+	],
+	"combat-jacket": [
+		.64,
+		.635,
+		.3
+	],
+	"combat-pants": [
+		.36,
+		.85,
+		.24
+	],
+	"heavy-helmet": [
+		.36,
+		.27,
+		.38
+	],
+	"heavy-vest": [
+		.52,
+		.55,
+		.42
+	],
+	beret: [
+		.33,
+		.12,
+		.33
+	],
+	"ghillie-suit": [
+		.68,
+		.68,
+		.42
+	],
+	"ghillie-hood": [
+		.38,
+		.32,
+		.4
 	]
 };
 // src/tossed.ts
@@ -26620,6 +41354,50 @@ function step(thing, around) {
 	if (thing.calmFor > .3 || thing.age > longest) thing.resting = true;
 	return hardest;
 }
+// src/dropPlan.ts
+var { airdrop: numbers } = settings;
+/** Seconds after the start when the crate leaves the plane, and when it lands. */
+var leavesAfter = numbers.planeFar / numbers.planeSpeed;
+var landsAfter = (landAt) => leavesAfter + (numbers.planeHigh - landAt) / numbers.falls;
+/** A free place near a road, not too near and not too far from everybody. */
+function planDrop(map, people) {
+	const nearest = (x, z) => Math.min(...people.map((each) => Math.hypot(each.x - x, each.z - z)));
+	let best = map.spawns[Math.floor(Math.random() * map.spawns.length)].at;
+	for (let i = 0; i < 40; i++) {
+		const { at } = map.spawns[Math.floor(Math.random() * map.spawns.length)];
+		const [x, z] = [at.x + (Math.random() * 2 - 1) * 14, at.z + (Math.random() * 2 - 1) * 14];
+		const away = nearest(x, z);
+		if (away < numbers.nearest || away > numbers.furthest || map.standableAt(x, z, 1.3).length === 0) continue;
+		const y = map.floorAt(x, z, -100);
+		if (map.ceilingAt(x, z, y) < 1e400) continue;
+		best = {
+			x,
+			y,
+			z
+		};
+		break;
+	}
+	const pool = [...numbers.items];
+	const items = Array.from({ length: numbers.count }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+	return {
+		at: [
+			best.x,
+			best.y,
+			best.z
+		],
+		way: Math.random() * Math.PI * 2,
+		items
+	};
+}
+/** How the things fly out of the crate when it opens. */
+function spill(plan, i) {
+	const angle = i / plan.items.length * Math.PI * 2 + plan.way;
+	const [x, z] = [Math.sin(angle), Math.cos(angle)];
+	return {
+		from: new Vector3(plan.at[0] + x * .85, plan.at[1] + .9, plan.at[2] + z * .85),
+		speed: new Vector3(x * 1.7, 2.4, z * 1.7)
+	};
+}
 // src/server/grenades.ts
 function createGrenades({ map, everyone, wentOff, hurt }) {
 	const { throwing } = settings;
@@ -26694,11 +41472,13 @@ function createGrenades({ map, everyone, wentOff, hurt }) {
 	};
 }
 // src/server/room.ts
-var { online, deathmatch } = settings;
+var { online, deathmatch, airdrop } = settings;
 var weaponList = settings.weapons;
 /** "now" gives the server's time in seconds. */
 function createRoom(plan, now) {
-	const map = createArena(readMapFile(plan.map));
+	const map = plan.map === "valley" ? createValleyShape().rules : createArena(readMapFile(plan.map));
+	const most = plan.players ?? online.playersPerRoom;
+	const minutes = plan.minutes ?? deathmatch.minutes;
 	const members = /* @__PURE__ */ new Map();
 	let match = {
 		stage: "waiting",
@@ -26709,7 +41489,7 @@ function createRoom(plan, now) {
 		for (const [id, member] of members) if (id !== except) member.send(message);
 	}
 	function join(id, wish, send) {
-		if (members.size >= online.playersPerRoom) return "This room is full.";
+		if (members.size >= most) return "This room is full.";
 		const info = {
 			id,
 			name: freeName(wish.name),
@@ -26766,6 +41546,11 @@ function createRoom(plan, now) {
 			at,
 			speed
 		});
+		if (flying && now() - flying.from < landsAfter(flying.plan.at[1]) + airdrop.stays) send({
+			t: "airdrop",
+			plan: flying.plan,
+			from: flying.from
+		});
 		if (members.size === 2) startRound();
 		else spawn(member);
 		return null;
@@ -26786,7 +41571,7 @@ function createRoom(plan, now) {
 		return name;
 	}
 	const realClothes = (worn) => Array.isArray(worn) ? [...new Set(worn.filter((name) => garmentNames.includes(name)))].slice(0, 8) : [];
-	const realWeapon = (name) => typeof name === "string" && name.length < 80 && isRealGun(name) ? name : "hands";
+	const realWeapon = (name) => typeof name === "string" && name.length < 80 && (isRealGun(name) || isGunPart(name) || garmentNames.includes(name)) ? name : "hands";
 	const isItem = (name) => isGunPart(name) || garmentNames.includes(name) || isRealGun(name) && name !== "hands";
 	function setStage(stage, seconds, winner = null) {
 		match = {
@@ -26809,7 +41594,7 @@ function createRoom(plan, now) {
 				deaths: 0
 			});
 		}
-		setStage("playing", deathmatch.minutes * 60);
+		setStage("playing", minutes * 60);
 		for (const member of members.values()) member.info.alive = false;
 		for (const member of members.values()) spawn(member);
 	}
@@ -26820,7 +41605,7 @@ function createRoom(plan, now) {
 	}
 	function spawn(member) {
 		const others = [...members.values()].flatMap((other) => other !== member && other.info.alive ? [other.history.last()].filter(Boolean) : []);
-		const { at, facing } = chooseSpawn(map.spawns, others);
+		const { at, facing } = chooseSpawn(map.spawns, others, settings.match.comesBack[plan.map]);
 		member.life++;
 		member.health = settings.player.health;
 		member.info.alive = true;
@@ -26853,6 +41638,7 @@ function createRoom(plan, now) {
 		const time = now();
 		grenades.update(Math.min(time - updatedAt, .5));
 		updateThings(Math.min(time - updatedAt, .5));
+		updatePlanes();
 		updatedAt = time;
 		for (const member of members.values()) if (!member.info.alive && match.stage !== "over" && time >= member.backAt) spawn(member);
 		if (match.stage === "playing" && time >= match.endsAt) endRound();
@@ -27073,6 +41859,59 @@ function createRoom(plan, now) {
 			id
 		});
 	}
+	const hasPlanes = airdrop.maps.includes(plan.map);
+	let nextPlane = 0;
+	let flying = null;
+	function updatePlanes() {
+		if (!hasPlanes) return;
+		if (members.size === 0) {
+			nextPlane = now() + airdrop.first;
+			flying = null;
+			return;
+		}
+		if (now() >= nextPlane && match.stage !== "over") {
+			nextPlane = now() + airdrop.every[0] + Math.random() * (airdrop.every[1] - airdrop.every[0]);
+			const people = [...members.values()].flatMap(({ info, history }) => info.alive && history.last() ? [history.last()] : []);
+			flying = {
+				plan: planDrop(map, people),
+				from: now(),
+				isDown: false
+			};
+			tellAll({
+				t: "airdrop",
+				plan: flying.plan,
+				from: flying.from
+			});
+		}
+		if (!flying || flying.isDown || now() - flying.from < landsAfter(flying.plan.at[1])) return;
+		flying.isDown = true;
+		flying.plan.items.forEach((item, i) => {
+			const { from: start, speed: flight } = spill(flying.plan, i);
+			const [at, speed] = [[
+				start.x,
+				start.y,
+				start.z
+			], [
+				flight.x,
+				flight.y,
+				flight.z
+			]];
+			dropped.set(nextThing, {
+				item,
+				at,
+				speed,
+				where: toss(item, start, flight),
+				until: now() + airdrop.stays
+			});
+			tellAll({
+				t: "drop",
+				thing: nextThing++,
+				item,
+				at,
+				speed
+			});
+		});
+	}
 	function updateThings(seconds) {
 		for (const [thing, { where, until }] of dropped) {
 			tumble(where, seconds, map);
@@ -27205,7 +42044,7 @@ function createRoom(plan, now) {
 	const info = () => ({
 		...plan,
 		players: members.size,
-		most: online.playersPerRoom,
+		most,
 		stage: match.stage,
 		secondsLeft: match.stage === "waiting" ? 0 : Math.max(Math.round(match.endsAt - now()), 0)
 	});
