@@ -4113,7 +4113,47 @@ var settings = {
 		brakes: 4.2,
 		fastestDive: 3.2,
 		eyeTime: .4,
+		changeTime: .6,
 		wading: .5
+	},
+	climbing: {
+		least: 1.5,
+		leastInAir: .5,
+		most: 2.9,
+		mostInAir: 2.25,
+		reach: .95,
+		angle: 55,
+		gap: .42,
+		armsUp: 1.95,
+		jump: .14,
+		jumpPerMetre: .09,
+		hang: .12,
+		pullPerMetre: .44,
+		over: .44,
+		getUp: .5,
+		swing: .34
+	},
+	falling: {
+		damage: [
+			[2.7, 0],
+			[3, 8],
+			[4.5, 12],
+			[6, 25],
+			[9, 50],
+			[12, 75],
+			[15, 100]
+		],
+		levels: [
+			2.7,
+			5.2,
+			8.2
+		],
+		lasts: [
+			1,
+			1.5,
+			3.15
+		],
+		lies: 1.35
 	},
 	stance: {
 		standingEyeHeight: 1.63,
@@ -4298,7 +4338,12 @@ var settings = {
 				[.2, 9.5],
 				[1.7, 8.8],
 				[2.1, 8.8]
-			]
+			],
+			recoilSwing: {
+				side: 4.2,
+				up: .7,
+				shots: 15
+			}
 		},
 		glock: {
 			kind: "gun",
@@ -4347,7 +4392,12 @@ var settings = {
 				[.5, 3],
 				[.2, 3.1],
 				[-.2, 3.2]
-			]
+			],
+			recoilSwing: {
+				side: 1.2,
+				up: .25,
+				shots: 11
+			}
 		},
 		awp: {
 			kind: "gun",
@@ -4388,7 +4438,12 @@ var settings = {
 				[0, 0],
 				[.2, 3.4],
 				[-.1, 5]
-			]
+			],
+			recoilSwing: {
+				side: 1.2,
+				up: .25,
+				shots: 11
+			}
 		},
 		deagle: {
 			kind: "gun",
@@ -4431,7 +4486,12 @@ var settings = {
 				[-.4, 6],
 				[.5, 7.6],
 				[.1, 8.6]
-			]
+			],
+			recoilSwing: {
+				side: 1.2,
+				up: .25,
+				shots: 11
+			}
 		},
 		bayonet: {
 			kind: "knife",
@@ -4546,11 +4606,11 @@ var settings = {
 		size: .2
 	},
 	ownLegs: {
-		behind: .02,
-		behindLookingDown: .17,
+		behind: .1,
+		bend: 26,
 		behindLying: .6,
-		legsForward: .15,
-		bendBack: 38
+		legsForward: .14,
+		leanWithYou: .14
 	},
 	turning: {
 		most: 42,
@@ -4577,6 +4637,12 @@ var settings = {
 		seenFrom: 60,
 		reach: 2.4,
 		comesBack: 60
+	},
+	bulbs: {
+		backAfter: 600,
+		dies: 1.1,
+		comesOn: .9,
+		together: .09
 	},
 	piercing: {
 		woodKeeps: .4,
@@ -4787,7 +4853,8 @@ var settings = {
 		glassOpacity: .28,
 		grass: {
 			reach: 28,
-			spacing: .6
+			spacing: .6,
+			seenFrom: 190
 		}
 	},
 	menu: {
@@ -4919,7 +4986,12 @@ var settings = {
 		stays: 150,
 		nearest: 45,
 		furthest: 190,
-		count: 5,
+		crate: {
+			reach: 2.3,
+			letsGo: 3.2,
+			lidTime: .55
+		},
+		count: 6,
 		items: [
 			"awp+scope-12x+awp-mag-10",
 			"ak+scope-4x+ak-drum-75",
@@ -29755,7 +29827,7 @@ function createArena(file) {
 		const radius = settings.player.bodyRadius;
 		const head = body.y + body.eyeHeight + settings.stance.headAboveEyes;
 		for (const box of boxes) {
-			if (body.y >= box.top - settings.movement.stepHeight || head <= box.bottom) continue;
+			if (body.y >= box.top - settings.movement.stepHeight || head - .05 <= box.bottom) continue;
 			const nearX = clamp(body.x, box.minX, box.maxX);
 			const nearZ = clamp(body.z, box.minZ, box.maxZ);
 			if (nearX !== body.x || nearZ !== body.z) pushFrom(body, nearX, nearZ, radius);
@@ -32552,7 +32624,7 @@ function buildBase(p) {
 	p.put(hangar, 18, -19);
 	p.put(barracks, -21, 7);
 	p.put(barracks, -21, 18);
-	p.box(13, -.03, 8, 15, .06, 15, "#59636b", { walk: true });
+	p.box(13, -.03, 8, 15, .06, 15, "#5a5f64", { walk: true });
 	for (const [x, z, a, b] of [
 		[
 			13,
@@ -32596,6 +32668,10 @@ function buildBase(p) {
 	p.loot("clinic", 26.4, .86, 5);
 	p.loot("army", 29.4, .52, 1.4);
 	p.loot("army", 29.6, 1, 11.6);
+	for (const z of [3, 13]) {
+		p.box(28, 2.12, z, .16, .2, .16, "#ffd9a0", { light: 5 });
+		p.box(28, 2.32, z, .22, .04, .22, "#24272b");
+	}
 	p.lamp(28, 2.1, 3, "lantern");
 	p.lamp(28, 2.1, 13, "lantern");
 	p.put(radar, 3, -28);
@@ -32801,11 +32877,11 @@ function watchTower(p) {
 		solid: true
 	});
 	for (const [x, z] of [
-		[S + 2.86, 1.98],
+		[S + 3.02, 1.98],
 		[S + .25, 1.98],
-		[S + 2.86, -2.3]
+		[S + 3.02, -2.3]
 	]) p.box(x, -.4, z, .14, z > 0 ? H / 2 + 1.4 : 1.4, .14, "#5d4330");
-	p.box(S + 2.92, H / 2, .4, .05, 1, 3, "#6f5638");
+	p.box(S + 3.08, H / 2, .4, .05, 1, 3, "#6f5638");
 	p.put(ammoCrate, -1, -1.1, 0, H);
 	p.box(1, H, 1.2, .4, .5, .4, OLIVE_DARK);
 	p.lamp(0, H + 2.2, 0, "garden");
@@ -33912,7 +33988,7 @@ function buildCamp(p, index) {
 		[-4.6, "#c7543f"],
 		[-3.8, "#f1f0ec"],
 		[-2.8, "#3f6f8f"]
-	]) p.box(x, 1.15, 5, .55, .65, .03, c);
+	]) p.box(x, 1.15, 5, .55, .65, .03, c, { ghost: true });
 	p.loot("farm", 1.6, .5, 3.4);
 	p.loot("home", -3.6, .1, -1.9);
 	p.loot("farm", .6, .2, -4);
@@ -34042,7 +34118,11 @@ function buildBridge(p) {
 		walk: true,
 		solid: true
 	});
-	p.box(0, .005, 0, 4.6, .012, 60, "#59636b");
+	p.box(0, .005, 0, 4.6, .012, 60, "#5a5f64");
+	p.box(0, -.5, -34, 5.6, .502, 8.2, "#5a5f64", {
+		walk: true,
+		solid: true
+	});
 	for (let z = -28; z < half; z += 4) p.box(0, .018, z, .16, .012, 1.8, "#d9a13b");
 	for (const x of [-3.05, 3.05]) {
 		p.box(x, 0, 0, .3, .36, 60, CONCRETE, { solid: true });
@@ -34088,6 +34168,10 @@ function buildFootbridge(p) {
 	const half = 30;
 	for (let z = -29.75; z < half; z += .5) p.box(Math.sin(z * 3) * .05, -.12, z, 2.1, .12, .44, Math.round(z * 2) % 3 ? PLANK : "#a98a63");
 	p.solid(0, -.12, 0, 2.1, .12, 60, { walk: true });
+	p.box(0, -.4, 33.4, 2.3, .4, 7, CONCRETE, {
+		walk: true,
+		solid: true
+	});
 	for (const x of [-.8, .8]) p.box(x, -.36, 0, .2, .24, 60, TIMBER_DARK);
 	for (const x of [-1, 1]) {
 		p.box(x, .92, 0, .09, .09, 60, TIMBER_DARK);
@@ -35689,7 +35773,7 @@ var lists = {
 	wall: "#f3f2ee #e9e6df #ece9e2 #e2ded5 #d9cdb8",
 	leaves: "#4f8f45 #63a552 #437a3b #5aa05c",
 	steel: "#24272b #b9bfc5 #8b9096 #8fa3aa",
-	concrete: "#8d8a86 #b9b2a2 #7d7a75 #8d8a83",
+	concrete: "#5a5f64 #8d8a86 #b9b2a2 #7d7a75 #8d8a83",
 	roof: "#8f4a35 #4c5158 #5b6066"
 };
 var known = /* @__PURE__ */ new Map();
@@ -35772,6 +35856,7 @@ function createPlan(originX, originY, originZ, houseTurn, condition = "good") {
 			light: (hasPower || (options.light ?? 1) <= 1 ? options.light : .8) ?? (layer === "inside" ? .94 : 1),
 			layer: options.glass ? "glass" : layer,
 			level,
+			ghost: options.ghost,
 			pane: options.glass ? options.pane ?? glassInside() : void 0
 		});
 		if (options.solid || options.walk || options.glass) solid(x, y, z, width, height, depth, {
@@ -35984,6 +36069,15 @@ function createPlan(originX, originY, originZ, houseTurn, condition = "good") {
 		},
 		roof(roof) {
 			const [mapX, mapZ] = toMap(roof.x, roof.z);
+			const steps = Math.ceil(roof.height / .12);
+			const before = layer;
+			layer = "outside";
+			for (let i = 0; i < steps; i++) {
+				const deep = roof.depth * (1 - (i + .35) / steps);
+				const [a, b] = (roof.turn ?? 0) % 180 ? [deep, roof.width] : [roof.width, deep];
+				solid(roof.x, roof.y + roof.height / steps * i, roof.z, a, roof.height / steps, b, { made: madeOf(roof.color, false) });
+			}
+			layer = before;
 			roofs.push({
 				...roof,
 				x: mapX,
@@ -36134,10 +36228,27 @@ function createSolids(all, half) {
 			const head = body.y + body.eyeHeight + settings.stance.headAboveEyes;
 			for (const index of around(body.x, body.z)) {
 				const solid = all[index];
-				if (solid.leaves || solid.y0 >= head || isSteppable(solid, body.y)) continue;
+				if (solid.leaves || solid.y0 >= head - .1 || isSteppable(solid, body.y)) continue;
+				if (leaveUpOrDown(body, solid, head)) continue;
 				push(body, solid, radius);
 			}
 		}
+	}
+	/** Right inside a wide box, for example a floor over your head? The short way out is
+	*  up or down, not metres to the side. */
+	function leaveUpOrDown(body, solid, head) {
+		const { x, y, z } = body;
+		if (Math.min(x - solid.x0, solid.x1 - x, z - solid.z0, solid.z1 - z) < .3) return false;
+		const [above, below] = [solid.y1 - y, head - solid.y0];
+		if (below <= above && below < .9) {
+			body.y -= below;
+			body.speedY = Math.min(body.speedY, 0);
+			return true;
+		}
+		if (above > .9) return false;
+		body.y = solid.y1;
+		body.speedY = Math.max(body.speedY, 0);
+		return true;
 	}
 	function push(body, solid, radius) {
 		const nearX = Math.max(solid.x0, Math.min(solid.x1, body.x));
@@ -37039,6 +37150,7 @@ function createValleyShape() {
 	const steepAt = (x, z) => terrain.normalAt(x, z)[1] < .8;
 	const growth = growNature(file.nature, half, freeAt, steepAt);
 	growHay(fields, buildings, solids, heightAt);
+	makeHard(buildings, solids, heightAt);
 	/** Draws all nature, or only finds out what is hard: then "pilesAt" gives silent ones. */
 	function addNature(pilesAt, hard) {
 		for (const [x, z] of growth.pines) addPine(pilesAt(x, z), hard, x, z, heightAt);
@@ -37118,6 +37230,7 @@ function createValleyShape() {
 		findHit,
 		woodEnd: hard.woodEnd,
 		waterAt,
+		glassDistance: (from, { x, y, z }, most) => hard.near(from.x, from.y, from.z, most).reduce((least, { glass, x0, y0, z0, x1, y1, z1 }) => glass ? Math.min(least, distanceToBox(from.x - x0, from.y - y0, from.z - z0, x, y, z, x1 - x0, y1 - y0, z1 - z0)) : least, 1e400),
 		spawns: file.spawns.map(({ at, facing }) => ({
 			at: toPlace(at),
 			facing
@@ -37177,7 +37290,7 @@ function createValleyShape() {
 		solids,
 		panes,
 		lamps,
-		lampParts: built.flatMap(({ parts }) => parts),
+		lampParts: built.map(({ parts }) => parts),
 		growth,
 		addNature,
 		roadAt,
@@ -37205,6 +37318,47 @@ function growHay(fields, buildings, solids, heightAt) {
 		const away = ({ entry }) => entry.kind === "farm" || entry.kind === "house" ? Math.hypot(entry.at[0] - rx, entry.at[1] - rz) : 999;
 		for (const building of buildings) if (away(building) < away(nearest)) nearest = building;
 		nearest.plan.pieces.push(...plan.pieces);
+	}
+}
+/** Nothing big may be only a picture. Every board, wall or machine part that no hard box
+*  covers yet gets one of its own, so a new building can't have a hole by accident. */
+function makeHard(buildings, solids, heightAt) {
+	const boxes = createSolids(solids, 260);
+	const parts = [
+		.1,
+		.36,
+		.64,
+		.9
+	];
+	for (const { plan } of buildings) for (const { low, high, layer, light, ghost, color } of plan.pieces) {
+		const size = [
+			0,
+			1,
+			2
+		].map((i) => high[i] - low[i]);
+		const [long, middle, thin] = [...size].sort((a, b) => b - a);
+		if (layer === "glass" || ghost || long < .7 || middle < .45 || thin < .035) continue;
+		if (size[1] < .09 && low[1] - plan.floorY < .25) continue;
+		let covered = 0;
+		for (const a of parts) for (const b of parts) for (const c of parts) {
+			const [x, y, z] = [
+				low[0] + size[0] * a,
+				low[1] + size[1] * b,
+				low[2] + size[2] * c
+			];
+			if (y < heightAt(x, z) || boxes.near(x, y, z, .1).length > 0) covered++;
+		}
+		if (covered > 40) continue;
+		solids.push({
+			x0: low[0],
+			y0: low[1],
+			z0: low[2],
+			x1: high[0],
+			y1: high[1],
+			z1: high[2],
+			wood: layer === "inside" || light > 1,
+			made: madeOf(`#${color.getHexString()}`, layer === "inside")
+		});
 	}
 }
 /** Takes everything and draws nothing. */
@@ -40599,7 +40753,7 @@ function createHumanHit() {
 	};
 }
 var start$1 = new Vector3();
-var line = new Vector3();
+var line$2 = new Vector3();
 var UP$1 = new Vector3(0, 1, 0);
 /**
 * Checks a bullet against a person. "tallness" 1 = standing, lower = crouching.
@@ -40607,18 +40761,18 @@ var UP$1 = new Vector3(0, 1, 0);
 */
 function hitHuman(parts, from, direction, feet, yaw, out, tallness = 1, headShift = 0) {
 	start$1.copy(from).sub(feet).applyAxisAngle(UP$1, -yaw);
-	line.copy(direction).applyAxisAngle(UP$1, -yaw);
+	line$2.copy(direction).applyAxisAngle(UP$1, -yaw);
 	out.distance = 1e400;
 	for (const { zone, at, size } of parts) {
 		const shift = zone === "head" ? headShift : zone === "body" ? headShift / 2 : 0;
-		const distance = distanceToBox(start$1.x - (at[0] + shift - size[0] / 2), start$1.y - (at[1] - size[1] / 2) * tallness, start$1.z - (at[2] - size[2] / 2), line.x, line.y, line.z, size[0], size[1] * tallness, size[2]);
+		const distance = distanceToBox(start$1.x - (at[0] + shift - size[0] / 2), start$1.y - (at[1] - size[1] / 2) * tallness, start$1.z - (at[2] - size[2] / 2), line$2.x, line$2.y, line$2.z, size[0], size[1] * tallness, size[2]);
 		if (distance >= out.distance) continue;
 		out.distance = distance;
 		out.zone = zone;
-		out.facing.set(0, 0, 0).setComponent(hitSide, -Math.sign(line.getComponent(hitSide)));
+		out.facing.set(0, 0, 0).setComponent(hitSide, -Math.sign(line$2.getComponent(hitSide)));
 	}
 	if (out.distance === 1e400) return false;
-	out.spot.copy(start$1).addScaledVector(line, out.distance);
+	out.spot.copy(start$1).addScaledVector(line$2, out.distance);
 	return true;
 }
 // src/knife.ts
@@ -40693,8 +40847,29 @@ var acts = [
 	"workBolt",
 	"light"
 ];
+// src/climbing.ts
+var { climbing: numbers$3 } = settings;
+new Vector3();
+new Vector3();
+new Vector3();
+new Vector3(0, -1, 0);
 // src/swimming.ts
-var { swimming: numbers$1 } = settings;
+var { swimming: numbers$2 } = settings;
+new Vector3();
+// src/tumbling.ts
+var { falling: numbers$1 } = settings;
+var LIES = numbers$1.lies;
+/** Health a fall costs. */
+function fallDamage(height) {
+	const table = numbers$1.damage;
+	if (height <= table[0][0]) return 0;
+	const i = table.findIndex(([high]) => high >= height);
+	if (i < 0) return table[table.length - 1][1];
+	const [[h0, d0], [h1, d1]] = [table[i - 1], table[i]];
+	return Math.round(d0 + (height - h0) / (h1 - h0) * (d1 - d0));
+}
+settings.stance.standingEyeHeight;
+LIES + .4, LIES + .8, LIES + 1.2, LIES + 1.6, LIES + 1.8;
 // src/movement.ts
 function createBody() {
 	return {
@@ -40707,7 +40882,12 @@ function createBody() {
 		onGround: true,
 		prone: false,
 		eyeHeight: settings.stance.standingEyeHeight,
-		lean: 0
+		lean: 0,
+		climb: null,
+		climbTime: 0,
+		tumble: 0,
+		tumbleTime: 0,
+		fell: 0
 	};
 }
 // src/net/motion.ts
@@ -40722,6 +40902,25 @@ function unpack(m, into = createMotion()) {
 	[into.time, into.life, into.x, into.y, into.z, into.speedX, into.speedY, into.speedZ, into.eyeHeight, into.lean, into.yaw, into.pitch] = m;
 	into.onGround = (m[12] & 1) > 0;
 	into.prone = (m[12] & 2) > 0;
+	into.climb = null;
+	into.climbTime = 0;
+	[into.tumble, into.tumbleTime] = m.length === 15 ? [Math.max(0, Math.min(Math.round(m[13]), 3)), m[14]] : [0, 0];
+	if (m.length === 21) {
+		const [time, high, way, thick, x, y, z, start] = m.slice(13);
+		into.climbTime = time;
+		into.climb = {
+			high,
+			way,
+			over: thick > 0,
+			thick,
+			edge: {
+				x,
+				y,
+				z
+			},
+			start
+		};
+	}
 	return into;
 }
 var KEEP = 1.2;
@@ -40753,6 +40952,8 @@ function createHistory() {
 		Object.assign(into, to);
 		if (time >= to.time || from === to) return true;
 		const part = Math.max((time - from.time) / (to.time - from.time), 0);
+		if (from.climb && to.climb) into.climbTime = from.climbTime + (to.climbTime - from.climbTime) * part;
+		if (from.tumble === to.tumble && to.tumbleTime > from.tumbleTime) into.tumbleTime = from.tumbleTime + (to.tumbleTime - from.tumbleTime) * part;
 		for (const key of smooth) into[key] = from[key] + (to[key] - from[key]) * part;
 		return true;
 	}
@@ -40827,6 +41028,20 @@ function bulletPath(map, from, line, facing) {
 }
 /** The part of the damage that is left at a distance: 1, then 0.4, then 0.16. */
 var powerLeft = ({ holes }, distance) => settings.piercing.woodKeeps ** holes.filter(({ enter }) => enter < distance).length;
+// src/reach.ts
+var line = new Vector3();
+var target = new Vector3();
+/** "to" = where the thing lies. A little above it counts too: it can lie on a shelf
+*  with an edge, or in grass. */
+function reaches(map, from, to) {
+	return [.05, .28].some((up) => {
+		line.copy(target.copy(to).setY(to.y + up)).sub(from);
+		const far = line.length();
+		if (far < .3) return true;
+		line.divideScalar(far);
+		return Math.min(map.findHit(from, line), map.glassDistance?.(from, line, far) ?? 1e400) > far - .08;
+	});
+}
 // src/throwables/flight.ts
 var kinds = [
 	"smoke",
@@ -41354,6 +41569,22 @@ function step(thing, around) {
 	if (thing.calmFor > .3 || thing.age > longest) thing.resting = true;
 	return hardest;
 }
+// src/crateBox.ts
+var PLACES = 18;
+var fillCrate = (items) => Array.from({ length: PLACES }, (_, i) => items[i] ?? null);
+/** Takes one thing out and returns it, null = somebody was faster. */
+function takeFrom(contents, place) {
+	const item = contents[place] ?? null;
+	if (item !== null) contents[place] = null;
+	return item;
+}
+/** Puts a thing in the place you wanted, or else in the first free one. False = full. */
+function putInto(contents, place, item) {
+	const to = contents[place] === null ? place : contents.indexOf(null);
+	if (to < 0) return false;
+	contents[to] = item;
+	return true;
+}
 // src/dropPlan.ts
 var { airdrop: numbers } = settings;
 /** Seconds after the start when the crate leaves the plane, and when it lands. */
@@ -41387,15 +41618,6 @@ function planDrop(map, people) {
 		],
 		way: Math.random() * Math.PI * 2,
 		items
-	};
-}
-/** How the things fly out of the crate when it opens. */
-function spill(plan, i) {
-	const angle = i / plan.items.length * Math.PI * 2 + plan.way;
-	const [x, z] = [Math.sin(angle), Math.cos(angle)];
-	return {
-		from: new Vector3(plan.at[0] + x * .85, plan.at[1] + .9, plan.at[2] + z * .85),
-		speed: new Vector3(x * 1.7, 2.4, z * 1.7)
 	};
 }
 // src/server/grenades.ts
@@ -41546,11 +41768,18 @@ function createRoom(plan, now) {
 			at,
 			speed
 		});
-		if (flying && now() - flying.from < landsAfter(flying.plan.at[1]) + airdrop.stays) send({
-			t: "airdrop",
-			plan: flying.plan,
-			from: flying.from
-		});
+		if (flying && now() - flying.from < landsAfter(flying.plan.at[1]) + airdrop.stays) {
+			send({
+				t: "airdrop",
+				plan: flying.plan,
+				from: flying.from
+			});
+			if (flying.isDown) send({
+				t: "crate",
+				places: flying.places,
+				opened: flying.opened
+			});
+		}
 		if (members.size === 2) startRound();
 		else spawn(member);
 		return null;
@@ -41660,11 +41889,13 @@ function createRoom(plan, now) {
 		if (!member.info.alive) return;
 		if (message.t === "act") return act(member, message.act, message.value);
 		if (match.stage === "over") return;
+		if (message.t === "fell") return fell(member, message.height);
 		if (message.t === "shot") shot(member, message);
 		else if (message.t === "swing") swing(member, message);
 		else if (message.t === "throw") throwIt(member, message);
 		else if (message.t === "drop") drop(member, message);
 		else if (message.t === "take") take(member, message.thing);
+		else if (message.t === "crateOpen" || message.t === "crateTake" || message.t === "cratePut") useCrate(member, message);
 	}
 	function act(member, name, value) {
 		if (!acts.includes(name)) return;
@@ -41696,7 +41927,11 @@ function createRoom(plan, now) {
 	}
 	const wanted = createMotion();
 	function move(member, m) {
-		if (!isNumbers(m, 13) || !member.info.alive) return;
+		if (![
+			13,
+			21,
+			15
+		].some((count) => isNumbers(m, count)) || !member.info.alive) return;
 		unpack(m, wanted);
 		if (wanted.life !== member.life) return;
 		const last = member.history.last();
@@ -41822,6 +42057,29 @@ function createRoom(plan, now) {
 			speed
 		});
 	}
+	/** Falling hurts, and nobody gets a point for it. */
+	function fell(member, height) {
+		if (typeof height !== "number" || !Number.isFinite(height)) return;
+		const damage = fallDamage(height);
+		if (damage <= 0) return;
+		takeHealth(null, member, {
+			damage,
+			weapon: "fall",
+			zone: "legs",
+			at: [
+				0,
+				.3,
+				0
+			],
+			line: [
+				0,
+				1,
+				0
+			],
+			push: .05,
+			wound: "bruise"
+		});
+	}
 	const dropped = /* @__PURE__ */ new Map();
 	let nextThing = 0;
 	function drop(member, { item, at, speed }) {
@@ -41849,6 +42107,7 @@ function createRoom(plan, now) {
 		if (!found) return;
 		const { x, y, z } = member.history.last();
 		if (Math.hypot(found.where.at.x - x, found.where.at.y - y, found.where.at.z - z) > settings.loot.reach + 2) return;
+		if (!reaches(map, from.set(x, y + member.history.last().eyeHeight, z), found.where.at)) return;
 		removeThing(thing, member.info.id);
 	}
 	function removeThing(thing, id) {
@@ -41875,7 +42134,9 @@ function createRoom(plan, now) {
 			flying = {
 				plan: planDrop(map, people),
 				from: now(),
-				isDown: false
+				isDown: false,
+				places: [],
+				opened: false
 			};
 			tellAll({
 				t: "airdrop",
@@ -41885,32 +42146,42 @@ function createRoom(plan, now) {
 		}
 		if (!flying || flying.isDown || now() - flying.from < landsAfter(flying.plan.at[1])) return;
 		flying.isDown = true;
-		flying.plan.items.forEach((item, i) => {
-			const { from: start, speed: flight } = spill(flying.plan, i);
-			const [at, speed] = [[
-				start.x,
-				start.y,
-				start.z
-			], [
-				flight.x,
-				flight.y,
-				flight.z
-			]];
-			dropped.set(nextThing, {
-				item,
-				at,
-				speed,
-				where: toss(item, start, flight),
-				until: now() + airdrop.stays
+		flying.places = fillCrate(flying.plan.items);
+		tellCrate();
+	}
+	const tellCrate = () => tellAll({
+		t: "crate",
+		places: flying.places,
+		opened: flying.opened
+	});
+	function useCrate(member, message) {
+		const last = member.history.last();
+		const [x, y, z] = flying?.plan.at ?? [
+			1e400,
+			0,
+			0
+		];
+		const isThere = flying !== null && flying.isDown && now() - flying.from < landsAfter(y) + airdrop.stays && Math.hypot(last.x - x, last.z - z) < airdrop.crate.letsGo + 1 && Math.abs(last.y - y) < 2.5;
+		if (message.t === "cratePut") {
+			const { item, place } = message;
+			if (typeof item !== "string" || item.length > 80 || !isItem(item)) return;
+			if (!isThere || !putInto(flying.places, Number.isInteger(place) ? place : -1, item)) return member.send({
+				t: "crateGave",
+				place: -1,
+				item
 			});
-			tellAll({
-				t: "drop",
-				thing: nextThing++,
-				item,
-				at,
-				speed
+		} else if (!isThere) return;
+		else if (message.t === "crateOpen") flying.opened = true;
+		else {
+			const item = Number.isInteger(message.place) ? takeFrom(flying.places, message.place) : null;
+			if (item === null) return;
+			member.send({
+				t: "crateGave",
+				place: message.place,
+				item
 			});
-		});
+		}
+		tellCrate();
 	}
 	function updateThings(seconds) {
 		for (const [thing, { where, until }] of dropped) {
